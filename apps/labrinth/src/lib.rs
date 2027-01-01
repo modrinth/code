@@ -219,8 +219,9 @@ pub fn app_setup(
         let ro_pool = ro_pool.clone();
         let pubsub_messages = redis_pool.subscribe(FRIENDS_CHANNEL_NAME);
         let sockets = active_sockets.clone();
+        let redis = redis_pool.clone();
         actix_rt::spawn(async move {
-            handle_pubsub(pubsub_messages, ro_pool, sockets).await;
+            handle_pubsub(pubsub_messages, ro_pool, sockets, redis).await;
         });
     }
 

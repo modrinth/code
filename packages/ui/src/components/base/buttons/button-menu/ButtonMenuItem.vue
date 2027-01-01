@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RadioButtonCheckedIcon, RadioButtonIcon } from '@modrinth/assets'
+import { CheckIcon } from '@modrinth/assets'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -12,7 +12,7 @@ import {
 } from './button-menu'
 
 const trailingActionClasses =
-	'button-menu-trailing relative flex size-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 opacity-0 ' +
+	'button-menu-trailing peer relative flex size-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 opacity-0 ' +
 	"pointer-events-none before:pointer-events-none before:absolute before:size-8 before:rounded-full before:content-[''] " +
 	'focus-visible:outline-none ' +
 	'group-hover/button-menu-item:pointer-events-auto group-hover/button-menu-item:opacity-100 ' +
@@ -37,6 +37,10 @@ const trailingActionStyle = computed(() => {
 	if (!color) return undefined
 	return { '--button-menu-trailing-color': buttonMenuTones[color] }
 })
+
+const showInlineCheck = computed(
+	() => typeof props.option.selected === 'boolean' && !props.option.trailingAction,
+)
 
 const itemAttrs = computed(() => ({
 	...getButtonMenuItemAttrs(props.option),
@@ -85,12 +89,21 @@ function handleTrailingKeydown(event: KeyboardEvent) {
 }
 
 function handleFocus(event: FocusEvent) {
+	handleHover()
 	emit('focus', event.currentTarget as HTMLElement)
+}
+
+function handleHover() {
+	if (!props.option.disabled) props.option.onHover?.()
 }
 </script>
 
 <template>
-	<div ref="wrapperElement" class="group/button-menu-item flex items-center">
+	<div
+		ref="wrapperElement"
+		class="group/button-menu-item relative flex items-center"
+		@pointerenter="handleHover"
+	>
 		<RouterLink
 			v-if="isLink(props.option) && props.option.to !== undefined && !props.option.disabled"
 			v-tooltip="props.option.tooltip"
@@ -101,17 +114,13 @@ function handleFocus(event: FocusEvent) {
 			@keydown="handleKeydown"
 			@focus="handleFocus"
 		>
-			<RadioButtonCheckedIcon
-				v-if="props.option.selected === true"
-				aria-hidden="true"
-				class="!text-brand"
-			/>
-			<RadioButtonIcon
-				v-else-if="props.option.selected === false"
-				aria-hidden="true"
-				class="!text-secondary"
-			/>
 			<slot />
+			<span
+				v-if="showInlineCheck"
+				class="ml-auto flex size-5 shrink-0 items-center justify-center pl-2 text-brand box-content"
+			>
+				<CheckIcon v-if="props.option.selected" aria-hidden="true" class="size-5" />
+			</span>
 		</RouterLink>
 
 		<a
@@ -130,17 +139,13 @@ function handleFocus(event: FocusEvent) {
 			@keydown="handleKeydown"
 			@focus="handleFocus"
 		>
-			<RadioButtonCheckedIcon
-				v-if="props.option.selected === true"
-				aria-hidden="true"
-				class="!text-brand"
-			/>
-			<RadioButtonIcon
-				v-else-if="props.option.selected === false"
-				aria-hidden="true"
-				class="!text-secondary"
-			/>
 			<slot />
+			<span
+				v-if="showInlineCheck"
+				class="ml-auto flex size-5 shrink-0 items-center justify-center pl-2 text-brand box-content"
+			>
+				<CheckIcon v-if="props.option.selected" aria-hidden="true" class="size-5" />
+			</span>
 		</a>
 
 		<button
@@ -154,17 +159,13 @@ function handleFocus(event: FocusEvent) {
 			@keydown="handleKeydown"
 			@focus="handleFocus"
 		>
-			<RadioButtonCheckedIcon
-				v-if="props.option.selected === true"
-				aria-hidden="true"
-				class="!text-brand"
-			/>
-			<RadioButtonIcon
-				v-else-if="props.option.selected === false"
-				aria-hidden="true"
-				class="!text-secondary"
-			/>
 			<slot />
+			<span
+				v-if="showInlineCheck"
+				class="ml-auto flex size-5 shrink-0 items-center justify-center pl-2 text-brand box-content"
+			>
+				<CheckIcon v-if="props.option.selected" aria-hidden="true" class="size-5" />
+			</span>
 		</button>
 
 		<button
@@ -180,5 +181,12 @@ function handleFocus(event: FocusEvent) {
 		>
 			<component :is="props.option.trailingAction.icon" aria-hidden="true" />
 		</button>
+		<span
+			v-if="props.option.trailingAction && props.option.selected"
+			aria-hidden="true"
+			class="pointer-events-none absolute right-0 flex size-10 items-center justify-center text-brand group-hover/button-menu-item:opacity-0 peer-focus-visible:opacity-0"
+		>
+			<CheckIcon class="size-5" />
+		</span>
 	</div>
 </template>

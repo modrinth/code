@@ -1,5 +1,7 @@
 pub mod ai_scan;
+pub(crate) mod apply;
 pub(crate) mod approve;
+pub(crate) mod heartbeat;
 pub(crate) mod image_scan;
 mod model_scan;
 pub mod run;
@@ -44,15 +46,24 @@ pub(crate) const ACTIVITY_ATTEMPTS: u32 = 5;
 /// Start-to-close timeout for activities which do a bounded amount of work.
 pub(crate) const ACTIVITY_TIMEOUT: Duration = Duration::from_secs(60);
 
+/// Heartbeat timeout for activities which do a bounded amount of work.
+pub(crate) const ACTIVITY_HEARTBEAT_TIMEOUT: Duration = Duration::from_secs(45);
+
 /// Start-to-close timeout for activities which evaluate rules.
 pub(crate) const LONG_ACTIVITY_TIMEOUT: Duration = Duration::from_secs(600);
+
+/// Heartbeat timeout for activities which scan files and evaluate rules.
+pub(crate) const LONG_ACTIVITY_HEARTBEAT_TIMEOUT: Duration =
+    Duration::from_secs(300);
 
 /// Activity options which give up after `maximum_attempts` attempts.
 pub(crate) fn activity_options(
     start_to_close: Duration,
+    heartbeat_timeout: Duration,
     maximum_attempts: u32,
 ) -> ActivityOptions {
     ActivityOptions::with_start_to_close_timeout(start_to_close)
+        .heartbeat_timeout(heartbeat_timeout)
         .retry_policy(
             temporalio_common::RetryPolicy::builder()
                 .maximum_attempts(maximum_attempts)
@@ -79,10 +90,15 @@ pub fn project_flag_worker_options(
     Ok(WorkerOptions::new(PROJECT_FLAG_TASK_QUEUE)
         .register_workflow::<run::ProjectFlagRunWorkflow>()
         .context("registering project flag run workflow")?
+        .register_workflow::<run::ProjectFlagRunBatchWorkflow>()
+        .context("registering project flag run batch workflow")?
+        .register_workflow::<apply::ApplyProjectFlagRunWorkflow>()
+        .context("registering project flag run apply workflow")?
         .register_activities(run::RunActivities {
             pool: pool.clone(),
             engine: engine.clone(),
         })
+        .register_activities(apply::ApplyRunActivities { pool: pool.clone() })
         .register_workflow::<ReconcileProjectFlagsWorkflow>()
         .context("registering project flag reconciliation workflow")?
         .register_workflow::<ai_scan::ProjectFlagAiScanWorkflow>()
@@ -161,7 +177,11 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::project_in_review,
                     project_id,
-                    activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
+                    activity_options(
+                        ACTIVITY_TIMEOUT,
+                        ACTIVITY_HEARTBEAT_TIMEOUT,
+                        ACTIVITY_ATTEMPTS,
+                    ),
                 )
                 .await?;
             if !in_review {
@@ -171,7 +191,11 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::deployed_ruleset,
                     (),
-                    activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
+                    activity_options(
+                        ACTIVITY_TIMEOUT,
+                        ACTIVITY_HEARTBEAT_TIMEOUT,
+                        ACTIVITY_ATTEMPTS,
+                    ),
                 )
                 .await?;
             let input = ReconcileRulesInput {
@@ -179,7 +203,7 @@ impl ReconcileProjectFlagsWorkflow {
                 ruleset_id,
                 outcome_due: false,
             };
-            let (images, text) = futures::join!(
+            let (images, text) = temporalio_sdk::workflows::join!(
                 image_scan::scan_project_images(
                     ctx,
                     project_id,
@@ -201,7 +225,11 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::evaluate_and_apply_rules,
                     input.clone(),
-                    activity_options(LONG_ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
+                    activity_options(
+                        LONG_ACTIVITY_TIMEOUT,
+                        LONG_ACTIVITY_HEARTBEAT_TIMEOUT,
+                        ACTIVITY_ATTEMPTS,
+                    ),
                 )
                 .await?;
             if !applied {
@@ -214,7 +242,11 @@ impl ReconcileProjectFlagsWorkflow {
             ctx.execute_activity(
                 approve::ScheduledOutcomeActivities::schedule_outcome,
                 input,
-                activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
+                activity_options(
+                    ACTIVITY_TIMEOUT,
+                    ACTIVITY_HEARTBEAT_TIMEOUT,
+                    ACTIVITY_ATTEMPTS,
+                ),
             )
             .await?;
             if !ctx.state(|state| state.needs_reconcile) {
@@ -316,18 +348,29 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn project_in_review(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         project_id: ProjectId,
     ) -> Result<bool, ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting)
+                .with_project(project_id),
+        )
+        .await?;
         Ok(project_in_review(&self.pool, project_id).await?)
     }
 
     #[activity]
     pub async fn deployed_ruleset(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         _input: (),
     ) -> Result<Option<uuid::Uuid>, ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting),
+        )
+        .await?;
         sqlx::query_scalar!(
             r#"SELECT ruleset_id FROM project_flags_deployed WHERE singleton"#
         )
@@ -339,19 +382,32 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn evaluate_and_apply_rules(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<bool, ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting)
+                .with_project(input.project_id()),
+        )
+        .await?;
         match run_rules::reconcile_rules(
             &self.engine,
             &self.pool,
             input.project_id().into(),
             input.ruleset_id(),
             input.outcome_due,
+            &ctx,
         )
         .await
         {
             Ok(()) => {
+                heartbeat::record(
+                    &ctx,
+                    heartbeat::Progress::new(heartbeat::Stage::Publishing)
+                        .with_project(input.project_id()),
+                )
+                .await?;
                 crate::routes::v3::projects::mutation::publish_automatic_review_search_update(
                     input.project_id().into(),
                     &self.pool,
@@ -376,9 +432,16 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn scan_image(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: ImageScanInput,
     ) -> Result<ImageScanResult, ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting)
+                .with_project(input.project_id)
+                .with_file(input.url.as_str()),
+        )
+        .await?;
         if !image_scan::project_images(&self.pool, input.project_id)
             .await?
             .iter()
@@ -386,7 +449,7 @@ impl ProjectFlagActivities {
         {
             return Ok(ImageScanResult::default());
         }
-        scan_image(&self.scanner, &self.pool, input)
+        scan_image(&self.scanner, &self.pool, &ctx, input)
             .await
             .map_err(image_scan_activity_error)
     }
@@ -394,9 +457,15 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn project_text(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<Option<ProjectTextScan>, ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting)
+                .with_project(input.project_id()),
+        )
+        .await?;
         if self.scanner.decision_model_version()?.is_none() {
             return Ok(None);
         }
@@ -406,15 +475,28 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn scan_text(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: TextScanInput,
     ) -> Result<Option<Vec<TextScanResult>>, ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting)
+                .with_project(input.project_id),
+        )
+        .await?;
         if !text_scan::text_input_is_current(&self.pool, &self.redis, &input)
             .await?
         {
             return Ok(None);
         }
-        text_scan::scan_text(&self.scanner, &self.pool, input)
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
+                .with_project(input.project_id)
+                .with_position(0, input.questions.len()),
+        )
+        .await?;
+        text_scan::scan_text(&self.scanner, &self.pool, &ctx, input)
             .await
             .map_err(image_scan_activity_error)
     }
@@ -424,9 +506,15 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn scan_questions(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: ai_scan::AiScanInput,
     ) -> Result<(), ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting)
+                .with_project(input.project_id),
+        )
+        .await?;
         let Some(content) = text_scan::load_project_text(
             &self.pool,
             &self.redis,
@@ -436,9 +524,17 @@ impl ProjectFlagActivities {
         else {
             return Ok(());
         };
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
+                .with_project(input.project_id)
+                .with_position(0, input.questions.len()),
+        )
+        .await?;
         text_scan::scan_questions(
             &self.scanner,
             &self.pool,
+            &ctx,
             input.project_id,
             &content,
             &input.questions,
@@ -451,9 +547,15 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn project_images(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         project_id: ProjectId,
     ) -> Result<Vec<ImageScanInput>, ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting)
+                .with_project(project_id),
+        )
+        .await?;
         Ok(image_scan::project_images(&self.pool, project_id).await?)
     }
 }

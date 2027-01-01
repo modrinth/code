@@ -12,7 +12,7 @@
     "message": "Gjem aktive nedlastinger"
   },
   "app.action-bar.hide-more-running-instances": {
-    "message": "Skjul flere kjørende tilfeller"
+    "message": "Skjul flere kjørende instanser"
   },
   "app.action-bar.install.copied-details": {
     "message": "Kopiert"
@@ -20,8 +20,8 @@
   "app.action-bar.install.dismiss": {
     "message": "Avvis"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Åpne tilfelle"
+  "app.action-bar.install.inspect-details": {
+    "message": "Inspiser detaljer"
   },
   "app.action-bar.install.retry": {
     "message": "Prøv igjen"
@@ -203,6 +203,21 @@
   "app.behavior-settings.content.title": {
     "message": "Hjem og innhold"
   },
+  "app.behavior-settings.hidden-instances.description": {
+    "message": "Instanser du har skjult fra biblioteket ditt på dene enheten. Skjulte instanser er ikke synkronisert med din Modrinth konto."
+  },
+  "app.behavior-settings.hidden-instances.empty": {
+    "message": "Du har ikke gjemt noen instanser enda."
+  },
+  "app.behavior-settings.hidden-instances.more-options": {
+    "message": "Flere alternativer"
+  },
+  "app.behavior-settings.hidden-instances.not-installed": {
+    "message": "Ikke installert"
+  },
+  "app.behavior-settings.hidden-instances.title": {
+    "message": "Skjulte instanser"
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Vis Modrinth App i forgrunnen når Minecraft lukkes."
   },
@@ -266,6 +281,9 @@
   "app.browse.project-type.mods": {
     "message": "Mods"
   },
+  "app.browse.project-type.plugins": {
+    "message": "Tillegg"
+  },
   "app.browse.project-type.resource-packs": {
     "message": "Ressurspakker"
   },
@@ -278,9 +296,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "Ved å legge til innhold kan dette hindre deg av å logge på serveren. Alt innhold du har lagt til vil bli fjernet når serveren oppdateres."
   },
-  "app.browse.server.installing": {
-    "message": "Installerer"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Ingen tilgjengelige versjoner matcher {compatibilityLabel}. Velg en versjon for å installere uansett. Avhengigheter vil ikke bli installert automatisk."
   },
@@ -292,6 +307,9 @@
   },
   "app.content.sync-pack": {
     "message": "Synkroniser"
+  },
+  "app.content.sync-packs-override": {
+    "message": "Skru av pakkens synkroniserings overstyring i denne instansen først."
   },
   "app.content.sync-resource-packs-disabled": {
     "message": "Slå på synkronisering av ressurspakker i appinstillingene først."
@@ -323,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Avbryter innstallasjon..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Fjern alle"
-  },
   "app.download-manager.clear-completed": {
     "message": "Fjern alle fullførte oppgaver"
   },
@@ -341,6 +356,9 @@
   "app.download-manager.eta": {
     "message": "Estimert tid som gjenstår for denne nedlastingen"
   },
+  "app.download-manager.hide-tasks": {
+    "message": "Skjul oppgaver"
+  },
   "app.download-manager.imported-instance": {
     "message": "Importert instans"
   },
@@ -353,8 +371,8 @@
   "app.download-manager.modpack-installation": {
     "message": "Modpakkeinstallasjon"
   },
-  "app.download-manager.new-instance": {
-    "message": "Ny instans"
+  "app.download-manager.no-tasks": {
+    "message": "Ingen oppgaver"
   },
   "app.download-manager.pause": {
     "message": "Sett innstalasjonen på pause"
@@ -374,11 +392,20 @@
   "app.download-manager.shared-instance-update": {
     "message": "Delt instans oppdatering"
   },
+  "app.download-manager.show-tasks": {
+    "message": "Vis oppgaver"
+  },
   "app.download-manager.tasks": {
     "message": "Oppgaver"
   },
   "app.download-manager.title": {
     "message": "Nedlastingsbehandler"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Kopiert"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Inspiser feilsøkingsinformasjon"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Åpne backups-mappe"
@@ -404,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Modpakkenavn"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Versjonsnummer"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -419,8 +443,32 @@
   "app.features-settings.quick-instances.description": {
     "message": "Velg maksimal antall av installasjoner vist i venstre sidebar. Du kan også justere dette med å dra på divideren."
   },
+  "app.features-settings.quick-instances.title": {
+    "message": "Hurtiginstanser i sidepanelet"
+  },
+  "app.features-settings.show-all-screenshots.description": {
+    "message": "Vis en knapp i venstre sidepanel for å vise skjermbilder fra alle dine instanser."
+  },
+  "app.features-settings.show-all-screenshots.title": {
+    "message": "Vis alle skjermbilder i sidepanelet"
+  },
+  "app.features-settings.show-files-tab.title": {
+    "message": "Vis filer fane i instanser"
+  },
+  "app.features-settings.show-jump-in.description": {
+    "message": "Vis nylig spilte verdener og instanser øverst på Play siden."
+  },
   "app.features-settings.show-jump-in.title": {
     "message": "Vis Hopp i seksjon"
+  },
+  "app.features-settings.show-screenshots-tab.title": {
+    "message": "Vis skjermbilder fane i instanser"
+  },
+  "app.features-settings.show-skin-selector.description": {
+    "message": "Vis en knapp i venstre sidepanel for å åpne hudvelgeren."
+  },
+  "app.features-settings.show-skin-selector.title": {
+    "message": "Vis hudvelger i sidepanelet"
   },
   "app.features-settings.sync-across-devices.description": {
     "message": "Bruk disse oppførselsinnstillingene overalt hvor du er logget in. La denne være av for å beholde separate innstillinger på denne enheten."
@@ -451,9 +499,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Aldri spilt"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Ny instans"
   },
   "app.home.jump-back-in.resize": {
     "message": "Dra for å endre størrelse"
@@ -509,17 +554,8 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Tilfelle"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "prosjekt"
-  },
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" ble lagt til"
-  },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} prosjekter ble lagt til"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Sjekk ut prosjektene jeg bruker i min modpakke!"
   },
   "app.modal.install-to-play.header": {
     "message": "Installer for å spille"
@@ -563,24 +599,6 @@
   "friends.action.add-friend": {
     "message": "Legg til en venn"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} venne{count, plural,one {forespørsel} other {forespørsler}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "Send venneforespørsel"
-  },
-  "friends.add-friend.title": {
-    "message": "Legger til en venn"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Det kan være annerledes enn Minecraft-brukernavnet deres!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Fyll ut Modrinth-brukernavn..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Hva er Modrinth-brukernavnet til vennen din?"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Legg til venner</link> for å se hva de spiller!"
   },
@@ -599,26 +617,17 @@
   "friends.heading": {
     "message": "Venner"
   },
-  "friends.heading.active": {
-    "message": "Aktiv"
-  },
   "friends.heading.offline": {
     "message": "Av"
   },
   "friends.heading.online": {
     "message": "På"
   },
-  "friends.heading.pending": {
-    "message": "Ventende"
-  },
   "friends.no-friends-match": {
     "message": "Ingen venner som samsvarer \"{query}\""
   },
   "friends.search-friends-placeholder": {
     "message": "Søk venner..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Logg inn til en Modrinth-bruker</link> for å legge til venner og se hva de spiller!"
@@ -691,9 +700,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Kan ikkje dupliseres under installering."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Dupliser instans"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Lager en kopi av instansen, inkludert verdener, konfigurasjoner, mods, osv."

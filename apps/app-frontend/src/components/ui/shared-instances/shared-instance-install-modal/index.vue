@@ -4,9 +4,11 @@
 		:header="
 			reportMode
 				? formatMessage(messages.reportSharedInstance)
-				: formatMessage(messages.installToPlay)
+				: queueProgress
+					? formatMessage(messages.installToPlayQueue, queueProgress)
+					: formatMessage(messages.installToPlay)
 		"
-		:closable="!submitLoading && !installing"
+		:closable="!submitLoading"
 		:on-hide="handleHide"
 		:max-width="reportMode ? '816px' : '544px'"
 		:width="reportMode ? '816px' : '544px'"
@@ -147,52 +149,24 @@
 				{{ formatMessage(messages.unknownFilesDescription) }}
 			</Admonition>
 
-			<div v-if="!reportMode && showExternalFilesWarning" class="relative w-full">
-				<div
-					ref="externalFileTable"
-					class="max-h-[242px] overflow-y-auto rounded-2xl"
-					@scroll="checkTableScrollState"
+			<ScrollFade
+				v-if="!reportMode && showExternalFilesWarning"
+				class="max-h-[242px] w-full rounded-2xl"
+				size="0.5rem"
+			>
+				<Table
+					:columns="externalFileColumns"
+					:data="externalFileRows"
+					row-key="id"
+					virtualized
+					:virtual-row-height="48"
+					class="shadow-none"
 				>
-					<Table
-						:columns="externalFileColumns"
-						:data="externalFileRows"
-						row-key="id"
-						virtualized
-						:virtual-row-height="48"
-						class="shadow-none"
-					>
-						<template #cell-name="{ value }">
-							<span class="block truncate" :title="String(value)">{{ value }}</span>
-						</template>
-					</Table>
-				</div>
-				<Transition
-					enter-active-class="transition-all duration-200 ease-out"
-					enter-from-class="opacity-0 max-h-0"
-					enter-to-class="opacity-100 max-h-2"
-					leave-active-class="transition-all duration-200 ease-in"
-					leave-from-class="opacity-100 max-h-2"
-					leave-to-class="opacity-0 max-h-0"
-				>
-					<div
-						v-if="showTableTopFade"
-						class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-2 bg-gradient-to-b from-bg-raised to-transparent"
-					/>
-				</Transition>
-				<Transition
-					enter-active-class="transition-all duration-200 ease-out"
-					enter-from-class="opacity-0 max-h-0"
-					enter-to-class="opacity-100 max-h-2"
-					leave-active-class="transition-all duration-200 ease-in"
-					leave-from-class="opacity-100 max-h-2"
-					leave-to-class="opacity-0 max-h-0"
-				>
-					<div
-						v-if="showTableBottomFade"
-						class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-2 bg-gradient-to-t from-bg-raised to-transparent"
-					/>
-				</Transition>
-			</div>
+					<template #cell-name="{ value }">
+						<span class="block truncate" :title="String(value)">{{ value }}</span>
+					</template>
+				</Table>
+			</ScrollFade>
 
 			<template v-if="!reportMode && showExternalFilesWarning">
 				<UnknownFileSandboxNotice v-if="offerSandbox" />
@@ -201,21 +175,54 @@
 				</p>
 			</template>
 			<div v-if="!reportMode" class="flex w-full items-center justify-between gap-2">
-				<Button
-					v-if="!isOwner"
-					type="quiet"
-					color="red"
-					:disabled="installing"
-					@click="reportMode = true"
-				>
+				<Button v-if="!isOwner" type="quiet" color="red" @click="reportMode = true">
 					<ReportIcon />{{ formatMessage(commonMessages.reportButton) }}
 				</Button>
 				<div class="ml-auto flex items-center gap-2">
-					<template v-if="showExternalFilesWarning">
+					<template v-if="queueProgress">
+						<Button type="outlined" class="!border" :disabled="advancingQueue" @click="skip">
+							<ArrowRightToLineIcon />{{ formatMessage(messages.skipButton) }}
+						</Button>
+						<template v-if="showExternalFilesWarning">
+							<Button
+								type="quiet"
+								:color="offerSandbox ? undefined : 'orange'"
+								:disabled="advancingQueue"
+								@click="accept(false)"
+							>
+								{{ formatMessage(messages.installAnyway) }}
+							</Button>
+							<Button
+								v-if="offerSandbox"
+								type="colored"
+								color="brand"
+								:disabled="advancingQueue"
+								@click="accept(true)"
+							>
+								<ShieldCheckIcon />{{ formatMessage(messages.sandboxAndInstall) }}
+							</Button>
+						</template>
+						<Button
+							v-else
+							type="colored"
+							color="brand"
+							:disabled="advancingQueue"
+							@click="accept(false)"
+						>
+							<DownloadIcon />{{
+								formatMessage(
+									queueProgress.current < queueProgress.total
+										? messages.installAndReviewNext
+										: messages.installButton,
+								)
+							}}
+						</Button>
+					</template>
+					<template v-else-if="showExternalFilesWarning">
 						<Button
 							type="quiet"
 							:color="offerSandbox ? undefined : 'orange'"
-							:disabled="installing"
+							:disabled="advancingQueue"
 							@click="accept(false)"
 						>
 							{{ formatMessage(messages.installAnyway) }}
@@ -224,7 +231,7 @@
 							v-if="offerSandbox"
 							type="colored"
 							color="brand"
-							:disabled="installing"
+							:disabled="advancingQueue"
 							@click="accept(true)"
 						>
 							<ShieldCheckIcon />{{ formatMessage(messages.sandboxAndInstall) }}
@@ -233,17 +240,22 @@
 							v-else
 							type="colored"
 							color="brand"
-							:disabled="installing"
+							:disabled="advancingQueue"
 							@click="handleCancel"
 						>
 							<BanIcon />{{ formatMessage(messages.dontInstall) }}
 						</Button>
 					</template>
 					<template v-else>
-						<Button type="outlined" class="!border" :disabled="installing" @click="handleCancel">
+						<Button
+							type="outlined"
+							class="!border"
+							:disabled="advancingQueue"
+							@click="handleCancel"
+						>
 							<XIcon />{{ formatMessage(commonMessages.cancelButton) }}
 						</Button>
-						<Button type="colored" color="brand" :disabled="installing" @click="accept(false)">
+						<Button type="colored" color="brand" :disabled="advancingQueue" @click="accept(false)">
 							<DownloadIcon />{{ formatMessage(messages.installButton) }}
 						</Button>
 					</template>
@@ -252,12 +264,7 @@
 		</div>
 		<template v-if="reportMode" #actions>
 			<div class="flex justify-end gap-2">
-				<Button
-					type="outlined"
-					class="!border"
-					:disabled="submitLoading || installing"
-					@click="handleCancel"
-				>
+				<Button type="outlined" class="!border" :disabled="submitLoading" @click="handleCancel">
 					<XIcon />{{ formatMessage(commonMessages.cancelButton) }}
 				</Button>
 				<Button type="colored" color="brand" :disabled="!canSubmitReport" @click="submitReport">
@@ -279,6 +286,7 @@
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
 import {
+	ArrowRightToLineIcon,
 	BanIcon,
 	DownloadIcon,
 	ReportIcon,
@@ -306,15 +314,15 @@ import {
 	ManagedContentModal,
 	MarkdownEditor,
 	NewModal,
+	ScrollFade,
 	Table,
 	type TableColumn,
 	UnknownFileSandboxNotice,
-	useScrollIndicator,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQueryClient } from '@tanstack/vue-query'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { computed, nextTick, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { config } from '@/config'
 import type { InstallSandboxChoice } from '@/features/sandbox/enable-instance-sandbox'
@@ -337,17 +345,32 @@ type SharedInstanceCreator = {
 	username: string
 	avatarUrl: string | null
 }
+export type SharedInstanceInstallQueueEntry = {
+	preview: SharedInstanceInstallPreview
+	install: (choice: InstallSandboxChoice) => void | Promise<void>
+	creator?: SharedInstanceCreator
+	isOwner?: boolean
+}
+type SharedInstanceInstallQueue = {
+	loaders: (() => Promise<SharedInstanceInstallQueueEntry | null>)[]
+	index: number
+}
 
 const modal = ref<InstanceType<typeof NewModal>>()
 const contentModal = ref<InstanceType<typeof ManagedContentModal>>()
-const externalFileTable = ref<HTMLElement | null>(null)
 const preview = ref<SharedInstanceInstallPreview | null>(null)
-const installing = ref(false)
 const creator = ref<SharedInstanceCreator | null>(null)
 const install = ref<(choice: InstallSandboxChoice) => void | Promise<void>>(() => {})
 const reportMode = ref(false)
 const reportOnly = ref(false)
 const isOwner = ref(false)
+const queue = ref<SharedInstanceInstallQueue | null>(null)
+const advancingQueue = ref(false)
+const queueProgress = computed(() =>
+	queue.value && queue.value.loaders.length > 1
+		? { current: queue.value.index + 1, total: queue.value.loaders.length }
+		: null,
+)
 type ReportReason = 'malicious' | 'inappropriate' | 'spam'
 const reportReason = ref<ReportReason>('malicious')
 const additionalContext = ref('')
@@ -366,12 +389,6 @@ const client = injectModrinthClient()
 const queryClient = useQueryClient()
 const { addNotification, handleError } = injectNotificationManager()
 const { load } = useSharedInstancePreviewContent()
-const {
-	showTopFade: showTableTopFade,
-	showBottomFade: showTableBottomFade,
-	checkScrollState: checkTableScrollState,
-	forceCheck: forceCheckTableScroll,
-} = useScrollIndicator(externalFileTable)
 const showExternalFilesWarning = computed(
 	() => !isOwner.value && Boolean(preview.value?.externalFiles.length),
 )
@@ -398,17 +415,16 @@ const creatorProfileLink = computed(() => {
 		: undefined
 })
 
-async function accept(sandbox: boolean) {
-	if (installing.value) return
+function accept(sandbox: boolean) {
+	if (advancingQueue.value) return
 	const executeInstall = install.value
-	installing.value = true
-	try {
-		await executeInstall({ sandbox })
+	void Promise.resolve()
+		.then(() => executeInstall({ sandbox }))
+		.catch((error) => console.error('Failed to install shared instance:', error))
+	if (queue.value) {
+		void advanceQueue()
+	} else {
 		hide()
-	} catch (error) {
-		console.error('Failed to install shared instance:', error)
-	} finally {
-		installing.value = false
 	}
 }
 async function openViewContents() {
@@ -500,12 +516,13 @@ async function onImageUpload(file: File) {
 function handleCancel() {
 	if (reportMode.value && !reportOnly.value) {
 		reportMode.value = false
-		void nextTick(() => forceCheckTableScroll())
 		return
 	}
 	hide()
 }
 function handleHide() {
+	modalShown = false
+	queue.value = null
 	resetReportState()
 	creator.value = null
 }
@@ -520,6 +537,46 @@ function resetReportState() {
 	submitLoading.value = false
 	uploadedImageIDs.value = []
 }
+function applyEntry(entry: SharedInstanceInstallQueueEntry) {
+	resetReportState()
+	isOwner.value = entry.isOwner ?? false
+	creator.value = entry.creator ?? null
+	blockTargetUserId.value = entry.creator?.id ?? null
+	install.value = entry.install
+}
+async function advanceQueue(event?: MouseEvent) {
+	const activeQueue = queue.value
+	if (!activeQueue) return
+
+	advancingQueue.value = true
+	try {
+		for (let index = activeQueue.index + 1; index < activeQueue.loaders.length; index++) {
+			const entry = await activeQueue.loaders[index]()
+			if (queue.value !== activeQueue) return
+			if (!entry) continue
+
+			activeQueue.index = index
+			applyEntry(entry)
+			showPreview(entry.preview, event)
+			return
+		}
+		hide()
+	} finally {
+		advancingQueue.value = false
+	}
+}
+function skip() {
+	if (advancingQueue.value) return
+	void advanceQueue()
+}
+async function showQueue(
+	loaders: (() => Promise<SharedInstanceInstallQueueEntry | null>)[],
+	event?: MouseEvent,
+) {
+	if (advancingQueue.value || loaders.length === 0) return
+	queue.value = { loaders, index: -1 }
+	await advanceQueue(event)
+}
 function show(
 	previewValue: SharedInstanceInstallPreview,
 	installValue: (choice: InstallSandboxChoice) => void | Promise<void>,
@@ -527,12 +584,13 @@ function show(
 	event?: MouseEvent,
 	options?: { isOwner?: boolean },
 ) {
-	if (installing.value) return
-	resetReportState()
-	isOwner.value = options?.isOwner ?? false
-	creator.value = creatorValue ?? null
-	blockTargetUserId.value = creatorValue?.id ?? null
-	install.value = installValue
+	queue.value = null
+	applyEntry({
+		preview: previewValue,
+		install: installValue,
+		creator: creatorValue,
+		isOwner: options?.isOwner,
+	})
 	showPreview(previewValue, event)
 }
 function showReport(
@@ -541,6 +599,7 @@ function showReport(
 	event?: MouseEvent,
 ) {
 	resetReportState()
+	queue.value = null
 	isOwner.value = false
 	creator.value = null
 	blockTargetUserId.value = blockTargetUserIdValue ?? null
@@ -549,10 +608,12 @@ function showReport(
 	install.value = () => {}
 	showPreview(previewValue, event)
 }
+let modalShown = false
 function showPreview(previewValue: SharedInstanceInstallPreview, event?: MouseEvent) {
 	preview.value = previewValue
+	if (modalShown) return
+	modalShown = true
 	modal.value?.show(event)
-	void nextTick(() => forceCheckTableScroll())
 }
 function hide() {
 	modal.value?.hide()
@@ -560,6 +621,15 @@ function hide() {
 
 const messages = defineMessages({
 	installToPlay: { id: 'app.modal.install-to-play.header', defaultMessage: 'Install to play' },
+	installToPlayQueue: {
+		id: 'app.modal.install-to-play.queue-header',
+		defaultMessage: 'Install to play ({current} of {total})',
+	},
+	skipButton: { id: 'app.modal.install-to-play.skip-button', defaultMessage: 'Skip' },
+	installAndReviewNext: {
+		id: 'app.modal.install-to-play.install-and-review-next',
+		defaultMessage: 'Install & review next',
+	},
 	ownerInstallNote: {
 		id: 'app.modal.install-to-play.owner-install-note',
 		defaultMessage:
@@ -678,5 +748,5 @@ const externalFileColumns = computed<TableColumn<ExternalFileColumn>[]>(() => [
 	},
 ])
 
-defineExpose({ show, showReport, hide })
+defineExpose({ show, showQueue, showReport, hide })
 </script>

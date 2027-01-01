@@ -11,7 +11,7 @@
 				class="!h-6"
 				:class="{ invisible: totalSelectedCount === 0 }"
 				@click="clearAll"
-				>{{ formatMessage(messages.clearAll) }}</Button
+				>{{ formatMessage(commonMessages.clearAllButton) }}</Button
 			>
 		</div>
 
@@ -104,6 +104,7 @@ import { defineMessages, useVIntl } from '@modrinth/ui'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { Button, IconButton } from '#ui/components/base/buttons'
+import { commonMessages } from '#ui/utils/common-messages'
 
 import { injectInstanceImport, injectNotificationManager } from '../../../../providers'
 import type { ImportableLauncher } from '../../../../providers/instance-import'
@@ -127,10 +128,6 @@ const messages = defineMessages({
 	launcherInstancesTitle: {
 		id: 'creation-flow.modal.import-instance.launcher-instances.title',
 		defaultMessage: 'Launcher instances',
-	},
-	clearAll: {
-		id: 'creation-flow.modal.import-instance.selection.clear-all',
-		defaultMessage: 'Clear all',
 	},
 	detectingLauncherInstances: {
 		id: 'creation-flow.modal.import-instance.detecting-launcher-instances',

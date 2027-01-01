@@ -364,7 +364,14 @@ pub async fn create(
     project_builder
         .insert(&mut txn, &redis, &**file_host, &mut delphi_scan_files)
         .await
-        .internal_context("failed to insert project")?;
+        .map_err(|err| {
+            if models::project_item::is_slug_collision(&err) {
+                CreateError::SlugCollision
+            } else {
+                ApiError::Internal(err.context("failed to insert project"))
+                    .into()
+            }
+        })?;
     DBProject::record_history(
         project_id.into(),
         Some(user.user.id.into()),

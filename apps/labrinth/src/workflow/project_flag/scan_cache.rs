@@ -34,7 +34,7 @@ impl std::fmt::Display for ProjectFlagScanKind {
 }
 
 /// Bump when evaluator semantics change without a context/rule/module change.
-pub(super) const RULES_CACHE_VERSION: i64 = 5;
+pub(super) const RULES_CACHE_VERSION: i64 = 6;
 
 /// Canonicalizes every JSON object, including nested maps in rule parameters
 /// and context, while preserving array order visible to scripts.

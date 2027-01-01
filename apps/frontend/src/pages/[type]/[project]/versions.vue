@@ -1,5 +1,5 @@
 <template>
-	<section class="overflow-visible">
+	<section class="overflow-visible pt-1">
 		<!-- Loading state -->
 		<div v-if="showVersionsLoadingState" class="flex items-center justify-center gap-2 py-8">
 			<SpinnerIcon class="animate-spin" />
@@ -34,6 +34,7 @@
 				:loaders="tags.loaders"
 				:game-versions="tags.gameVersions"
 				:base-id="baseDropdownId"
+				:refresh="invalidate"
 				:version-link="
 					(version) =>
 						`/${project.project_type}/${
@@ -41,6 +42,7 @@
 						}/version/${encodeURI(version.displayUrlEnding ? version.displayUrlEnding : version.id)}`
 				"
 				:open-modal="currentMember ? () => handleOpenCreateVersionModal() : undefined"
+				@version-hover="prefetchVersion"
 			>
 				<template #actions="{ version }">
 					<ButtonLink
@@ -327,12 +329,14 @@ import {
 	TeleportOverflowMenu,
 } from '@modrinth/ui'
 import { isStaff } from '@modrinth/utils'
+import { useQueryClient } from '@tanstack/vue-query'
 import { onMounted, useTemplateRef, watch } from 'vue'
 
 import CreateProjectVersionModal from '~/components/ui/create-project-version/CreateProjectVersionModal.vue'
 import ProjectC2paScanModal from '~/components/ui/moderation/ProjectC2paScanModal.vue'
 import { getSignInRouteObj } from '~/composables/auth.ts'
 import { promptAuth } from '~/composables/auth-modal.ts'
+import { versionQueryOptions } from '~/composables/queries/version'
 import { useVersionDownload } from '~/composables/version-download.ts'
 import { reportVersion } from '~/utils/report-helpers.ts'
 
@@ -346,6 +350,17 @@ const modSettings = useModerationSettings()
 const auth = await useAuth()
 
 const client = injectModrinthClient()
+const queryClient = useQueryClient()
+
+function prefetchVersion(version) {
+	queryClient.prefetchQuery(
+		versionQueryOptions.fromProject(
+			project.value.id,
+			version.displayUrlEnding || version.id,
+			client,
+		),
+	)
+}
 const { addNotification } = injectNotificationManager()
 const {
 	projectV2: project,

@@ -1214,6 +1214,9 @@ pub async fn upload_file(
     Ok(())
 }
 
+/// Linux, macOS and Windows all cap a single path component at 255 bytes.
+const MAX_FILE_NAME_BYTES: usize = 255;
+
 pub fn get_name_and_extension(
     content_disposition: &actix_web::http::header::ContentDisposition,
 ) -> Result<(&str, &str), CreateError> {
@@ -1224,6 +1227,12 @@ pub fn get_name_and_extension(
     // our S3 provider may not support spaces at the start/end of file names
     // or key names
     let file_name = file_name.trim();
+
+    if file_name.len() > MAX_FILE_NAME_BYTES {
+        return Err(CreateError::InvalidInput(format!(
+            "file name must be at most {MAX_FILE_NAME_BYTES} bytes"
+        )));
+    }
 
     let file_extension = if let Some(last_period) = file_name.rfind('.') {
         file_name.get((last_period + 1)..).unwrap_or("")

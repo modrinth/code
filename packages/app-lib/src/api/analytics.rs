@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 
 pub use modrinth_app_analytics_sdk::types::event::{
     AppEventType, InstanceInfo, MicrosoftSignInFailureReason,
-    ModrinthSignInFailureReason,
+    ModrinthSessionValidationResult, ModrinthSignInFailureReason,
 };
 
 use uuid::Uuid;

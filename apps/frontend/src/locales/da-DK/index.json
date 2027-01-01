@@ -281,9 +281,6 @@
   "analytics.project.your": {
     "message": "Dine projekter"
   },
-  "analytics.query.filter.add": {
-    "message": "Tilføj filter"
-  },
   "analytics.query.label.project": {
     "message": "Projekt:"
   },
@@ -319,15 +316,6 @@
   },
   "analytics.table.csv.header.playtime-seconds": {
     "message": "Spilletid (sekunder)"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# dag} other {# dage}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# time} other {# timer}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minut} other {# minutter}}"
   },
   "analytics.table.export-csv": {
     "message": "Eksporter CSV"
@@ -818,9 +806,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Version ændringslog"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Versionsnummer"
-  },
   "create-project-version.create-modal.stage.details.version-type": {
     "message": "Version type"
   },
@@ -1298,9 +1283,6 @@
   "dashboard.revenue.available-now": {
     "message": "Tilgængelige nu"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg2": {
     "message": "Klik for at læse hvordan Modrinth håndtere din omsætning."
   },
@@ -1447,12 +1429,6 @@
   },
   "dashboard.withdraw.error.minimum-not-met.title": {
     "message": "Antal er for lavt"
-  },
-  "discover.install.back-to-server": {
-    "message": "Tilbage til server"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Tilbage til opsætning"
   },
   "discover.seo.title": {
     "message": "Søg efter {projectType}"
@@ -2756,9 +2732,6 @@
   "scopes.versionWrite.label": {
     "message": "Skriv versioner"
   },
-  "search.filter.locked.server.sync": {
-    "message": "Synkroniser med server"
-  },
   "servers.notice.expires": {
     "message": "Udløber"
   },
@@ -3004,9 +2977,6 @@
   },
   "settings.authorizations.about-this-app": {
     "message": "Omkring denne app"
-  },
-  "settings.billing.charges.title": {
-    "message": "Tidligere opkrævninger"
   },
   "settings.billing.expires": {
     "message": "Udløber {date}"

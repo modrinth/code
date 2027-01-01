@@ -53,6 +53,8 @@ pub struct Settings {
     pub friends_offline_collapsed: bool,
     #[serde(default = "default_true")]
     pub friends_pending_collapsed: bool,
+    #[serde(default)]
+    pub friends_requests_collapsed: bool,
 
     pub telemetry: bool,
     pub discord_rpc: bool,
@@ -114,6 +116,11 @@ pub enum FeatureFlag {
     I18nDebug,
     LocalhostSignIn,
     AppZoom,
+    UseLocalYoutubeEmbeds,
+    LargeAdSlot,
+    SidebarRedesign,
+    FilterSidebarRedesign,
+    ProjectSidebarRedesign,
 }
 
 impl Settings {
@@ -146,6 +153,7 @@ impl Settings {
 				friends_online_collapsed,
 				friends_offline_collapsed,
 				friends_pending_collapsed,
+				friends_requests_collapsed,
                 version
             FROM settings
             "
@@ -176,6 +184,7 @@ impl Settings {
             friends_online_collapsed: res.friends_online_collapsed == 1,
             friends_offline_collapsed: res.friends_offline_collapsed == 1,
             friends_pending_collapsed: res.friends_pending_collapsed == 1,
+            friends_requests_collapsed: res.friends_requests_collapsed == 1,
             telemetry: res.telemetry == 1,
             discord_rpc: res.discord_rpc == 1,
             developer_mode: res.developer_mode == 1,
@@ -322,7 +331,8 @@ impl Settings {
 				friends_offline_collapsed = $52,
 				friends_pending_collapsed = $53,
 				sandbox = jsonb($54),
-                app_zoom = $55
+                app_zoom = $55,
+				friends_requests_collapsed = $56
             ",
             max_concurrent_writes,
             max_concurrent_downloads,
@@ -379,6 +389,7 @@ impl Settings {
             self.friends_pending_collapsed,
             sandbox,
             app_zoom,
+            self.friends_requests_collapsed,
         )
         .execute(exec)
         .await?;

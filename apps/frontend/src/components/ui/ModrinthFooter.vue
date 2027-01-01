@@ -85,7 +85,7 @@ const socialLinks: {
 	},
 	{
 		label: defineMessage({ id: 'layout.footer.social.mastodon', defaultMessage: 'Mastodon' }),
-		href: 'https://floss.social/@modrinth',
+		href: 'https://mastodon.social/@modrinth',
 		icon: MastodonIcon,
 		rel: 'me',
 	},

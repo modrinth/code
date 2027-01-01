@@ -55,6 +55,7 @@ export interface ButtonProps {
 	nativeType?: ButtonNativeType
 	disabled?: boolean
 	loading?: boolean
+	animateWidth?: boolean
 }
 
 export type ButtonLinkDestination =
@@ -81,6 +82,7 @@ export interface ButtonMenuItemBase {
 	hoverFilled?: boolean
 	hoverFilledOnly?: boolean
 	selected?: boolean
+	onHover?: () => void
 	trailingAction?: {
 		label: string
 		icon: Component

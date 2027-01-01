@@ -285,11 +285,8 @@ impl VersionBuilder {
             components: self.components,
         };
 
-        version
-            .insert(transaction)
-            .await
-            .context("inserting version")?;
-
+        // Locks the project row before any other write so concurrent version
+        // creations on the same project queue here instead of deadlocking.
         sqlx::query!(
             "
             UPDATE mods
@@ -301,6 +298,11 @@ impl VersionBuilder {
         .execute(&mut *transaction)
         .await
         .context("updating project timestamp")?;
+
+        version
+            .insert(transaction)
+            .await
+            .context("inserting version")?;
 
         let VersionBuilder {
             dependencies,

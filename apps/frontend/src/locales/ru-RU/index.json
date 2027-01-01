@@ -170,15 +170,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} зависит от {dependencyProject} версии {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# день} few {# дня} other {# дней}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# час} few {# часа} other {# часов}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# минута} few {# минуты} other {# минут}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Скрыть {name} на диаграмме"
   },
@@ -392,9 +383,6 @@
   "analytics.project.your": {
     "message": "Ваши проекты"
   },
-  "analytics.query.filter.add": {
-    "message": "Добавить фильтр"
-  },
   "analytics.query.label.breakdown": {
     "message": "Разбивка:"
   },
@@ -457,15 +445,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "в выбранном диапазоне"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# день} few {# дня} other {# дней}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# час} few {# часа} other {# часов}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# минута} few {# минуты} other {# минут}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Нет записей по вашему запросу"
@@ -1253,9 +1232,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Список изменений"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Номер версии"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Номер помогает отличить эту версию от остальных."
   },
@@ -1848,7 +1824,7 @@
     "message": "Достигнут лимит вывода в <b>{withdrawLimit}</b>. Для снятия лимита заполните налоговую форму."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Вам доступны роли за {roles}. Привяжите Discord к аккаунту Modrinth, чтобы синхронизировать роли."
+    "message": "Вам {count, plural, one {доступна роль} other {доступны роли}} за {roles}. Привяжите Discord к аккаунту Modrinth, чтобы синхронизировать {count, plural, one {её} other {их}}."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Привязать Discord"
@@ -2024,9 +2000,6 @@
   "dashboard.revenue.available-now": {
     "message": "Доступно"
   },
-  "dashboard.revenue.balance": {
-    "message": "Баланс"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Сумма может измениться, прежде чем станет доступна."
   },
@@ -2050,6 +2023,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Выведено"
+  },
+  "dashboard.revenue.title": {
+    "message": "Доход"
   },
   "dashboard.revenue.tos": {
     "message": "Загружая проекты на Modrinth и выводя деньги со своего счёта, вы соглашаетесь с нашими <terms-link>Условиями программы вознаграждений</terms-link>. Узнайте больше о <info-link>программе вознаграждений</info-link>."
@@ -2222,23 +2198,14 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Заполните налоговую форму"
   },
-  "discover.install.back-to-server": {
-    "message": "Вернуться к серверу"
+  "discover.filters.show-results": {
+    "message": "Показать {count, plural, one {# результат} few {# результатa} other {# результатов}}"
   },
-  "discover.install.back-to-setup": {
-    "message": "Вернуться к установке"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Отменить переустановку"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Отсутствует мир сервера для установки."
+  "discover.filters.show-results-uncounted": {
+    "message": "Показать результаты"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Контент этого типа нельзя установить на сервер из поиска."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "Выбор контента после переустановки"
   },
   "discover.seo.description": {
     "message": "Находите лучшие Minecraft {projectType} на Modrinth с помощью мгновенного и точного поиска. Наши фильтры помогут быстро подобрать подходящие {projectType}."
@@ -2996,9 +2963,6 @@
   "layout.nav.search": {
     "message": "Поиск"
   },
-  "layout.nav.switch-account": {
-    "message": "Сменить аккаунт"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Не удалось сменить аккаунт. Повторите попытку."
   },
@@ -3085,9 +3049,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "ИИ-файлы не найдены."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "Исключать ТП"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Нажмите, чтобы изменить клавишу."
@@ -3197,9 +3158,6 @@
   "moderation.keybinds.transfer.too-large": {
     "message": "Эти комбинации клавиш превышают место, доступное в ваших сохраненных настройках модерации. Уменьшите количество пользовательских комбинаций и попробуйте заново."
   },
-  "moderation.moderate": {
-    "message": "Модерировать"
-  },
   "moderation.page.delphi-rules": {
     "message": "Правила Delphi"
   },
@@ -3299,11 +3257,17 @@
   "moderation.settings.search": {
     "message": "Поиск настроек…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Техпроверка"
+  },
   "moderation.settings.theme-border": {
     "message": "Оранжевая тема (25% прозрачности)"
   },
   "moderation.settings.theme-default": {
     "message": "Оранжевая тема"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Фиолетовая тема"
   },
   "modpack-scan-modal.batch.placeholder": {
     "message": "Файлов за раз"
@@ -3676,6 +3640,15 @@
   },
   "organization.projects.none-with-create-prompt": {
     "message": "У этой организации ещё нет проектов. Хотите <create-link>создать новый</create-link>?"
+  },
+  "organization.settings.back-to-organization-page": {
+    "message": "Вернуться к странице организации"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Настройка организации"
+  },
+  "organization.settings.organization-page": {
+    "message": "Страница организации"
   },
   "project-member-header.error-decline": {
     "message": "Не удалось отклонить приглашение в команду"
@@ -4242,7 +4215,7 @@
     "message": "Есть функциональность на ИИ"
   },
   "project.settings.disclosures.ai.description": {
-    "message": "Включите в случае содержания ресурсов или текста от ИИ, или если значительную часть кода написана ИИ."
+    "message": "Включите в случае содержания ресурсов или текста от ИИ, или если значительная часть кода написана ИИ."
   },
   "project.settings.disclosures.ai.description.2": {
     "message": "Будьте честны касательно роли ИИ в создании или публикации проекта. Если вы считаете ИИ соавтором, укажите это здесь."
@@ -5198,18 +5171,6 @@
   "search.filter.game-version-shader-message": {
     "message": "Обычно старые шейдеры работают в новых версиях почти без проблем."
   },
-  "search.filter.locked.server": {
-    "message": "Управляется сервером"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Версия игры управляется сервером"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Загрузчик управляется сервером"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Использовать с сервера"
-  },
   "servers.manage.content.title": {
     "message": "Контент — {serverName} — Modrinth"
   },
@@ -5311,6 +5272,12 @@
   },
   "settings.account.email.action.save": {
     "message": "Сохранить почту"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Ссылка для подтверждения отправлена на {email}. После открытия почта аккаунта сменится."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Проверьте почту"
   },
   "settings.account.email.field.label": {
     "message": "Адрес электронной почты"
@@ -5669,8 +5636,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Это приложение никак не связано с Modrinth."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Вернуться к настройкам платежей"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Не удалось загрузить платежи."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Загрузка платежей..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Нет платежей"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Платежи за выбранный год появятся здесь."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "В прошлом месяце"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "В этом месяце"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Повторить"
+  },
   "settings.billing.charges.title": {
-    "message": "История списаний"
+    "message": "Платежи"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Все плетежи"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Все годы"
   },
   "settings.billing.expires": {
     "message": "Истекает {date}"
@@ -5683,6 +5680,9 @@
   },
   "settings.billing.interval.year": {
     "message": "год"
+  },
+  "settings.billing.load-error": {
+    "message": "Не удалось загрузить часть платёжной информации."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Отсутствие рекламы на сайте и в приложении"
@@ -5765,6 +5765,9 @@
   "settings.billing.price.per-interval": {
     "message": "{price} в {interval}"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Неактивно"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Привязанный сервер не найден. Настройка нового сервера занимает до часа. Если сервер куплен давно, он мог быть приостановлен. По вопросам обращайтесь в поддержку, указав следующие данные:"
   },
@@ -5816,6 +5819,9 @@
   "settings.billing.resubscribe": {
     "message": "Возобновить подписку"
   },
+  "settings.billing.retry": {
+    "message": "Повторить"
+  },
   "settings.billing.since": {
     "message": "Действует с {date}"
   },
@@ -5827,6 +5833,12 @@
   },
   "settings.billing.subscription.title": {
     "message": "Подписки"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "У вас нет предстоящих платежей."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Предстоящие платежи"
   },
   "settings.billing.update-method": {
     "message": "Обновить способ"
@@ -6138,7 +6150,7 @@
     "message": "вернул этот проект обратно к <status>.</status>"
   },
   "thread.message.review": {
-    "message": "пересмотрел проект и установил его статус на <status>статус</status>."
+    "message": "проверил проект и установил его статус на <status>статус</status>."
   },
   "thread.message.review-with-issues": {
     "message": "оценил проект и задал его статус <status>статус</status> с помощью {count, plural, one {# задачи} few {# проблемы} many {# проблемы} other {# проблемы}}."

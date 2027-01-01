@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} függ a {dependencyProject}, {version}-tól/től"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count} nap"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {#óra} other {# órák}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# perc} other {# percek}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "{name} elrejtése a grafikonon"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "A te projektjeid"
   },
-  "analytics.query.filter.add": {
-    "message": "Szűrő hozzáadása"
-  },
   "analytics.query.label.breakdown": {
     "message": "Lebontás:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Kiválasztott hossz"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count} nap"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count} óra"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count} perc"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Nincs egyező statisztikai sor"
@@ -1226,9 +1205,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Verzió-változásnapló"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Verziószám"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "A verziószám megkülönbözteti ezt a konkrét verziót a többitől."
   },
@@ -1799,9 +1775,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Elérted a(z) <b>{withdrawLimit}</b> kifizetési limitet. További kifizetésekhez ki kell töltened egy adózási űrlapot."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Jogosult vagy a következő rangokra: {roles}. Kapcsold össze a Discord fiókodat a Modrinthon keresztül, és automatikusan szinkronizáljuk őket."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Link a Discordra"
   },
@@ -1975,9 +1948,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Elérhető most"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Egyenleg"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "A becsült bevételek a rendelkezésre bocsátásig változhatnak."
@@ -2173,18 +2143,6 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Töltsd ki az adóbevallási űrlapot"
-  },
-  "discover.install.back-to-server": {
-    "message": "Vissza a szerverhez"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Vissza a beállításhoz"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Visszaállítás visszavonása"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Nem található szerver világ ami letölthető."
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Ez a tartalomtípus nem telepíthető a szerverre a Felfedezésből."
@@ -2936,9 +2894,6 @@
   "layout.nav.search": {
     "message": "Keresés"
   },
-  "layout.nav.switch-account": {
-    "message": "Fiókváltás"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Nem sikerült fiókot váltani. Kérlek, próbád újra."
   },
@@ -3002,9 +2957,6 @@
   "moderation.appearance.json": {
     "message": "Téma JSON"
   },
-  "moderation.exclude-technical-review": {
-    "message": "TR kizárása"
-  },
   "moderation.keybinds.listen": {
     "message": "Nyomj meg egy billentyűt..."
   },
@@ -3022,9 +2974,6 @@
   },
   "moderation.keybinds.transfer.file": {
     "message": "JSON fájl kiválasztása"
-  },
-  "moderation.moderate": {
-    "message": "Moderálás"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi szabályzat"
@@ -4844,18 +4793,6 @@
   "search.filter.game-version-shader-message": {
     "message": "A régebbi verziókhoz tartozó shader csomagok valószínűleg az újabb verziókon is működnek, csak kisebb problémákkal."
   },
-  "search.filter.locked.server": {
-    "message": "A szerver által van megadva"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "A játékverziót az adott szerver biztosítja"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "A betöltőt az adott szerver biztosítja"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Szinkronizálás a szerverrel"
-  },
   "servers.manage.content.title": {
     "message": "Tartalom – {serverName} – Modrinth"
   },
@@ -5272,9 +5209,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ez az alkalmazás semmilyen kapcsolatban nem áll a Modrinthtal, a neve ellenére."
-  },
-  "settings.billing.charges.title": {
-    "message": "Korábbi költségek"
   },
   "settings.billing.expires": {
     "message": "Lejár: {date}"

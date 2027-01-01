@@ -16,7 +16,7 @@ export default defineConfig({
 				github: 'https://github.com/modrinth/code',
 				discord: 'https://discord.modrinth.com',
 				'x.com': 'https://x.com/modrinth',
-				mastodon: 'https://floss.social/@modrinth',
+				mastodon: 'https://mastodon.social/@modrinth',
 				threads: 'https://threads.net/@modrinth',
 			},
 			logo: {

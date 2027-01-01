@@ -12,6 +12,8 @@ pub enum AppEventType {
         arch: AppArch,
         os: AppOs,
         app_version: SmolStr,
+        #[serde(default)]
+        has_modrinth_session: bool,
     },
     /// An instance was launched.
     InstanceStart {
@@ -63,6 +65,9 @@ pub enum AppEventType {
         /// rather than the user signing out.
         is_refresh_failed: bool,
     },
+    ModrinthSessionValidated {
+        result: ModrinthSessionValidationResult,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -111,6 +116,14 @@ pub enum ModrinthSignInFailureReason {
     FetchUserFailed,
     /// Any other error, such as a database error.
     Other,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ModrinthSessionValidationResult {
+    Valid,
+    Invalid,
+    Unknown,
 }
 
 impl AppEventType {

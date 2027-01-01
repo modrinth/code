@@ -18,9 +18,11 @@ use crate::routes::v3::organizations::OrganizationIds;
 use crate::routes::v3::users::UserIds;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
+use crate::workflow::project_flag::approve::ScheduledOutcome;
 use crate::{auth::get_user_from_bearer_token, models::pats::Scopes};
 use actix_web::{HttpRequest, delete, get, post, web};
 use anyhow::anyhow;
+use ariadne::ids::base62_impl::parse_base62;
 use ariadne::ids::{UserId, random_base62};
 use chrono::{DateTime, Utc};
 use futures_util::future::try_join_all;
@@ -33,6 +35,7 @@ pub mod external_license;
 mod ownership;
 pub mod project_flag;
 mod queue;
+mod recently_changed;
 pub mod tech_review;
 pub mod user_restrictions;
 
@@ -41,6 +44,7 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
         .configure(copyright_archives::config)
         .service(get_projects)
         .configure(queue::config)
+        .configure(recently_changed::config)
         .service(get_project_auto_approve)
         .service(cancel_project_auto_approve)
         .service(get_auto_approve_queue)
@@ -234,6 +238,190 @@ pub async fn get_auto_approve_queue(
     ))
 }
 
+#[derive(
+    Clone, Copy, Debug, Default, Deserialize, Serialize, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum TechReviewFilter {
+    /// Only projects currently in the technical review queue.
+    Only,
+    /// Exclude projects currently in the technical review queue.
+    Exclude,
+    /// Include projects regardless of technical review queue membership.
+    #[default]
+    Including,
+}
+
+impl TechReviewFilter {
+    pub fn in_tech_review(self) -> Option<bool> {
+        match self {
+            Self::Only => Some(true),
+            Self::Exclude => Some(false),
+            Self::Including => None,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(transparent)]
+pub struct ProjectType(pub String);
+
+/// Which moderation queue to query.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum QueueKind {
+    /// Every project in review.
+    #[default]
+    InReview,
+    /// Projects in review whose current review has a scheduled outcome.
+    Scheduled {
+        /// Scheduled outcomes to include; empty includes every outcome.
+        #[serde(default)]
+        outcomes: Vec<ScheduledOutcome>,
+    },
+}
+
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SubmissionKind {
+    New,
+    Resubmission,
+}
+
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Deserialize,
+    Serialize,
+    PartialEq,
+    Eq,
+    utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueOrder {
+    OldestFirst,
+    #[default]
+    NewestFirst,
+}
+
+/// Sort order for the moderation queue. Ties fall back to queued time, then project ID.
+#[derive(
+    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueSort {
+    /// Oldest submission first.
+    QueuedAsc,
+    /// Newest submission first.
+    QueuedDesc,
+    /// Oldest first submission first.
+    FirstSubmittedAsc,
+    /// Newest first submission first.
+    FirstSubmittedDesc,
+    /// Scheduled outcome due soonest first. Only for the scheduled queue.
+    ScheduledForAsc,
+    /// Scheduled outcome due latest first. Only for the scheduled queue.
+    ScheduledForDesc,
+    /// Fewest flags first.
+    FlagsAsc,
+    /// Most flags first.
+    FlagsDesc,
+}
+
+impl QueueSort {
+    /// The value the queue is sorted by.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::QueuedAsc | Self::QueuedDesc => "queued",
+            Self::FirstSubmittedAsc | Self::FirstSubmittedDesc => {
+                "first_submitted"
+            }
+            Self::ScheduledForAsc | Self::ScheduledForDesc => "scheduled_for",
+            Self::FlagsAsc | Self::FlagsDesc => "flags",
+        }
+    }
+
+    pub fn descending(self) -> bool {
+        matches!(
+            self,
+            Self::QueuedDesc
+                | Self::FirstSubmittedDesc
+                | Self::ScheduledForDesc
+                | Self::FlagsDesc
+        )
+    }
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ChangeSource {
+    Auto,
+    Manual,
+}
+
+#[derive(Debug, Deserialize, utoipa::ToSchema)]
+#[serde(default)]
+pub struct ModerationProjectsQuery {
+    /// Filter by how the project's review outcome changed. Only used by recently changed.
+    pub source: Option<ChangeSource>,
+    /// Filter by the review outcome the project changed to. Only used by recently changed.
+    pub outcome: Option<ReviewOutcome>,
+    /// Only include changes at or after this time. Only used by recently changed. Defaults to 3 days ago.
+    pub changed_since: Option<DateTime<Utc>>,
+    /// Only include changes made by these moderators; empty includes every change.
+    /// Only used by recently changed.
+    pub changed_by: Vec<UserId>,
+    /// Only include these projects. Each entry may be a project ID or slug, as with
+    /// `GET /v3/projects?ids=`; empty includes every project.
+    pub project_ids: Vec<String>,
+    /// Queue to query. Only used by the queue endpoint.
+    pub queue: QueueKind,
+    /// Text to search for in the project's name, slug, summary, description, owner,
+    /// organization or project types.
+    pub query: Option<String>,
+    pub project_types: Vec<ProjectType>,
+    pub submission_kind: Option<SubmissionKind>,
+    pub project_flags: Vec<String>,
+    pub tech_review: TechReviewFilter,
+    /// Sort order by change time. Only used by recently changed. Defaults to newest first.
+    pub order: QueueOrder,
+    /// Sort order. Only used by the queue endpoint. Defaults to `scheduled_for_asc` for the
+    /// scheduled queue and `queued_asc` otherwise.
+    pub sort: Option<QueueSort>,
+    /// Number of projects to return; defaults to 100. Zero returns every matching project.
+    #[serde(default = "default_count")]
+    pub limit: u16,
+    pub offset: u32,
+    /// Return only the project IDs instead of full cards, to minimize the response size.
+    #[serde(default)]
+    pub only_ids: bool,
+}
+
+impl Default for ModerationProjectsQuery {
+    fn default() -> Self {
+        Self {
+            source: None,
+            outcome: None,
+            changed_since: None,
+            changed_by: Vec::new(),
+            project_ids: Vec::new(),
+            queue: QueueKind::default(),
+            query: None,
+            project_types: Vec::new(),
+            submission_kind: None,
+            project_flags: Vec::new(),
+            tech_review: TechReviewFilter::default(),
+            order: QueueOrder::default(),
+            sort: None,
+            limit: default_count(),
+            offset: 0,
+            only_ids: false,
+        }
+    }
+}
+
 #[derive(Deserialize, utoipa::ToSchema)]
 pub struct ProjectsRequestOptions {
     /// How many projects to fetch.
@@ -245,9 +433,9 @@ pub struct ProjectsRequestOptions {
     /// Whether to filter by modpacks that have external dependencies.
     #[serde(default)]
     pub has_external_dependencies: Option<bool>,
-    /// Whether to exclude projects with pending technical review issues.
+    /// Filter by technical review queue membership. Defaults to `including`.
     #[serde(default)]
-    pub exclude_technical_review: bool,
+    pub tech_review: TechReviewFilter,
     /// Text query to search against project and owner fields.
     #[serde(default)]
     pub query: Option<String>,
@@ -419,7 +607,7 @@ pub struct DeleteAllLocksResponse {
 		("count" = Option<u16>, Query),
 		("offset" = Option<u32>, Query),
 		("has_external_dependencies" = Option<bool>, Query),
-		("exclude_technical_review" = bool, Query),
+		("tech_review" = Option<TechReviewFilter>, Query),
 		("query" = Option<String>, Query),
 		("project_type" = Option<String>, Query),
 		("sort" = Option<ModerationProjectsSort>, Query)
@@ -462,7 +650,7 @@ pub async fn get_projects_internal(
     let listed_version_statuses = listed_version_statuses();
     let count = request_opts.count.min(MAX_PROJECTS_PER_PAGE) as i64;
     let offset = request_opts.offset as i64;
-    let exclude_technical_review = request_opts.exclude_technical_review;
+    let tech_review = request_opts.tech_review.in_tech_review();
     let needs_filtered_queue = query.is_some()
         || project_type.is_some()
         || request_opts.has_external_dependencies.is_some()
@@ -488,12 +676,12 @@ pub async fn get_projects_internal(
                 WHERE
                     m.in_review = $1
                     AND (
-                        $9::boolean = false
-                        OR NOT EXISTS (
+                        $9::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $9
                     )
             ),
             external_dependencies AS (
@@ -696,7 +884,7 @@ pub async fn get_projects_internal(
             count,
             offset,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
@@ -748,12 +936,12 @@ pub async fn get_projects_internal(
                 WHERE
                     m.in_review = $1
                     AND (
-                        $6::boolean = false
-                        OR NOT EXISTS (
+                        $6::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $6
                     )
             ),
             total AS (
@@ -882,7 +1070,7 @@ pub async fn get_projects_internal(
             count,
             offset,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
@@ -931,7 +1119,7 @@ pub async fn get_projects_internal(
     tag = "moderation",
     params(
 		("has_external_dependencies" = Option<bool>, Query),
-		("exclude_technical_review" = bool, Query),
+		("tech_review" = Option<TechReviewFilter>, Query),
 		("query" = Option<String>, Query),
 		("project_type" = Option<String>, Query),
 		("sort" = Option<ModerationProjectsSort>, Query)
@@ -962,7 +1150,7 @@ pub async fn get_project_ids(
         normalize_optional_string(request_opts.project_type.as_deref());
     let sort = request_opts.sort.unwrap_or_default().as_str();
     let listed_version_statuses = listed_version_statuses();
-    let exclude_technical_review = request_opts.exclude_technical_review;
+    let tech_review = request_opts.tech_review.in_tech_review();
     let needs_filtered_queue = query.is_some()
         || project_type.is_some()
         || request_opts.has_external_dependencies.is_some()
@@ -988,12 +1176,12 @@ pub async fn get_project_ids(
                 WHERE
                     m.in_review = $1
                     AND (
-                        $7::boolean = false
-                        OR NOT EXISTS (
+                        $7::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $7
                     )
             ),
             external_dependencies AS (
@@ -1099,7 +1287,7 @@ pub async fn get_project_ids(
             project_type,
             request_opts.has_external_dependencies,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
@@ -1117,12 +1305,12 @@ pub async fn get_project_ids(
             WHERE
                 in_review = $1
                 AND (
-                    $3::boolean = false
-                    OR NOT EXISTS (
+                    $3::bool IS NULL
+                    OR EXISTS (
                         SELECT 1
                         FROM delphi_tech_review_queue trq
                         WHERE trq.project_id = mods.id
-                    )
+                    ) = $3
                 )
             ORDER BY
                 CASE WHEN $2 = 'newest' THEN COALESCE(queued, published) END DESC NULLS LAST,
@@ -1132,7 +1320,7 @@ pub async fn get_project_ids(
             "#,
             true,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
@@ -1236,6 +1424,22 @@ fn row_to_queue_project(
         ownership,
         external_dependencies_count: external_dependencies_count.unwrap_or(0),
     }))
+}
+
+/// Splits a project filter into the IDs it could name and the lowercased slugs, as
+/// project lookups do, since each entry may be either.
+fn project_filter(projects: &[String]) -> (Vec<i64>, Vec<String>) {
+    let projects = projects
+        .iter()
+        .map(|project| project.trim())
+        .filter(|project| !project.is_empty());
+    let ids = projects
+        .clone()
+        .filter_map(|project| parse_base62(project).ok())
+        .map(|id| id as i64)
+        .collect();
+    let slugs = projects.map(str::to_lowercase).collect();
+    (ids, slugs)
 }
 
 fn normalize_optional_string(value: Option<&str>) -> Option<&str> {

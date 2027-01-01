@@ -43,8 +43,7 @@ public class ProcessBuilderTransformation {
                     return null;
                 }
 
-                URI uri = OpenCommand.parse(command, processBuilder.directory());
-                if (uri == null || !OpenUriTransformation.openUri(uri)) {
+                if (!OpenCommand.run(command, processBuilder.directory())) {
                     return null;
                 }
 

@@ -38,6 +38,30 @@ export async function searchServerContent(
 	}
 }
 
+async function getProjectOwner(
+	client: AbstractModrinthClient,
+	projectId: string,
+): Promise<ProjectInstallSelection['owner']> {
+	const organization = await client.labrinth.projects_v3.getOrganization(projectId)
+	if (organization) {
+		return {
+			name: organization.name,
+			iconUrl: organization.icon_url ?? undefined,
+			circle: false,
+			link: `/organization/${organization.slug}`,
+		}
+	}
+	const members = await client.labrinth.projects_v3.getMembers(projectId)
+	const owner = members.find((member) => member.is_owner)
+	if (!owner) return null
+	return {
+		name: owner.user.username,
+		iconUrl: owner.user.avatar_url,
+		circle: true,
+		link: `/user/${owner.user.username}`,
+	}
+}
+
 export async function prepareServerContent(
 	client: AbstractModrinthClient,
 	projectId: string,
@@ -48,11 +72,12 @@ export async function prepareServerContent(
 	if (!['mod', 'plugin', 'datapack'].includes(projectType)) {
 		throw new Error('This content cannot be installed on a server.')
 	}
-	const [project, versions] = await Promise.all([
+	const [project, versions, owner] = await Promise.all([
 		client.labrinth.projects_v3.get(projectId),
 		versionId
 			? client.labrinth.versions_v3.getVersion(versionId).then((version) => [version])
 			: client.labrinth.versions_v3.getProjectVersions(projectId),
+		getProjectOwner(client, projectId).catch(() => null),
 	])
 	const getLoaders = (version: Labrinth.Versions.v3.Version) =>
 		availableLoaders.filter((loader) => {
@@ -81,10 +106,12 @@ export async function prepareServerContent(
 	return {
 		projectId,
 		versionId: version.id,
+		versionNumber: version.version_number,
 		contentType: projectType as 'mod' | 'plugin' | 'datapack',
 		title: project.name,
 		iconUrl: project.icon_url,
 		link: `/${projectType}/${project.slug ?? projectId}`,
+		owner,
 		compatibleLoaders: getLoaders(version),
 		gameVersions,
 		releaseGameVersions: new Set(

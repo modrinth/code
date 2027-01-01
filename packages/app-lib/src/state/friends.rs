@@ -52,6 +52,8 @@ pub struct UserFriend {
     pub friend_id: String,
     pub accepted: bool,
     pub created: DateTime<Utc>,
+    #[serde(default)]
+    pub last_seen: Option<DateTime<Utc>>,
 }
 
 impl Default for FriendsSocket {

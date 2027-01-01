@@ -142,6 +142,7 @@ fn main() {
                         "set_active",
                         "remove_account",
                         "cancel_modrinth_login",
+                        "report_session_validation",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
@@ -150,10 +151,7 @@ fn main() {
             .plugin(
                 "onboarding-checklist",
                 InlinedPlugin::new()
-                    .commands(&[
-                        "get_onboarding_checklist",
-                        "skip_create_instance_onboarding",
-                    ])
+                    .commands(&["get_onboarding_checklist"])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
                     ),
@@ -231,6 +229,13 @@ fn main() {
                         "instance_get_linked_modpack_info",
                         "instance_get_linked_modpack_content",
                         "instance_get_linked_modpack_content_counts",
+                        "instance_get_content_list",
+                        "instance_list_content_groups",
+                        "instance_create_content_group",
+                        "instance_rename_content_group",
+                        "instance_delete_content_group",
+                        "instance_set_content_group_order",
+                        "instance_set_content_group_memberships",
                         "instance_get_optimal_jre_key",
                         "instance_get_recommended_java_version",
                         "instance_get_full_path",
@@ -436,6 +441,8 @@ fn main() {
                         "get_ads_personalization",
                         "get_ads_debug_state",
                         "report_ads_debug_state",
+                        "set_ads_filled",
+                        "open_ads_placeholder",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

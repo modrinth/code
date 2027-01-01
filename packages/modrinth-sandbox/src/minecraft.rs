@@ -421,6 +421,17 @@ pub async fn setup_minecraft_command(
         args.extend(child.get_jvm_arguments().into_iter().map(Into::into));
     }
 
+    // Disable shared memory hsperfdata by default. The hsperfdata file is used by external
+    // applications to access the perf data of the program. Under sandboxing, the temp
+    // directory is changed so these external applications won't be able to find the
+    // hsperfdata file anyways.
+    if !args.contains(&"-XX:-UsePerfData".into())
+        && !args.contains(&"-XX:+PerfDisableSharedMem".into())
+        && !args.contains(&"-XX:-PerfDisableSharedMem".into())
+    {
+        args.push("-XX:+PerfDisableSharedMem".into());
+    }
+
     args.push(CLASSPATH_JVM_ARGUMENT.into());
     args.push(std::env::join_paths(&classpath)?.into());
     args.push(minecraft.main_class);
@@ -490,6 +501,8 @@ pub async fn setup_minecraft_command(
         }
     }
     read_write_paths.extend(signalrgb_effects_dir());
+    read_only_paths.extend(openvr_dir());
+    read_write_paths.extend(get_discord_rpc_paths());
 
     let mut on_start: Vec<Box<dyn FnOnce(&mut SandboxChild) + Send + Sync>> =
         Vec::new();
@@ -535,8 +548,8 @@ pub async fn setup_minecraft_command(
         stdin: minecraft.stdin,
         stdout: minecraft.stdout,
         stderr: minecraft.stderr,
-        app_container_name: "ModrinthMinecraftSandbox".into(),
-        app_container_description:
+        sandbox_name: "ModrinthMinecraftSandbox".into(),
+        sandbox_description:
             "Sandbox for Minecraft instances created by `modrinth-sandbox`"
                 .into(),
         on_start,
@@ -669,6 +682,61 @@ fn replace_path_placeholder(argument: &str, path: &Path) -> OsString {
     result
 }
 
+fn get_discord_rpc_paths() -> impl Iterator<Item = PathBuf> {
+    #[cfg(windows)]
+    return (0..10).filter_map(|i| {
+        let path = PathBuf::from(format!("\\\\.\\pipe\\discord-ipc-{i}"));
+        is_named_pipe_listening(&path).then_some(path)
+    });
+    #[cfg(target_os = "macos")]
+    return {
+        let temp_dir = std::env::temp_dir();
+        (0..10).filter_map(move |i| {
+            let path = temp_dir.join(format!("discord-ipc-{i}"));
+            path.exists().then_some(path)
+        })
+    };
+    #[cfg(target_os = "linux")]
+    return {
+        let xdg_runtime_dir =
+            std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
+        xdg_runtime_dir.into_iter().flat_map(|xdg_runtime_dir| {
+            ["", "app/com.discordapp.Discord", "snap.discord"]
+                .into_iter()
+                .flat_map(move |subdir| {
+                    let dir = xdg_runtime_dir.join(subdir);
+                    (0..10).filter_map(move |i| {
+                        let path = dir.join(format!("discord-ipc-{i}"));
+                        path.exists().then_some(path)
+                    })
+                })
+        })
+    };
+}
+
+#[cfg(windows)]
+fn is_named_pipe_listening(path: &Path) -> bool {
+    use crate::util::to_wide;
+    use windows::Win32::{
+        Foundation::{ERROR_PIPE_BUSY, ERROR_SEM_TIMEOUT, GetLastError},
+        System::Pipes::NMPWAIT_NOWAIT,
+    };
+    use windows_core::PCWSTR;
+    let encoded_path = to_wide(path);
+
+    if unsafe {
+        windows::Win32::System::Pipes::WaitNamedPipeW(
+            PCWSTR::from_raw(encoded_path.as_ptr()),
+            NMPWAIT_NOWAIT,
+        )
+        .as_bool()
+    } {
+        return true;
+    }
+    let error = unsafe { GetLastError() };
+    error == ERROR_SEM_TIMEOUT || error == ERROR_PIPE_BUSY
+}
+
 /// Used by the illuminate mod (https://github.com/creeperkatze/mc-mods/blob/main/illuminate/)
 fn signalrgb_effects_dir() -> Option<PathBuf> {
     if !cfg!(windows) {
@@ -682,4 +750,20 @@ fn signalrgb_effects_dir() -> Option<PathBuf> {
     .into_iter()
     .map(|documents| documents.join("WhirlwindFX").join("Effects"))
     .find(|effects| effects.is_dir())
+}
+
+// Used by vivecraft
+fn openvr_dir() -> Option<PathBuf> {
+    if !cfg!(windows) {
+        return None;
+    }
+    if let Some(local_appdata) =
+        std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
+    {
+        let openvr = local_appdata.join("openvr");
+        if openvr.is_dir() {
+            return Some(openvr);
+        }
+    }
+    None
 }

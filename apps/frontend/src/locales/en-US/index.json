@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} dependent on {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# day} other {# days}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# hour} other {# hours}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Hide {name} in graph"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Your projects"
   },
-  "analytics.query.filter.add": {
-    "message": "Add filter"
-  },
   "analytics.query.label.breakdown": {
     "message": "Breakdown:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Selected Range"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# day} other {# days}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# hour} other {# hours}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "No matching analytics rows"
@@ -1259,9 +1238,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Version changelog"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Version number"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "The version number differentiates this specific version from others."
   },
@@ -2030,9 +2006,6 @@
   "dashboard.revenue.available-now": {
     "message": "Available now"
   },
-  "dashboard.revenue.balance": {
-    "message": "Balance"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Estimated revenue may be subject to change until it is made available."
   },
@@ -2056,6 +2029,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Withdrawn"
+  },
+  "dashboard.revenue.title": {
+    "message": "Revenue"
   },
   "dashboard.revenue.tos": {
     "message": "By uploading projects to Modrinth and withdrawing money from your account, you agree to our <terms-link>Rewards Program Terms</terms-link>. Learn more about the <info-link>Reward Program</info-link>."
@@ -2228,23 +2204,14 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Please complete tax form"
   },
-  "discover.install.back-to-server": {
-    "message": "Back to server"
+  "discover.filters.show-results": {
+    "message": "Show {count, plural, one {# result} other {# results}}"
   },
-  "discover.install.back-to-setup": {
-    "message": "Back to setup"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Cancel reset"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "No server world is available for install."
+  "discover.filters.show-results-uncounted": {
+    "message": "Show results"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "This content type cannot be installed to a server from Discover."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "Selecting content to install after reset"
   },
   "discover.seo.description": {
     "message": "Search and browse thousands of Minecraft {projectType} on Modrinth with instant, accurate search results. Our filters help you quickly find the best Minecraft {projectType}."
@@ -3002,9 +2969,6 @@
   "layout.nav.search": {
     "message": "Search"
   },
-  "layout.nav.switch-account": {
-    "message": "Switch account"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Couldn't switch accounts. Please try again."
   },
@@ -3091,9 +3055,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "No AI-generated files found."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "Exclude TR"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Activate to change the binding."
@@ -3203,9 +3164,6 @@
   "moderation.keybinds.transfer.too-large": {
     "message": "These keybinds exceed the space available in your saved moderation settings. Reduce the number of custom bindings and try again."
   },
-  "moderation.moderate": {
-    "message": "Moderate"
-  },
   "moderation.page.delphi-rules": {
     "message": "Delphi rules"
   },
@@ -3305,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "Search settings…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Tech review"
+  },
   "moderation.settings.theme-border": {
     "message": "Theme orange (25% opacity)"
   },
   "moderation.settings.theme-default": {
     "message": "Theme orange"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Theme purple"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} per batch"
@@ -5233,18 +5197,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Shader packs for older versions most likely work on newer versions with only minor issues."
-  },
-  "search.filter.locked.server": {
-    "message": "Provided by the server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Game version is provided by the server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader is provided by the server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sync with server"
   },
   "servers.manage.content.title": {
     "message": "Content - {serverName} - Modrinth"

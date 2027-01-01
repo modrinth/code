@@ -61,6 +61,16 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Check for duplicate migration versions
+        run: |
+          duplicates=$(for dir in apps/labrinth/migrations packages/app-lib/migrations; do
+            ls "$dir" | cut -d_ -f1 | sort | uniq -d | sed "s|^|$dir/|"
+          done)
+          if [ -n "$duplicates" ]; then
+            echo "::error::Duplicate migration versions: $duplicates"
+            exit 1
+          fi
+
       # Fork PRs start services later, only if the labrinth tests need them. The internal check
       # lives in the command because `wait` steps cannot be skipped with `if`.
       - name: Start services

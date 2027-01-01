@@ -360,8 +360,8 @@ const messages = defineMessages({
 		defaultMessage: 'Your subscription is set to cancel on <date>{formattedDate}</date>. ',
 	},
 	filesPreservedAfterCancellation: {
-		id: 'servers.listing.notice.files-preserved-after-cancellation',
-		defaultMessage: 'Your files will be preserved for 30 days after cancellation.',
+		id: 'servers.listing.notice.files-preserved-after-cancellation-8-weeks',
+		defaultMessage: 'Your files will be preserved for 8 weeks after cancellation.',
 	},
 	moderatedNotice: {
 		id: 'servers.listing.notice.moderated',
@@ -455,7 +455,7 @@ const isSetToCancel = computed(() => !!props.cancellationDate && props.status !=
 const filesRemainingDays = computed(() => {
 	if (!props.cancellationDate) return 0
 	const cancellation = new Date(props.cancellationDate)
-	const expiresAt = new Date(cancellation.getTime() + 30 * 24 * 60 * 60 * 1000) // expires 30 days after cancellation
+	const expiresAt = new Date(cancellation.getTime() + 8 * 7 * 24 * 60 * 60 * 1000) // expires 8 weeks after cancellation
 	const remaining = Math.ceil((expiresAt.getTime() - Date.now()) / (24 * 60 * 60 * 1000))
 	return Math.max(0, remaining)
 })

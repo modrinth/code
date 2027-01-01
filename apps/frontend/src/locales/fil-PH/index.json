@@ -953,9 +953,6 @@
   "dashboard.revenue.available-now": {
     "message": "Magagamit ngayon"
   },
-  "dashboard.revenue.balance": {
-    "message": "Balanse"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Ang tinanatayang revenu ay maaari pang magbagi hanggang lamang na ito ay magiging available na."
   },
@@ -1775,9 +1772,6 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Mag-upgrade sa Modrinth+"
   },
-  "moderation.moderate": {
-    "message": "Moderate"
-  },
   "moderation.page.projects": {
     "message": "Mga Proyekto"
   },
@@ -2593,18 +2587,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Ang mga shader pack para sa matatandang bersiyon ay malamang na gagana sa mga bagong bersiyon na may maliliit na isyu."
-  },
-  "search.filter.locked.server": {
-    "message": "Handog ng server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Berisyon ng laro ay handog ng server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Ang loader ay handog na ng server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "I-sync sa server"
   },
   "servers.notice.actions": {
     "message": "Mga Aksiyon"

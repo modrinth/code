@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Посилання на {linkField, select, issues {систему відстеження проблем} source {вихідний код} wiki {вікі} discord {запрошення Discord} site {вебсайт} store {крамницю} license {ліцензію} description {опис} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} не вдалося підтвердити. Переконайтеся, що воно робоче й доступне."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Не вдалося перевірити посилання на вашу систему відстеження проблем. Перевірте, чи працює сайт і чи можуть користувачі створювати проблеми."
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Перевірте доступність посилання"
   },
@@ -465,7 +468,7 @@
     "defaultMessage": "Змінити зображення галереї"
   },
   "project-review.issue-target.modify-icon": {
-    "defaultMessage": "Змінити іконку"
+    "defaultMessage": "Змінити значок"
   },
   "project-review.issue-target.modify-license": {
     "defaultMessage": "Змінити ліцензію"
@@ -501,7 +504,7 @@
     "defaultMessage": "Видалити зображення з галереї"
   },
   "project-review.issue-target.remove-icon": {
-    "defaultMessage": "Видалити іконку"
+    "defaultMessage": "Видалити значок"
   },
   "project-review.issue-target.remove-project-disclosures": {
     "defaultMessage": "Видалити застороги"

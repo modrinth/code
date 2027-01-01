@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "你的{linkField, select, issues {问题追踪器} source {源代码} wiki {Wiki} discord {Discord邀请} site {网站} store {商店} license {许可证} description {描述} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {赞助}}链接无法被校验，请检查其可访问性。"
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "无法验证你的问题追踪器链接。请检查该链接是否可以访问，以及用户能否在其中创建问题。"
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "检查链接可用性"
   },

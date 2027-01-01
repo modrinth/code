@@ -143,15 +143,6 @@
   "analytics.chart.render-limit.header": {
     "message": "Tampilkan semua ({count}) garis di grafik?"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {# hari}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, other {# jam}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, other {# menit}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Sembunyikan {name} di grafik"
   },
@@ -286,9 +277,6 @@
   },
   "analytics.project.your": {
     "message": "Projek anda"
-  },
-  "analytics.query.filter.add": {
-    "message": "Tambahkan penyaring"
   },
   "analytics.query.label.project": {
     "message": "Projek:"
@@ -1087,9 +1075,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Tersedia sekarang"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Estimasi pendapatan dapat berubah sewaktu-waktu hingga data tersebut tersedia."
@@ -1936,9 +1921,6 @@
   },
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Tingkatkan ke Modrinth+"
-  },
-  "moderation.moderate": {
-    "message": "Moderasi"
   },
   "moderation.page.projects": {
     "message": "Proyek"
@@ -2866,18 +2848,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Paket efek gambar untuk versi lama kemungkinan besar dapat bekerja di versi yang lebih baru dengan beberapa masalah ringan."
-  },
-  "search.filter.locked.server": {
-    "message": "Disediakan oleh server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Versi permainan disediakan oleh server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Pemuat disediakan oleh server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sinkronkan dengan server"
   },
   "servers.notice.actions": {
     "message": "Tindakan"

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { EditIcon, RotateCounterClockwiseIcon, SettingsIcon, XIcon } from '@modrinth/assets'
+import { EditIcon, RotateClockwiseIcon, RotateCounterClockwiseIcon, XIcon } from '@modrinth/assets'
 import {
+	Admonition,
 	Button,
 	commonMessages,
 	defineMessages,
 	IconButton,
 	injectNotificationManager,
+	type MessageDescriptor,
 	NewModal,
 	Toggle,
 	useVIntl,
@@ -13,11 +15,10 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 
+import { instanceKeys } from '@/features/instances/queries'
 import { injectSettingsActions } from '@/features/settings/settings-actions'
-import CommandHistoryModal from '@/features/settings/syncing/command-history-modal.vue'
 import GameSettingsModal from '@/features/settings/syncing/game-settings-modal/index.vue'
-import SyncedServersModal from '@/features/settings/syncing/servers-modal.vue'
-import SyncedPacksModal from '@/features/settings/syncing/synced-packs-modal.vue'
+import { worldKeys } from '@/features/worlds/queries'
 import { gameSettingsKeys } from '@/helpers/game-options'
 import {
 	get_synced_option_join_preview,
@@ -27,92 +28,43 @@ import {
 	type SyncedOption,
 	type SyncedOptionJoinResolution,
 } from '@/helpers/instance'
-import {
-	gameOptionsSyncSourcesQueryOptions,
-	initializedSyncedOptionsQueryOptions,
-	syncedOptionsKeys,
-	syncedServersQueryOptions,
-} from '@/helpers/synced-options'
+import { gameOptionsSyncSourcesQueryOptions, syncedOptionsKeys } from '@/helpers/synced-options'
 import type { GameInstance } from '@/helpers/types'
-import { instanceKeys, instanceListQueryOptions } from '@/pages/instance/query-options'
 
 import { injectInstanceSettings } from './instance-settings-context'
+import SettingsSourceHeader from './settings-source-header.vue'
+import type { SettingsSource } from './use-settings-source'
 
-const { instance, closeModal } = injectInstanceSettings()
-const { formatMessage } = useVIntl()
+const { instance } = injectInstanceSettings()
+const { formatMessage, locale } = useVIntl()
 const { handleError } = injectNotificationManager()
 const queryClient = useQueryClient()
-const { openSyncedOptions: openAppSettingsSyncedOptions } = injectSettingsActions()
-
-const syncedPacksModal = ref<InstanceType<typeof SyncedPacksModal>>()
-const commandHistoryModal = ref<InstanceType<typeof CommandHistoryModal>>()
-const syncedServersModal = ref<InstanceType<typeof SyncedServersModal>>()
+const { openSyncedOptions } = injectSettingsActions()
 
 const messages = defineMessages({
-	resourcePacks: {
-		id: 'instance.settings.synced-options.resource-packs',
-		defaultMessage: 'Unsync resource packs',
-	},
-	resourcePacksDescription: {
-		id: 'instance.settings.synced-options.resource-packs.description',
-		defaultMessage: "Keep this instance's resource packs separate from synced packs.",
-	},
-	resourcePacksDisabled: {
-		id: 'instance.settings.synced-options.resource-packs.disabled',
-		defaultMessage: 'Resource pack syncing is turned off in app settings.',
-	},
-	dataPacks: {
-		id: 'instance.settings.synced-options.data-packs',
-		defaultMessage: 'Unsync data packs',
-	},
-	dataPacksDescription: {
-		id: 'instance.settings.synced-options.data-packs.description',
-		defaultMessage: "Keep this instance's data packs separate from synced packs.",
-	},
-	dataPacksDisabled: {
-		id: 'instance.settings.synced-options.data-packs.disabled',
-		defaultMessage: 'Data pack syncing is turned off in app settings.',
-	},
-	editPacks: {
-		id: 'instance.settings.synced-options.edit-packs',
-		defaultMessage: 'Edit synced packs',
-	},
-	packsOverride: {
-		id: 'instance.settings.synced-options.packs-override',
-		defaultMessage:
-			'Turn off this override to edit synced packs. Independent packs can be managed in the content tab.',
-	},
-	syncedDataOverride: {
-		id: 'instance.settings.synced-options.data-override',
-		defaultMessage: 'Turn off this override to edit synced data.',
-	},
-	noSyncedDataToEdit: {
-		id: 'app.settings.synced-options.edit.no-synced-data',
-		defaultMessage: 'Choose a sync source before editing this setting.',
-	},
-	noServersSyncedYet: {
-		id: 'app.settings.synced-options.multiplayer-servers.none-synced-yet',
-		defaultMessage: "You haven't synced any servers yet",
-	},
-	syncedSettingsHeading: {
+	heading: {
 		id: 'instance.settings.tabs.synced-options.heading',
-		defaultMessage: 'Synced settings',
+		defaultMessage: 'Syncing settings',
 	},
-	syncedSettingsDescription: {
-		id: 'instance.settings.tabs.synced-options.shared-settings.description',
-		defaultMessage: 'Enable an override to stop syncing for this instance.',
-	},
-	appSettings: {
-		id: 'instance.settings.tabs.synced-options.app-settings',
-		defaultMessage: 'App settings',
+	syncingOffInApp: {
+		id: 'instance.settings.tabs.synced-options.syncing-off-in-app',
+		defaultMessage: 'Syncing is turned off in your app settings.',
 	},
 	gameSettings: {
-		id: 'instance.settings.tabs.synced-options.game-settings',
-		defaultMessage: 'Unsync game settings',
+		id: 'instance.settings.tabs.synced-options.sync-game-settings',
+		defaultMessage: 'Sync game settings',
 	},
 	gameSettingsDescription: {
-		id: 'instance.settings.tabs.synced-options.game-settings.description',
-		defaultMessage: "Keep this instance's options.txt separate from the synced copy.",
+		id: 'instance.settings.tabs.synced-options.sync-game-settings.description',
+		defaultMessage: 'Use the synced options.txt for this instance.',
+	},
+	gameSettingsListName: {
+		id: 'instance.settings.tabs.synced-options.list.game-settings',
+		defaultMessage: 'game settings',
+	},
+	gameSettingsDisabled: {
+		id: 'instance.settings.tabs.synced-options.game-settings.disabled-in-app',
+		defaultMessage: 'Game settings syncing is turned off in app settings.',
 	},
 	editGameSettings: {
 		id: 'app.settings.synced-options.game-settings.button',
@@ -122,45 +74,102 @@ const messages = defineMessages({
 		id: 'app.settings.synced-options.game-settings.no-options-to-edit',
 		defaultMessage: "You haven't got any options yet to edit",
 	},
-	gameSettingsDisabled: {
-		id: 'instance.settings.tabs.synced-options.game-settings.disabled-in-app',
-		defaultMessage: 'Game settings syncing is turned off in app settings.',
-	},
 	multiplayerServers: {
-		id: 'instance.settings.tabs.synced-options.multiplayer-servers',
-		defaultMessage: 'Unsync multiplayer servers',
+		id: 'instance.settings.tabs.synced-options.sync-multiplayer-servers',
+		defaultMessage: 'Sync multiplayer servers',
 	},
 	multiplayerServersDescription: {
-		id: 'instance.settings.tabs.synced-options.multiplayer-servers.override-description',
-		defaultMessage: "Keep this instance's multiplayer servers separate from synced servers.",
+		id: 'instance.settings.tabs.synced-options.sync-multiplayer-servers.description',
+		defaultMessage: 'Use your synced server list in this instance.',
+	},
+	multiplayerServersListName: {
+		id: 'instance.settings.tabs.synced-options.list.multiplayer-servers',
+		defaultMessage: 'multiplayer servers',
 	},
 	multiplayerServersDisabled: {
 		id: 'instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app',
 		defaultMessage: 'Multiplayer server syncing is turned off in app settings.',
 	},
+	resourcePacks: {
+		id: 'instance.settings.tabs.synced-options.sync-resource-packs',
+		defaultMessage: 'Sync resource packs',
+	},
+	resourcePacksDescription: {
+		id: 'instance.settings.tabs.synced-options.sync-resource-packs.description',
+		defaultMessage: 'Use your synced resource packs in this instance.',
+	},
+	resourcePacksListName: {
+		id: 'instance.settings.tabs.synced-options.list.resource-packs',
+		defaultMessage: 'resource packs',
+	},
+	resourcePacksDisabled: {
+		id: 'instance.settings.synced-options.resource-packs.disabled',
+		defaultMessage: 'Resource pack syncing is turned off in app settings.',
+	},
+	dataPacks: {
+		id: 'instance.settings.tabs.synced-options.sync-data-packs',
+		defaultMessage: 'Sync data packs',
+	},
+	dataPacksDescription: {
+		id: 'instance.settings.tabs.synced-options.sync-data-packs.description',
+		defaultMessage: 'Use your synced data packs in this instance.',
+	},
+	dataPacksListName: {
+		id: 'instance.settings.tabs.synced-options.list.data-packs',
+		defaultMessage: 'data packs',
+	},
+	dataPacksDisabled: {
+		id: 'instance.settings.synced-options.data-packs.disabled',
+		defaultMessage: 'Data pack syncing is turned off in app settings.',
+	},
 	commandHistory: {
-		id: 'instance.settings.tabs.synced-options.command-history',
-		defaultMessage: 'Unsync command history',
+		id: 'instance.settings.tabs.synced-options.sync-command-history',
+		defaultMessage: 'Sync command history',
 	},
 	commandHistoryDescription: {
-		id: 'instance.settings.tabs.synced-options.command-history.override-description',
-		defaultMessage: "Keep this instance's command history separate from synced command history.",
+		id: 'instance.settings.tabs.synced-options.sync-command-history.description',
+		defaultMessage: 'Use your synced command history in this instance.',
+	},
+	commandHistoryListName: {
+		id: 'instance.settings.tabs.synced-options.list.command-history',
+		defaultMessage: 'command history',
 	},
 	commandHistoryDisabled: {
 		id: 'instance.settings.tabs.synced-options.command-history.disabled-in-app',
 		defaultMessage: 'Command history syncing is turned off in app settings.',
 	},
 	creativeHotbars: {
-		id: 'instance.settings.tabs.synced-options.creative-hotbars',
-		defaultMessage: 'Unsync saved creative hotbars',
+		id: 'instance.settings.tabs.synced-options.sync-creative-hotbars',
+		defaultMessage: 'Sync saved creative hotbars',
 	},
 	creativeHotbarsDescription: {
-		id: 'instance.settings.tabs.synced-options.creative-hotbars.override-description',
-		defaultMessage: "Keep this instance's saved creative hotbars separate from synced hotbars.",
+		id: 'instance.settings.tabs.synced-options.sync-creative-hotbars.description',
+		defaultMessage: 'Use your synced creative hotbars in this instance.',
+	},
+	creativeHotbarsListName: {
+		id: 'instance.settings.tabs.synced-options.list.creative-hotbars',
+		defaultMessage: 'saved creative hotbars',
 	},
 	creativeHotbarsDisabled: {
 		id: 'instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app',
 		defaultMessage: 'Saved creative hotbar syncing is turned off in app settings.',
+	},
+	resyncTitle: {
+		id: 'instance.settings.tabs.synced-options.resync.title',
+		defaultMessage: 'Resync this instance?',
+	},
+	resyncWarningHeader: {
+		id: 'instance.settings.tabs.synced-options.resync.warning-header',
+		defaultMessage: "This instance's synced data will be replaced",
+	},
+	resyncWarningBody: {
+		id: 'instance.settings.tabs.synced-options.resync.warning-body',
+		defaultMessage:
+			'It will go back to using your synced {list}, and any changes made in this instance since it stopped syncing will be overwritten.',
+	},
+	resyncButton: {
+		id: 'instance.settings.tabs.synced-options.resync.button',
+		defaultMessage: 'Resync',
 	},
 	hotbarConflictTitle: {
 		id: 'instance.settings.tabs.synced-options.hotbars-conflict.title',
@@ -187,49 +196,54 @@ const messages = defineMessages({
 
 type InstanceSyncedOption = Exclude<SyncedOption, 'screenshots'>
 
-const globalDisabledMessages: Record<InstanceSyncedOption, keyof typeof messages> = {
-	resource_packs: 'resourcePacksDisabled',
-	data_packs: 'dataPacksDisabled',
-	game_options: 'gameSettingsDisabled',
-	multiplayer_servers: 'multiplayerServersDisabled',
-	command_history: 'commandHistoryDisabled',
-	creative_hotbars: 'creativeHotbarsDisabled',
-}
-
 const rows: Array<{
 	option: InstanceSyncedOption
-	title: keyof typeof messages
-	description?: keyof typeof messages
+	title: MessageDescriptor
+	description: MessageDescriptor
+	listName: MessageDescriptor
+	globalDisabled: MessageDescriptor
 }> = [
 	{
 		option: 'game_options',
-		title: 'gameSettings',
-		description: 'gameSettingsDescription',
+		title: messages.gameSettings,
+		description: messages.gameSettingsDescription,
+		listName: messages.gameSettingsListName,
+		globalDisabled: messages.gameSettingsDisabled,
 	},
 	{
 		option: 'multiplayer_servers',
-		title: 'multiplayerServers',
-		description: 'multiplayerServersDescription',
+		title: messages.multiplayerServers,
+		description: messages.multiplayerServersDescription,
+		listName: messages.multiplayerServersListName,
+		globalDisabled: messages.multiplayerServersDisabled,
 	},
 	{
 		option: 'resource_packs',
-		title: 'resourcePacks',
-		description: 'resourcePacksDescription',
+		title: messages.resourcePacks,
+		description: messages.resourcePacksDescription,
+		listName: messages.resourcePacksListName,
+		globalDisabled: messages.resourcePacksDisabled,
 	},
 	{
 		option: 'data_packs',
-		title: 'dataPacks',
-		description: 'dataPacksDescription',
+		title: messages.dataPacks,
+		description: messages.dataPacksDescription,
+		listName: messages.dataPacksListName,
+		globalDisabled: messages.dataPacksDisabled,
 	},
 	{
 		option: 'command_history',
-		title: 'commandHistory',
-		description: 'commandHistoryDescription',
+		title: messages.commandHistory,
+		description: messages.commandHistoryDescription,
+		listName: messages.commandHistoryListName,
+		globalDisabled: messages.commandHistoryDisabled,
 	},
 	{
 		option: 'creative_hotbars',
-		title: 'creativeHotbars',
-		description: 'creativeHotbarsDescription',
+		title: messages.creativeHotbars,
+		description: messages.creativeHotbarsDescription,
+		listName: messages.creativeHotbarsListName,
+		globalDisabled: messages.creativeHotbarsDisabled,
 	},
 ]
 
@@ -238,13 +252,10 @@ const availableRows = rows.filter((row) => isSyncedOptionAvailable(row.option))
 const overviewQuery = useQuery(
 	computed(() => ({
 		networkMode: 'always' as const,
-		queryKey: ['instance-synced-options', instance.value.id],
+		queryKey: syncedOptionsKeys.instance(instance.value.id),
 		queryFn: () => get_synced_options_overview(instance.value.id),
 	})),
 )
-const initializedOptionsQuery = useQuery(initializedSyncedOptionsQueryOptions())
-const syncedServersQuery = useQuery(syncedServersQueryOptions())
-const instancesQuery = useQuery(instanceListQueryOptions())
 const gameOptionSourcesQuery = useQuery(gameOptionsSyncSourcesQueryOptions())
 
 const capabilities = computed(
@@ -255,110 +266,97 @@ const capabilities = computed(
 		),
 )
 const gameSettingsModal = ref<InstanceType<typeof GameSettingsModal> | null>(null)
+const resyncModal = ref<InstanceType<typeof NewModal> | null>(null)
 const hotbarResolutionModal = ref<InstanceType<typeof NewModal> | null>(null)
 const previewingOption = ref<InstanceSyncedOption | null>(null)
-const previewExcluded = ref<Partial<Record<InstanceSyncedOption, boolean>>>({})
+const previewSynced = ref<Partial<Record<InstanceSyncedOption, boolean>>>({})
+const pinnedCustom = ref(false)
+const pendingResync = ref<InstanceSyncedOption[] | null>(null)
+const resyncing = ref(false)
 
-const gameSettingsInstanceId = computed(() =>
-	overviewQuery.data.value?.global_options.game_options && enabled('game_options')
-		? undefined
-		: instance.value.id,
-)
-const eligibleGameOptionSourceIds = computed(
-	() =>
-		new Set(
-			(gameOptionSourcesQuery.data.value ?? [])
-				.filter((source) => source.eligible)
-				.map((source) => source.source_id),
-		),
-)
-const hasSyncedGameOptionsToEdit = computed(
-	() =>
-		initializedOptionsQuery.data.value?.game_options === true ||
-		(instancesQuery.data.value ?? []).some(
-			(candidate) =>
-				candidate.synced_options.game_options &&
-				eligibleGameOptionSourceIds.value.has(candidate.id),
-		),
-)
 const hasGameOptionsToEdit = computed(() =>
-	gameSettingsInstanceId.value
-		? eligibleGameOptionSourceIds.value.has(gameSettingsInstanceId.value)
-		: hasSyncedGameOptionsToEdit.value,
-)
-const gameOptionsAvailabilityPending = computed(
-	() =>
-		gameOptionSourcesQuery.isPending.value ||
-		(gameSettingsInstanceId.value === undefined &&
-			(initializedOptionsQuery.isPending.value || instancesQuery.isPending.value)),
+	(gameOptionSourcesQuery.data.value ?? []).some(
+		(source) => source.eligible && source.source_id === instance.value.id,
+	),
 )
 const gameSettingsTooltip = computed(() =>
-	!gameOptionsAvailabilityPending.value && !hasGameOptionsToEdit.value
+	!gameOptionSourcesQuery.isPending.value && !hasGameOptionsToEdit.value
 		? formatMessage(messages.noGameOptionsToEdit)
 		: formatMessage(messages.editGameSettings),
 )
 
-function excluded(option: InstanceSyncedOption): boolean {
-	const preview = previewExcluded.value[option]
-	if (preview !== undefined) return preview
-
-	return (
-		overviewQuery.data.value?.global_options[option] === true &&
-		!instance.value.synced_options[option]
-	)
-}
-
-function enabled(option: InstanceSyncedOption): boolean {
-	return instance.value.synced_options[option]
-}
-
-function setPreviewExcluded(option: InstanceSyncedOption, value?: boolean) {
-	if (value === undefined) {
-		const { [option]: _, ...next } = previewExcluded.value
-		previewExcluded.value = next
-	} else {
-		previewExcluded.value = { ...previewExcluded.value, [option]: value }
-	}
-}
+const busy = computed(
+	() => previewingOption.value !== null || mutation.isPending.value || resyncing.value,
+)
 
 function disabledReason(option: InstanceSyncedOption): string | undefined {
 	if (overviewQuery.data.value?.global_options[option] === false) {
-		return formatMessage(messages[globalDisabledMessages[option]])
+		const row = rows.find((candidate) => candidate.option === option)
+		return row ? formatMessage(row.globalDisabled) : undefined
 	}
 	return capabilities.value.get(option)?.disabled_reason ?? undefined
 }
 
-function syncedDataDisabledReason(
-	option: 'multiplayer_servers' | 'command_history',
-): string | undefined {
-	const reason = disabledReason(option)
-	if (reason) return reason
-	if (!enabled(option)) return formatMessage(messages.syncedDataOverride)
-	if (option === 'multiplayer_servers' && !syncedServersQuery.data.value?.length) {
-		return formatMessage(messages.noServersSyncedYet)
-	}
-	if (!initializedOptionsQuery.data.value?.[option]) {
-		return formatMessage(messages.noSyncedDataToEdit)
+function synced(option: InstanceSyncedOption): boolean {
+	const preview = previewSynced.value[option]
+	if (preview !== undefined) return preview
+
+	return (
+		overviewQuery.data.value?.global_options[option] === true &&
+		instance.value.synced_options[option]
+	)
+}
+
+function setPreviewSynced(option: InstanceSyncedOption, value?: boolean) {
+	if (value === undefined) {
+		const { [option]: _, ...next } = previewSynced.value
+		previewSynced.value = next
+	} else {
+		previewSynced.value = { ...previewSynced.value, [option]: value }
 	}
 }
 
-function showAppSyncedOptions(): void {
-	if (closeModal) {
-		closeModal(openAppSettingsSyncedOptions)
-	} else {
-		openAppSettingsSyncedOptions()
-	}
-}
+const unsyncedOptions = computed(() =>
+	overviewQuery.data.value
+		? availableRows
+				.map((row) => row.option)
+				.filter((option) => !disabledReason(option) && !instance.value.synced_options[option])
+		: [],
+)
+
+const syncingOffInApp = computed(
+	() => !!overviewQuery.data.value && availableRows.every((row) => !!disabledReason(row.option)),
+)
+
+const source = computed<SettingsSource>({
+	get: () => (pinnedCustom.value || unsyncedOptions.value.length > 0 ? 'custom' : 'app'),
+	set: (next) => {
+		if (next === 'custom') {
+			pinnedCustom.value = true
+		} else {
+			void requestResync()
+		}
+	},
+})
+
+const resyncList = computed(() =>
+	new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(
+		(pendingResync.value ?? []).flatMap((option) => {
+			const row = rows.find((candidate) => candidate.option === option)
+			return row ? [formatMessage(row.listName)] : []
+		}),
+	),
+)
 
 function openGameSettings(): void {
-	if (!hasGameOptionsToEdit.value || gameOptionsAvailabilityPending.value) return
+	if (!hasGameOptionsToEdit.value || gameOptionSourcesQuery.isPending.value) return
 	gameSettingsModal.value?.show()
 }
 
 async function handleGameSettingsSaved(): Promise<void> {
 	await Promise.all([
 		queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-		queryClient.invalidateQueries({ queryKey: ['instance-synced-options'] }),
+		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instanceAll }),
 		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.initialized }),
 		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.gameSources }),
 	])
@@ -370,7 +368,7 @@ type SyncedOptionMutationVariables = {
 	resolution?: SyncedOptionJoinResolution
 }
 
-const mutationKey = ['instance-synced-options', 'set', instance.value.id] as const
+const mutationKey = syncedOptionsKeys.instanceSet(instance.value.id)
 const mutation = useMutation({
 	networkMode: 'always' as const,
 	mutationKey,
@@ -402,7 +400,7 @@ const mutation = useMutation({
 				candidate.id === instanceId ? applyOption(candidate) : candidate,
 			),
 		)
-		setPreviewExcluded(option)
+		setPreviewSynced(option)
 
 		return { instanceId, previousEnabled }
 	},
@@ -427,7 +425,7 @@ const mutation = useMutation({
 				),
 			)
 		}
-		setPreviewExcluded(option)
+		setPreviewSynced(option)
 		handleError(error)
 	},
 	onSettled: async (_data, _error, variables) => {
@@ -439,7 +437,7 @@ const mutation = useMutation({
 		}
 		if (variables.option === 'multiplayer_servers') {
 			await queryClient.invalidateQueries({
-				queryKey: instanceKeys.worlds(instance.value.id),
+				queryKey: worldKeys.instance(instance.value.id),
 			})
 		}
 		if (queryClient.isMutating({ mutationKey }) === 1) {
@@ -447,52 +445,117 @@ const mutation = useMutation({
 				queryClient.invalidateQueries({ queryKey: instanceKeys.detail(instance.value.id) }),
 				queryClient.invalidateQueries({ queryKey: instanceKeys.list() }),
 				queryClient.invalidateQueries({
-					queryKey: ['instance-synced-options', instance.value.id],
+					queryKey: syncedOptionsKeys.instance(instance.value.id),
 				}),
 			])
 		}
 	},
 })
 
-async function setExcluded(option: InstanceSyncedOption, nextExcluded: boolean) {
-	if (
-		!isSyncedOptionAvailable(option) ||
-		!overviewQuery.data.value ||
-		disabledReason(option) ||
-		previewingOption.value !== null ||
-		mutation.isPending.value
-	) {
-		return
-	}
-	const enabled = !nextExcluded
-	if (!enabled || option !== 'creative_hotbars') {
-		mutation.mutate({ option, enabled })
-		return
-	}
-
-	setPreviewExcluded(option, nextExcluded)
-	previewingOption.value = option
+async function hotbarsNeedResolution(): Promise<boolean | undefined> {
+	previewingOption.value = 'creative_hotbars'
 	try {
-		const preview = await get_synced_option_join_preview(instance.value.id, option)
-		if (preview.action === 'requires_resolution') {
-			hotbarResolutionModal.value?.show()
-		} else {
-			mutation.mutate({ option, enabled })
-		}
+		const preview = await get_synced_option_join_preview(instance.value.id, 'creative_hotbars')
+		return preview.action === 'requires_resolution'
 	} catch (error) {
-		setPreviewExcluded(option)
 		handleError(error)
+		return undefined
 	} finally {
 		previewingOption.value = null
 	}
 }
 
+async function setSynced(option: InstanceSyncedOption, nextSynced: boolean) {
+	if (
+		!isSyncedOptionAvailable(option) ||
+		!overviewQuery.data.value ||
+		disabledReason(option) ||
+		busy.value
+	) {
+		return
+	}
+	if (!nextSynced || option !== 'creative_hotbars') {
+		mutation.mutate({ option, enabled: nextSynced })
+		return
+	}
+
+	setPreviewSynced(option, true)
+	const needsResolution = await hotbarsNeedResolution()
+	if (needsResolution === undefined) {
+		setPreviewSynced(option)
+	} else if (needsResolution) {
+		hotbarResolutionModal.value?.show()
+	} else {
+		mutation.mutate({ option, enabled: true })
+	}
+}
+
+async function requestResync() {
+	if (busy.value) return
+	const options = unsyncedOptions.value
+	if (options.length === 0) {
+		pinnedCustom.value = false
+		return
+	}
+
+	if (options.includes('creative_hotbars')) {
+		const needsResolution = await hotbarsNeedResolution()
+		if (needsResolution === undefined) return
+		if (needsResolution) {
+			pendingResync.value = options
+			hotbarResolutionModal.value?.show()
+			return
+		}
+	}
+
+	pendingResync.value = options
+	resyncModal.value?.show()
+}
+
+async function resync(resolution?: SyncedOptionJoinResolution) {
+	const options = pendingResync.value
+	if (!options) return
+
+	resyncing.value = true
+	try {
+		for (const option of options) {
+			await mutation.mutateAsync({
+				option,
+				enabled: true,
+				resolution: option === 'creative_hotbars' ? resolution : undefined,
+			})
+		}
+		pinnedCustom.value = false
+	} catch {
+		return
+	} finally {
+		resyncing.value = false
+		pendingResync.value = null
+		resyncModal.value?.hide()
+		hotbarResolutionModal.value?.hide()
+	}
+}
+
 function cancelHotbarResolution() {
-	setPreviewExcluded('creative_hotbars')
 	hotbarResolutionModal.value?.hide()
 }
 
+function onHotbarResolutionHide() {
+	if (resyncing.value) return
+	setPreviewSynced('creative_hotbars')
+	pendingResync.value = null
+}
+
+function onResyncHide() {
+	if (resyncing.value) return
+	pendingResync.value = null
+}
+
 function resolveHotbars(resolution: SyncedOptionJoinResolution) {
+	if (pendingResync.value) {
+		void resync(resolution)
+		return
+	}
 	mutation.mutate({
 		option: 'creative_hotbars',
 		enabled: true,
@@ -503,21 +566,46 @@ function resolveHotbars(resolution: SyncedOptionJoinResolution) {
 
 <template>
 	<div class="flex flex-col gap-6">
-		<SyncedPacksModal ref="syncedPacksModal" />
-		<CommandHistoryModal ref="commandHistoryModal" />
-		<SyncedServersModal ref="syncedServersModal" />
 		<GameSettingsModal
 			ref="gameSettingsModal"
-			:instance-id="gameSettingsInstanceId"
+			:instance-id="instance.id"
 			@saved="handleGameSettingsSaved"
 		/>
+
+		<NewModal
+			ref="resyncModal"
+			:header="formatMessage(messages.resyncTitle)"
+			fade="warning"
+			max-width="500px"
+			@hide="onResyncHide"
+		>
+			<Admonition
+				class="shadow-none"
+				type="warning"
+				:header="formatMessage(messages.resyncWarningHeader)"
+			>
+				{{ formatMessage(messages.resyncWarningBody, { list: resyncList }) }}
+			</Admonition>
+			<template #actions>
+				<div class="flex flex-wrap justify-end gap-2">
+					<Button type="outlined" :disabled="resyncing" @click="resyncModal?.hide()">
+						<XIcon aria-hidden="true" />
+						{{ formatMessage(commonMessages.cancelButton) }}
+					</Button>
+					<Button type="colored" color="orange" :disabled="resyncing" @click="resync()">
+						<RotateClockwiseIcon aria-hidden="true" />
+						{{ formatMessage(messages.resyncButton) }}
+					</Button>
+				</div>
+			</template>
+		</NewModal>
 
 		<NewModal
 			ref="hotbarResolutionModal"
 			:header="formatMessage(messages.hotbarConflictTitle)"
 			fade="warning"
 			max-width="560px"
-			@hide="setPreviewExcluded('creative_hotbars')"
+			@hide="onHotbarResolutionHide"
 		>
 			<div class="flex flex-col gap-3 text-primary">
 				<p class="m-0">
@@ -533,18 +621,14 @@ function resolveHotbars(resolution: SyncedOptionJoinResolution) {
 			</div>
 			<template #actions>
 				<div class="flex flex-wrap justify-end gap-2">
-					<Button
-						type="outlined"
-						:disabled="mutation.isPending.value"
-						@click="cancelHotbarResolution"
-					>
+					<Button type="outlined" :disabled="busy" @click="cancelHotbarResolution">
 						<XIcon aria-hidden="true" />
 						{{ formatMessage(commonMessages.cancelButton) }}
 					</Button>
 					<Button
 						type="colored"
 						color="orange"
-						:disabled="mutation.isPending.value"
+						:disabled="busy"
 						@click="resolveHotbars('use_instance')"
 					>
 						<EditIcon aria-hidden="true" />
@@ -553,7 +637,7 @@ function resolveHotbars(resolution: SyncedOptionJoinResolution) {
 					<Button
 						type="colored"
 						color="brand"
-						:disabled="mutation.isPending.value"
+						:disabled="busy"
 						@click="resolveHotbars('use_synced')"
 					>
 						<RotateCounterClockwiseIcon aria-hidden="true" />
@@ -563,22 +647,19 @@ function resolveHotbars(resolution: SyncedOptionJoinResolution) {
 			</template>
 		</NewModal>
 
-		<div class="flex items-center justify-between gap-4 border-0 border-b border-surface-5 pb-6">
-			<div class="flex min-w-0 flex-col gap-1">
-				<h2 class="m-0 text-lg font-semibold text-contrast">
-					{{ formatMessage(messages.syncedSettingsHeading) }}
-				</h2>
-				<p class="m-0 text-secondary">
-					{{ formatMessage(messages.syncedSettingsDescription) }}
-				</p>
-			</div>
-			<Button class="shrink-0" @click="showAppSyncedOptions">
-				<SettingsIcon aria-hidden="true" />
-				{{ formatMessage(messages.appSettings) }}
-			</Button>
-		</div>
+		<SettingsSourceHeader
+			v-model="source"
+			:title="formatMessage(messages.heading)"
+			:description="syncingOffInApp ? formatMessage(messages.syncingOffInApp) : undefined"
+			:customize-disabled="syncingOffInApp || !overviewQuery.data.value"
+			:open-app-settings="openSyncedOptions"
+		/>
 
-		<div class="flex flex-col gap-4">
+		<div
+			class="flex flex-col gap-4 transition-opacity"
+			:class="{ 'opacity-60': source === 'app' }"
+			:inert="source === 'app'"
+		>
 			<div
 				v-for="row in availableRows"
 				:key="row.option"
@@ -586,95 +667,35 @@ function resolveHotbars(resolution: SyncedOptionJoinResolution) {
 			>
 				<div class="flex min-w-0 flex-col gap-1">
 					<h2 class="m-0 text-lg font-semibold text-contrast">
-						{{ formatMessage(messages[row.title]) }}
+						{{ formatMessage(row.title) }}
 					</h2>
-					<p v-if="row.description" class="m-0 text-secondary">
-						{{ formatMessage(messages[row.description]) }}
+					<p class="m-0 text-secondary">
+						{{ formatMessage(row.description) }}
 					</p>
 				</div>
 				<div class="flex shrink-0 items-center gap-2">
-					<span v-if="row.option === 'game_options'" v-tooltip="gameSettingsTooltip" class="flex">
+					<span
+						v-if="row.option === 'game_options' && !synced('game_options')"
+						v-tooltip="gameSettingsTooltip"
+						class="flex"
+					>
 						<IconButton
 							type="outlined"
 							circular
-							:disabled="
-								mutation.isPending.value ||
-								overviewQuery.isPending.value ||
-								gameOptionsAvailabilityPending ||
-								!hasGameOptionsToEdit
-							"
+							:disabled="busy || gameOptionSourcesQuery.isPending.value || !hasGameOptionsToEdit"
 							:label="formatMessage(messages.editGameSettings)"
 							@click="openGameSettings"
 						>
 							<EditIcon />
 						</IconButton>
 					</span>
-					<span
-						v-if="row.option === 'multiplayer_servers' || row.option === 'command_history'"
-						v-tooltip="
-							syncedDataDisabledReason(row.option) ?? formatMessage(commonMessages.editButton)
-						"
-						class="flex"
-					>
-						<IconButton
-							type="outlined"
-							circular
-							:label="formatMessage(commonMessages.editButton)"
-							:disabled="
-								mutation.isPending.value ||
-								overviewQuery.isPending.value ||
-								initializedOptionsQuery.isPending.value ||
-								(row.option === 'multiplayer_servers' && syncedServersQuery.isPending.value) ||
-								!!syncedDataDisabledReason(row.option)
-							"
-							@click="
-								row.option === 'multiplayer_servers'
-									? syncedServersModal?.show()
-									: commandHistoryModal?.show()
-							"
-						>
-							<EditIcon aria-hidden="true" />
-						</IconButton>
-					</span>
-					<span
-						v-if="row.option === 'resource_packs' || row.option === 'data_packs'"
-						v-tooltip="
-							disabledReason(row.option) ??
-							formatMessage(enabled(row.option) ? messages.editPacks : messages.packsOverride)
-						"
-						class="flex"
-					>
-						<IconButton
-							type="outlined"
-							circular
-							:label="formatMessage(messages.editPacks)"
-							:disabled="
-								mutation.isPending.value ||
-								overviewQuery.isPending.value ||
-								!!disabledReason(row.option) ||
-								!enabled(row.option)
-							"
-							@click="
-								syncedPacksModal?.show(
-									row.option === 'resource_packs' ? 'resourcepack' : 'datapack',
-								)
-							"
-						>
-							<EditIcon />
-						</IconButton>
-					</span>
 					<span v-tooltip="disabledReason(row.option)" class="flex">
 						<Toggle
-							:id="`exclude-${row.option}`"
-							:aria-label="formatMessage(messages[row.title])"
-							:model-value="excluded(row.option)"
-							:disabled="
-								previewingOption !== null ||
-								!overviewQuery.data.value ||
-								mutation.isPending.value ||
-								!!disabledReason(row.option)
-							"
-							@update:model-value="(excluded) => setExcluded(row.option, excluded)"
+							:id="`sync-${row.option}`"
+							:aria-label="formatMessage(row.title)"
+							:model-value="synced(row.option)"
+							:disabled="busy || !overviewQuery.data.value || !!disabledReason(row.option)"
+							@update:model-value="(value) => setSynced(row.option, value)"
 						/>
 					</span>
 				</div>

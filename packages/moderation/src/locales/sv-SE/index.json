@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Lägg till externa länkar"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Lägg till en kort sammanfattning som ger en trevlig introduktion till ditt projekt."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Lägg till en sammanfattning"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Rubriker på samma nivå ska inte placeras intill varandra."
   },
@@ -226,6 +232,9 @@
   },
   "nags.project-description-slur.description": {
     "defaultMessage": "Din projektbeskrivning får inte innehålla kränkande termer. Upptäckte: ”{value}”."
+  },
+  "nags.project-name-profanity.description": {
+    "defaultMessage": "Ditt projekts namn får inte innehålla svordomar. Upptäckte: ”{value}”."
   },
   "nags.project-name-slur.description": {
     "defaultMessage": "Ditt projektnamn får inte innehålla kränkande termer. Upptäckte: ”{value}”."

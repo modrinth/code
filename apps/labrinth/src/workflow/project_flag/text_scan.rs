@@ -2,9 +2,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
-use temporalio_sdk::{WorkflowContext, WorkflowResult};
+use temporalio_sdk::{
+    WorkflowContext, WorkflowResult, activities::ActivityContext,
+};
 
 use super::ProjectFlagActivities;
+use super::heartbeat;
 use super::model_scan::ModelScanner;
 use super::scan_cache::{
     ProjectFlagScanKind, input_hash, load_scan, persist_scan, rules_input_hash,
@@ -213,7 +216,11 @@ pub(super) async fn scan_project_text<W>(
         .execute_activity(
             ProjectFlagActivities::project_text,
             input,
-            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
+            super::activity_options(
+                super::ACTIVITY_TIMEOUT,
+                super::ACTIVITY_HEARTBEAT_TIMEOUT,
+                maximum_attempts,
+            ),
         )
         .await?;
     let Some(plan) = plan else {
@@ -228,7 +235,11 @@ pub(super) async fn scan_project_text<W>(
             content: plan.content,
             questions: plan.questions,
         },
-        super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
+        super::activity_options(
+            super::ACTIVITY_TIMEOUT,
+            super::ACTIVITY_HEARTBEAT_TIMEOUT,
+            maximum_attempts,
+        ),
     )
     .await?;
     Ok(())
@@ -364,6 +375,7 @@ fn text_plan_matches(current: &ProjectTextScan, input: &TextScanInput) -> bool {
 pub(super) async fn scan_text(
     scanner: &ModelScanner,
     pool: &PgPool,
+    ctx: &ActivityContext,
     input: TextScanInput,
 ) -> Result<Option<Vec<TextScanResult>>> {
     if input.ruleset_id.is_none() {
@@ -372,6 +384,7 @@ pub(super) async fn scan_text(
     scan_questions(
         scanner,
         pool,
+        ctx,
         input.project_id,
         &input.content,
         &input.questions,
@@ -386,6 +399,7 @@ pub(super) async fn scan_text(
 pub(super) async fn scan_questions(
     scanner: &ModelScanner,
     pool: &PgPool,
+    ctx: &ActivityContext,
     project_id: ProjectId,
     content: &ProjectText,
     questions: &[DecisionQuestion],
@@ -402,7 +416,15 @@ pub(super) async fn scan_questions(
         .collect::<Vec<_>>();
     questions.sort();
     questions.dedup();
-    for question in questions {
+    let question_count = questions.len();
+    for (index, question) in questions.into_iter().enumerate() {
+        heartbeat::record(
+            ctx,
+            heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
+                .with_project(project_id)
+                .with_position(index + 1, question_count),
+        )
+        .await?;
         let hash = text_input_hash(content, &question)?;
         if let Some(result) = load_scan(
             pool,
@@ -421,7 +443,15 @@ pub(super) async fn scan_questions(
     if missing.is_empty() {
         return Ok(Some(results));
     }
-    for (question, hash) in missing {
+    let missing_count = missing.len();
+    for (index, (question, hash)) in missing.into_iter().enumerate() {
+        heartbeat::record(
+            ctx,
+            heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
+                .with_project(project_id)
+                .with_position(index + 1, missing_count),
+        )
+        .await?;
         let Some(probability) = scanner
             .scan_text_content(
                 project_id,

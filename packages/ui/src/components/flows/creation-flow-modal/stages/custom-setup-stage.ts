@@ -61,7 +61,7 @@ export const stageConfig: StageConfigInput<CreationFlowContextValue> = {
 			),
 			icon: goesToNextStage ? RightArrowIcon : null,
 			iconPosition: 'after' as const,
-			color: goesToNextStage ? undefined : ('brand' as const),
+			color: 'brand' as const,
 			disabled: disabled || finishDisabled,
 			tooltip: finishDisabled ? ctx.finishDisabledTooltip.value : undefined,
 			onClick: () => {

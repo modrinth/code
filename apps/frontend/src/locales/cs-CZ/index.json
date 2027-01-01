@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} závisí na {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural,one {# den} few {# dny} other {# dnů}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural,one {# hodina} few {# hodiny} other {# hodin}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural,one {# minuta} few {# minuty} other {# minut}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Skrýt {name} v grafu"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Vaše projekty"
   },
-  "analytics.query.filter.add": {
-    "message": "Přidat filtr"
-  },
   "analytics.query.label.breakdown": {
     "message": "Rozpis:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Vybraný rozsah"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# den} few {# dny} other {# dní}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# hodina} few {# hodiny} other {# hodin}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minuta} few {# minuty} other {# minut}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Žádné odpovídající řádky analytických dat"
@@ -808,6 +787,9 @@
   },
   "auth.reauthenticate.2fa.label": {
     "message": "Dvoufázové ověření"
+  },
+  "auth.reauthenticate.continue-with-passkey": {
+    "message": "Pokračovat s přístupovým klíčem"
   },
   "auth.reauthenticate.sign-in-another-way": {
     "message": "Přihlásit se jiným způsobem"
@@ -1171,9 +1153,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Seznam změn verze"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Číslo verze"
   },
   "create-project-version.create-modal.stage.details.version-number-placeholder": {
     "message": "Zadejte číslo verze, např. 1.2.3-alpha.1"
@@ -1550,9 +1529,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Vyčerpali jste svůj limit pro výběr <b>{withdrawLimit}</b>. Pro vyšší výběr musíte vyplnit daňový formulář."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Máte nárok na {roles}. Propojte svůj účet Discord přes Modrinth a my je automaticky synchronizujeme."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Propojit Discord"
   },
@@ -1700,9 +1676,6 @@
   "dashboard.revenue.available-now": {
     "message": "Nyní k dispozici"
   },
-  "dashboard.revenue.balance": {
-    "message": "Zůstatek"
-  },
   "dashboard.revenue.estimated-with-date": {
     "message": "Odhadováno {date}"
   },
@@ -1822,18 +1795,6 @@
   },
   "dashboard.withdraw.error.paypal-country-mismatch.title": {
     "message": "PayPal oblast neshoduje"
-  },
-  "discover.install.back-to-server": {
-    "message": "Zpět na server"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Zpět k nastavování"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Zrušit reset"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Není dostupný žádný serverový svět k instalaci."
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Tento typ obsahu nelze nainstalovat na server z části Objevit."
@@ -2266,9 +2227,6 @@
   },
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Upgradovat na Modrinth+"
-  },
-  "moderation.moderate": {
-    "message": "Moderace"
   },
   "moderation.page.external-projects": {
     "message": "Externí projekty"
@@ -2902,18 +2860,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Shader packy pro starší verze budou s největší pravděpodobností fungovat i na novějších verzích, pouze s drobnými problémy."
-  },
-  "search.filter.locked.server": {
-    "message": "Poskytováno serverem"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Verze hry je poskytována serverem"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader je poskytován serverem"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synchronizovat se serverem"
   },
   "servers.manage.content.title": {
     "message": "Obsah - {serverName} - Modrinth"

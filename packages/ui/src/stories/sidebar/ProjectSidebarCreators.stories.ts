@@ -109,3 +109,26 @@ export const ExternalLinks: Story = {
 		linkTarget: '_blank',
 	},
 }
+
+export const WithHoverCards: Story = {
+	args: {
+		members: mockMembers,
+		organization: mockOrganization,
+		orgLink: (slug: string) => `/organization/${slug}`,
+		userLink: (username: string) => `/user/${username}`,
+	},
+	render: (args) => ({
+		components: { ProjectSidebarCreators },
+		setup: () => ({ args }),
+		template: `
+			<ProjectSidebarCreators v-bind="args">
+				<template #organization-card="{ organization }">
+					<div class="p-4 text-contrast">{{ organization.name }}</div>
+				</template>
+				<template #member-card="{ member }">
+					<div class="p-4 text-contrast">{{ member.user.username }} · {{ member.role }}</div>
+				</template>
+			</ProjectSidebarCreators>
+		`,
+	}),
+}

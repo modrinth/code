@@ -209,6 +209,8 @@ const props = withDefaults(
 		danger?: boolean
 		fade?: 'standard' | 'warning' | 'danger'
 		closeOnEsc?: boolean
+		/** Handles Escape in place of the default close action. */
+		onEscape?: () => void
 		closeOnClickOutside?: boolean
 		warnOnClose?: boolean
 		header?: string
@@ -787,7 +789,17 @@ function handleWindowKeyDown(event: KeyboardEvent) {
 	}
 
 	if (props.closeOnEsc && event.key === 'Escape' && props.closable) {
-		hide()
+		if (!props.onEscape) {
+			hide()
+		} else if (
+			!props.disableClose &&
+			!contentTransitioning.value &&
+			!event.repeat &&
+			!event.isComposing
+		) {
+			event.preventDefault()
+			props.onEscape()
+		}
 	}
 }
 
@@ -926,8 +938,8 @@ defineOptions({
 	> .modal-body {
 		position: fixed;
 		box-shadow: 4px 4px 26px 10px rgba(0, 0, 0, 0.08);
-		max-height: calc(100% - 2 * var(--gap-lg));
-		max-width: min(var(--modal-max-width), calc(100% - 2 * var(--gap-lg)));
+		max-height: calc(100dvh - 6rem);
+		max-width: min(var(--modal-max-width), calc(100vw - 6rem));
 		overflow-y: hidden;
 		overflow-x: hidden;
 		width: var(--modal-width);
@@ -963,6 +975,8 @@ defineOptions({
 
 		@media screen and (max-width: 640px) {
 			width: calc(100% - 2 * var(--gap-lg));
+			max-height: calc(100% - 2 * var(--gap-lg));
+			max-width: min(var(--modal-max-width), calc(100% - 2 * var(--gap-lg)));
 		}
 	}
 }
@@ -990,6 +1004,10 @@ defineOptions({
 		border-radius: 20px 20px 0 0;
 		scale: 1;
 		translate: 0 100%;
+		transition:
+			translate 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+			opacity 0.2s ease-in-out,
+			visibility 0.3s ease-in-out;
 
 		> [data-modal-content] {
 			display: flex;

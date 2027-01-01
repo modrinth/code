@@ -2,12 +2,12 @@
 import { ListPlusIcon, RadioTowerIcon, TrashIcon } from '@modrinth/assets'
 import {
 	Button,
-	Chips,
 	commonMessages,
 	defineMessages,
 	disclosureTelemetryConsentMessages,
 	IconButton,
 	Input,
+	SegmentedControl,
 	SettingsFormGroup,
 	useVIntl,
 } from '@modrinth/ui'
@@ -95,10 +95,9 @@ function removeEntry(index: number) {
 	>
 		<template #expanded>
 			<SettingsFormGroup :title="formatMessage(messages.consentDescription)">
-				<Chips
+				<SegmentedControl
 					v-model="model.consent"
 					:items="CONSENT_MODELS"
-					:capitalize="false"
 					:format-label="
 						(item: TelemetryConsent) => formatMessage(disclosureTelemetryConsentMessages[item])
 					"

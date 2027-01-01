@@ -14,43 +14,41 @@
 			}}</span>
 			<Combobox
 				v-model="selectedGameVersion"
+				class="max-w-72"
 				:options="gameVersionOptions"
 				searchable
 				sync-with-selection
 				:placeholder="formatMessage(messages.gameVersionPlaceholder)"
 			>
 				<template v-if="ctx.showSnapshotToggle" #dropdown-footer>
-					<button
-						class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
-						@mousedown.prevent
-						@click="ctx.showSnapshots.value = !ctx.showSnapshots.value"
-					>
-						<EyeOffIcon v-if="ctx.showSnapshots.value" class="size-4" />
-						<EyeIcon v-else class="size-4" />
-						{{
-							ctx.showSnapshots.value
-								? formatMessage(commonMessages.hideSnapshotsButton)
-								: formatMessage(commonMessages.showAllVersionsButton)
-						}}
-					</button>
+					<ComboboxSnapshotToggle v-model="ctx.showSnapshots.value" />
 				</template>
 			</Combobox>
 		</div>
 
 		<div class="flex flex-col gap-2">
 			<span class="font-semibold text-contrast">{{ formatMessage(messages.gamemodeLabel) }}</span>
-			<Chips v-model="gamemode" :items="gamemodeItems" :format-label="formatGamemodeLabel" />
+			<SegmentedControl
+				v-model="gamemode"
+				:items="gamemodeItems"
+				:format-label="formatGamemodeLabel"
+			/>
 		</div>
 
 		<div v-if="gamemode !== 'hardcore'" class="flex flex-col gap-2">
 			<span class="font-semibold text-contrast">{{ formatMessage(messages.difficultyLabel) }}</span>
-			<Chips v-model="difficulty" :items="difficultyItems" :format-label="formatDifficultyLabel" />
+			<SegmentedControl
+				v-model="difficulty"
+				:items="difficultyItems"
+				:format-label="formatDifficultyLabel"
+			/>
 		</div>
 
 		<div class="flex flex-col gap-2">
 			<span class="font-semibold text-contrast">{{ formatMessage(messages.worldTypeLabel) }}</span>
 			<Combobox
 				v-model="worldTypeOption"
+				class="max-w-72"
 				:options="worldTypeOptions"
 				:placeholder="formatMessage(messages.worldTypePlaceholder)"
 			/>
@@ -98,6 +96,7 @@
 					}}</span>
 					<Combobox
 						v-model="generatorSettingsMode"
+						class="max-w-72"
 						:options="generatorSettingsOptions"
 						:placeholder="formatMessage(messages.generatorSettingsPlaceholder)"
 					/>
@@ -126,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import { EyeIcon, EyeOffIcon, SettingsIcon } from '@modrinth/assets'
+import { SettingsIcon } from '@modrinth/assets'
 import { commonMessages, defineMessages, IntlFormatted, useVIntl } from '@modrinth/ui'
 import { computed, ref, watch } from 'vue'
 
@@ -135,10 +134,11 @@ import { useDebugLogger } from '#ui/composables/debug-logger'
 import InlineBackupCreator from '../../../../layouts/shared/content-tab/components/modals/InlineBackupCreator.vue'
 import { injectTags } from '../../../../providers'
 import Accordion from '../../../base/Accordion.vue'
-import Chips from '../../../base/Chips.vue'
 import Combobox, { type ComboboxOption } from '../../../base/Combobox.vue'
+import ComboboxSnapshotToggle from '../../../base/ComboboxSnapshotToggle.vue'
 import Input from '../../../base/inputs/Input.vue'
 import Textarea from '../../../base/inputs/Textarea.vue'
+import SegmentedControl from '../../../base/tabs/SegmentedControl.vue'
 import Toggle from '../../../base/Toggle.vue'
 import type { Difficulty, Gamemode, GeneratorSettingsMode } from '../creation-flow-context'
 import { injectCreationFlowContext } from '../creation-flow-context'

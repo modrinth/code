@@ -27,52 +27,20 @@
 				{{ formatMessage(messages.reviewedFiles) }}
 			</p>
 
-			<div v-if="mode === 'modpack'" class="relative w-full">
-				<div
-					ref="externalFileTableBody"
-					class="max-h-[242px] overflow-y-auto rounded-2xl"
-					@scroll="checkTableScrollState"
+			<ScrollFade v-if="mode === 'modpack'" class="max-h-[242px] w-full rounded-2xl" size="0.5rem">
+				<Table
+					:columns="externalFileColumns"
+					:data="externalFileRows"
+					row-key="id"
+					virtualized
+					:virtual-row-height="48"
+					class="shadow-none"
 				>
-					<Table
-						:columns="externalFileColumns"
-						:data="externalFileRows"
-						row-key="id"
-						virtualized
-						:virtual-row-height="48"
-						class="shadow-none"
-					>
-						<template #cell-name="{ value }">
-							<span class="block truncate" :title="String(value)">{{ value }}</span>
-						</template>
-					</Table>
-				</div>
-				<Transition
-					enter-active-class="transition-all duration-200 ease-out"
-					enter-from-class="opacity-0 max-h-0"
-					enter-to-class="opacity-100 max-h-2"
-					leave-active-class="transition-all duration-200 ease-in"
-					leave-from-class="opacity-100 max-h-2"
-					leave-to-class="opacity-0 max-h-0"
-				>
-					<div
-						v-if="showTableTopFade"
-						class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-2 bg-gradient-to-b from-bg-raised to-transparent"
-					/>
-				</Transition>
-				<Transition
-					enter-active-class="transition-all duration-200 ease-out"
-					enter-from-class="opacity-0 max-h-0"
-					enter-to-class="opacity-100 max-h-2"
-					leave-active-class="transition-all duration-200 ease-in"
-					leave-from-class="opacity-100 max-h-2"
-					leave-to-class="opacity-0 max-h-0"
-				>
-					<div
-						v-if="showTableBottomFade"
-						class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-2 bg-gradient-to-t from-bg-raised to-transparent"
-					/>
-				</Transition>
-			</div>
+					<template #cell-name="{ value }">
+						<span class="block truncate" :title="String(value)">{{ value }}</span>
+					</template>
+				</Table>
+			</ScrollFade>
 
 			<UnknownFileSandboxNotice v-if="offerSandbox" />
 			<template v-else>
@@ -124,14 +92,14 @@
 
 <script setup lang="ts">
 import { BanIcon, ShieldCheckIcon } from '@modrinth/assets'
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
 
 import { defineMessages, useVIntl } from '../../composables/i18n'
-import { useScrollIndicator } from '../../composables/scroll-indicator'
 import Admonition from '../base/Admonition.vue'
 import Checkbox from '../base/Checkbox.vue'
+import ScrollFade from '../base/ScrollFade.vue'
 import Table, { type TableColumn } from '../base/Table.vue'
 import NewModal from './NewModal.vue'
 import UnknownFileSandboxNotice from './UnknownFileSandboxNotice.vue'
@@ -157,19 +125,12 @@ const emit = defineEmits<{
 
 const { formatMessage } = useVIntl()
 const modal = useTemplateRef('modal')
-const externalFileTableBody = ref<HTMLElement | null>(null)
 const dontShowAgain = ref(false)
 let pendingAction:
 	| { type: 'cancel' }
 	| { type: 'sandbox' }
 	| { type: 'continue'; dontShowAgain: boolean }
 	| null = null
-const {
-	showTopFade: showTableTopFade,
-	showBottomFade: showTableBottomFade,
-	checkScrollState: checkTableScrollState,
-	forceCheck: forceCheckTableScroll,
-} = useScrollIndicator(externalFileTableBody)
 
 const messages = defineMessages({
 	header: {
@@ -245,12 +206,10 @@ const externalFileRows = computed<ExternalFileRow[]>(() =>
 	})),
 )
 
-async function show() {
+function show() {
 	dontShowAgain.value = false
 	pendingAction = null
 	modal.value?.show()
-	await nextTick()
-	forceCheckTableScroll()
 }
 
 function hide() {

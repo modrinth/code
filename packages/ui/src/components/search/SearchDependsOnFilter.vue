@@ -9,9 +9,9 @@
 			:show-chevron="false"
 			:sync-with-selection="false"
 			clearable
-			search-input-variant="button"
+			search-input-size="small"
 			show-search-icon
-			@update:model-value="addIncludedProject"
+			@update:model-value="addDependencyProject"
 		/>
 		<div v-if="loadedDependentProjects.length > 0" class="flex flex-col gap-1">
 			<div
@@ -66,81 +66,80 @@
 	</div>
 	<div v-else :class="innerPanelClass" class="flex flex-col gap-3">
 		<ProjectCombobox
-			v-show="!showSelectedProject"
-			ref="projectCombobox"
-			:model-value="selectedProjectId"
+			:model-value="pendingProjectId"
 			:project-types="selectableProjectTypes"
+			:exclude-project-ids="dependencyProjectIds"
 			:search-placeholder="formatMessage(messages.searchProjectPlaceholder)"
 			:force-direction="dropdownDirection"
 			:show-chevron="false"
+			:sync-with-selection="false"
 			clearable
-			search-input-variant="button"
-			select-search-text-on-focus
+			search-input-size="small"
 			show-search-icon
-			@update:model-value="setSelectedProjectId"
+			@update:model-value="addDependencyProject"
 		/>
-		<template v-if="showSelectedProject">
-			<div
-				class="flex items-center gap-2 rounded-2xl p-2.5"
-				:class="selectedProjectClass ?? 'bg-surface-2'"
-			>
-				<img
-					v-if="selectedProject?.icon_url"
-					:src="selectedProject.icon_url"
-					:alt="selectedProject.title"
-					class="size-12 shrink-0 rounded-xl object-cover"
-				/>
-				<PackageIcon v-else class="size-14 shrink-0 text-secondary" />
-				<div class="min-w-0 flex-1">
-					<div class="truncate text-base font-bold text-contrast">
-						{{ selectedProject?.title ?? selectedProjectId }}
-					</div>
-					<div class="relative right-2.5">
-						<MultiSelect
-							:model-value="draftDependencyTypes"
-							:options="dependencyTypeOptions"
-							:force-direction="dropdownDirection"
-							:clearable="false"
-							fit-content
-							show-chevron
-							trigger-class="!rounded-none !bg-transparent !p-0"
-							checkbox-position="right"
-							:dropdown-min-width="220"
-							@open="resetDraftDependencyTypes"
-							@close="commitDependencyTypes"
-							@update:model-value="setDraftDependencyTypes"
-						>
-							<template #input-content="{ isOpen }">
-								<span class="flex items-center gap-0.5 text-sm text-secondary ml-2.5 select-none">
-									{{ dependencyTypeLabel }}
-									<DropdownIcon
-										class="size-4 transition-transform"
-										:class="{ 'rotate-180': isOpen }"
-									/>
-								</span>
-							</template>
-						</MultiSelect>
-					</div>
+		<div
+			v-for="{ projectId, project } in loadedDependentProjects"
+			:key="projectId"
+			class="flex items-center gap-2 rounded-2xl p-2.5"
+			:class="selectedProjectClass ?? 'bg-surface-2'"
+		>
+			<img
+				v-if="project.icon_url"
+				:src="project.icon_url"
+				:alt="project.title"
+				class="size-12 shrink-0 rounded-xl object-cover"
+			/>
+			<PackageIcon v-else class="size-14 shrink-0 text-secondary" />
+			<div class="min-w-0 flex-1">
+				<div class="truncate text-base font-bold text-contrast">
+					{{ project.title }}
 				</div>
-				<IconButton
-					v-tooltip="formatMessage(messages.clearDependencyFilter)"
-					type="quiet"
-					size="sm"
-					class="ml-auto"
-					:label="formatMessage(messages.clearDependencyFilter)"
-					@click="setSelectedProjectId(undefined)"
-				>
-					<XIcon aria-hidden="true" />
-				</IconButton>
+				<div class="relative right-2.5">
+					<MultiSelect
+						:model-value="draftDependencyTypes[projectId] ?? dependencyTypesFor(projectId)"
+						:options="dependencyTypeOptions"
+						:force-direction="dropdownDirection"
+						:clearable="false"
+						fit-content
+						show-chevron
+						trigger-class="!rounded-none !bg-transparent !p-0"
+						checkbox-position="right"
+						:dropdown-min-width="220"
+						@open="resetDraftDependencyTypes(projectId)"
+						@close="commitDependencyTypes(projectId)"
+						@update:model-value="(types) => setDraftDependencyTypes(projectId, types)"
+					>
+						<template #input-content="{ isOpen }">
+							<span class="flex items-center gap-0.5 text-sm text-secondary ml-2.5 select-none">
+								{{ dependencyTypeLabel(projectId) }}
+								<DropdownIcon
+									class="size-4 transition-transform"
+									:class="{ 'rotate-180': isOpen }"
+								/>
+							</span>
+						</template>
+					</MultiSelect>
+				</div>
 			</div>
-		</template>
+			<IconButton
+				v-tooltip="formatMessage(messages.clearDependencyFilter)"
+				type="quiet"
+				size="sm"
+				class="ml-auto"
+				:label="formatMessage(messages.clearDependencyFilter)"
+				@click="removeIncludedProject(projectId)"
+			>
+				<XIcon aria-hidden="true" />
+			</IconButton>
+		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { BanIcon, DropdownIcon, PackageIcon, XIcon } from '@modrinth/assets'
 import { useQuery } from '@tanstack/vue-query'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import { defineMessages, useVIntl } from '../../composables/i18n'
 import { injectModrinthClient } from '../../providers'
@@ -154,7 +153,6 @@ import { IconButton } from '../base/buttons'
 import MultiSelect, { type MultiSelectOption } from '../base/MultiSelect.vue'
 import ProjectCombobox, {
 	type ProjectType as ProjectComboboxProjectType,
-	type SearchHit,
 } from '../project/ProjectCombobox.vue'
 
 const FILTER_TYPE_ID = 'compatible_dependency_project_ids'
@@ -205,7 +203,7 @@ const { data: dependentProjects } = useQuery({
 		dependencyProjectIds.value,
 	]),
 	queryFn: () => labrinth.projects_v2.getMultiple(dependencyProjectIds.value),
-	enabled: computed(() => isModpack.value && dependencyProjectIds.value.length > 0),
+	enabled: computed(() => dependencyProjectIds.value.length > 0),
 	placeholderData: (previousData) => previousData,
 	refetchOnWindowFocus: false,
 })
@@ -219,76 +217,50 @@ const loadedDependentProjects = computed(() =>
 		return project ? [{ projectId, project }] : []
 	}),
 )
-const projectCombobox = ref<{ selectedProject: SearchHit | null } | null>(null)
-const selectedProject = computed(() => projectCombobox.value?.selectedProject ?? null)
-const selectedDependencyFilter = computed(() =>
-	selectedFilters.value.find((filter) => filter.type === FILTER_TYPE_ID),
-)
-const selectedProjectId = computed(() =>
-	selectedDependencyFilter.value
-		? parseDependencyProjectFilterOption(selectedDependencyFilter.value.option).projectId
-		: undefined,
-)
-const showSelectedProject = computed(() =>
-	Boolean(selectedProjectId.value && selectedProject.value),
-)
-
-const dependencyTypes = computed<DependencyType[]>(() =>
-	selectedDependencyFilter.value
-		? parseDependencyProjectFilterOption(selectedDependencyFilter.value.option).dependencyTypes
-		: ['required'],
-)
-const draftDependencyTypes = ref<DependencyType[]>([...dependencyTypes.value])
-
-watch(
-	dependencyTypes,
-	(types) => {
-		draftDependencyTypes.value = [...types]
-	},
-	{ immediate: true },
-)
-
 const dependencyTypeOptions = computed<MultiSelectOption<DependencyType>[]>(() => [
 	{ value: 'required', label: formatMessage(messages.required) },
 	{ value: 'optional', label: formatMessage(messages.optional) },
 	{ value: 'embedded', label: formatMessage(messages.embedded) },
 ])
-const dependencyTypeLabel = computed(() => {
-	const selectedTypes = new Set(draftDependencyTypes.value)
-	if (selectedTypes.size === dependencyTypeOptions.value.length) {
-		return formatMessage(messages.anyDependencyType)
-	}
-	if (selectedTypes.has('required') && selectedTypes.has('optional')) {
-		return formatMessage(messages.requiredOrOptional)
-	}
-	if (selectedTypes.has('required') && selectedTypes.has('embedded')) {
-		return formatMessage(messages.requiredOrEmbedded)
-	}
-	if (selectedTypes.has('optional') && selectedTypes.has('embedded')) {
-		return formatMessage(messages.optionalOrEmbedded)
+const draftDependencyTypes = ref<Record<string, DependencyType[]>>({})
+
+function findDependencyFilter(projectId: string) {
+	return selectedFilters.value.find(
+		(filter) =>
+			filter.type === FILTER_TYPE_ID &&
+			parseDependencyProjectFilterOption(filter.option).projectId === projectId,
+	)
+}
+
+function dependencyTypesFor(projectId: string): DependencyType[] {
+	const filter = findDependencyFilter(projectId)
+	return filter ? parseDependencyProjectFilterOption(filter.option).dependencyTypes : ['required']
+}
+
+function dependencyTypeLabel(projectId: string) {
+	const selectedTypes = new Set(
+		draftDependencyTypes.value[projectId] ?? dependencyTypesFor(projectId),
+	)
+	if (selectedTypes.size > 1) {
+		return formatMessage(messages.dependencyTypeCount, { count: selectedTypes.size })
 	}
 	return (
 		dependencyTypeOptions.value.find((option) => selectedTypes.has(option.value))?.label ??
 		'Select type'
 	)
-})
-
-function setSelectedProjectId(projectId: string | undefined) {
-	const otherFilters = selectedFilters.value.filter((filter) => filter.type !== FILTER_TYPE_ID)
-	selectedFilters.value = projectId
-		? [
-				...otherFilters,
-				{
-					type: FILTER_TYPE_ID,
-					option: formatDependencyProjectFilterOption(projectId, ['required']),
-				},
-			]
-		: otherFilters
 }
 
-function addIncludedProject(projectId: string | undefined) {
+function addDependencyProject(projectId: string | undefined) {
 	if (projectId && !dependencyProjectIds.value.includes(projectId)) {
-		selectedFilters.value = [...selectedFilters.value, { type: FILTER_TYPE_ID, option: projectId }]
+		selectedFilters.value = [
+			...selectedFilters.value,
+			{
+				type: FILTER_TYPE_ID,
+				option: isModpack.value
+					? projectId
+					: formatDependencyProjectFilterOption(projectId, ['required']),
+			},
+		]
 	}
 	pendingProjectId.value = undefined
 }
@@ -310,26 +282,30 @@ function toggleProjectExcluded(projectId: string) {
 	)
 }
 
-function resetDraftDependencyTypes() {
-	draftDependencyTypes.value = [...dependencyTypes.value]
+function resetDraftDependencyTypes(projectId: string) {
+	draftDependencyTypes.value = {
+		...draftDependencyTypes.value,
+		[projectId]: [...dependencyTypesFor(projectId)],
+	}
 }
 
-function setDraftDependencyTypes(types: DependencyType[]) {
-	draftDependencyTypes.value = types
+function setDraftDependencyTypes(projectId: string, types: DependencyType[]) {
+	draftDependencyTypes.value = { ...draftDependencyTypes.value, [projectId]: types }
 }
 
-function commitDependencyTypes() {
-	const projectId = selectedProjectId.value
-	const types: DependencyType[] =
-		draftDependencyTypes.value.length > 0 ? draftDependencyTypes.value : ['required']
-	draftDependencyTypes.value = types
-	const selectedTypes = new Set(dependencyTypes.value)
+function commitDependencyTypes(projectId: string) {
+	const draft = draftDependencyTypes.value[projectId]
+	const types: DependencyType[] = draft && draft.length > 0 ? draft : ['required']
+	const { [projectId]: _, ...remainingDrafts } = draftDependencyTypes.value
+	draftDependencyTypes.value = remainingDrafts
+	const selectedTypes = new Set(dependencyTypesFor(projectId))
 	const changed =
 		types.length !== selectedTypes.size || types.some((type) => !selectedTypes.has(type))
 
-	if (changed && projectId) {
+	if (changed) {
 		selectedFilters.value = selectedFilters.value.map((filter) =>
-			filter.type === FILTER_TYPE_ID
+			filter.type === FILTER_TYPE_ID &&
+			parseDependencyProjectFilterOption(filter.option).projectId === projectId
 				? {
 						...filter,
 						option: formatDependencyProjectFilterOption(projectId, types),
@@ -380,21 +356,9 @@ const messages = defineMessages({
 		id: 'search.filter.dependency_type.embedded',
 		defaultMessage: 'Embedded',
 	},
-	anyDependencyType: {
-		id: 'search.filter.dependency_type.any',
-		defaultMessage: 'Any dependency type',
-	},
-	requiredOrOptional: {
-		id: 'search.filter.dependency_type.required_or_optional',
-		defaultMessage: 'Required or optional',
-	},
-	requiredOrEmbedded: {
-		id: 'search.filter.dependency_type.required_or_embedded',
-		defaultMessage: 'Required or embedded',
-	},
-	optionalOrEmbedded: {
-		id: 'search.filter.dependency_type.optional_or_embedded',
-		defaultMessage: 'Optional or embedded',
+	dependencyTypeCount: {
+		id: 'search.filter.dependency_type.count',
+		defaultMessage: '{count} types',
 	},
 })
 </script>

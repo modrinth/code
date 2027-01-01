@@ -90,11 +90,11 @@ export async function prefetchReviewProject(
 				...userIds.map((userId) =>
 					queryClient.prefetchQuery(creatorProjectStatsQueryOptions.memberProjects(userId, client)),
 				),
-				userIds.length
-					? queryClient.prefetchQuery(
-							creatorProjectStatsQueryOptions.memberFlaggedProjects(userIds, client),
-						)
-					: undefined,
+				...userIds.map((userId) =>
+					queryClient.prefetchQuery(
+						creatorProjectStatsQueryOptions.memberFlaggedProjects(userId, client),
+					),
+				),
 				organization
 					? queryClient.prefetchQuery(
 							creatorProjectStatsQueryOptions.organizationProjects(organization.id, client),

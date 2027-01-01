@@ -127,10 +127,6 @@ const messages = defineMessages({
 		id: 'hosting.loader.loader-version',
 		defaultMessage: '{loader, select, null {Loader} other {{loader}}} version',
 	},
-	failedToLoadVersions: {
-		id: 'hosting.loader.failed-to-load-versions',
-		defaultMessage: 'Failed to load versions',
-	},
 	failedToChangeVersion: {
 		id: 'hosting.loader.failed-to-change-version',
 		defaultMessage: 'Failed to change modpack version',
@@ -807,7 +803,10 @@ provideInstallationSettings({
 			debug('fetchModpackVersions: failed', err)
 			addNotification({
 				type: 'error',
-				text: err instanceof Error ? err.message : formatMessage(messages.failedToLoadVersions),
+				text:
+					err instanceof Error
+						? err.message
+						: formatMessage(commonMessages.failedToLoadVersionsLabel),
 			})
 			throw err
 		}

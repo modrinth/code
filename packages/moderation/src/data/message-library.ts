@@ -13,6 +13,8 @@ import privateProject from './messages/checklist/messages/status-alerts/private-
 import privateServer from './messages/checklist/messages/status-alerts/private-use/server.md'
 import serverUse from './messages/checklist/messages/status-alerts/server-use.md'
 import malware from './messages/checklist/messages/tech-review/malware.md'
+import aiAppealDenied from './messages/library/ai-denied.md'
+import aiOnModrinth from './messages/library/ai-on-modrinth.md'
 
 export interface MessageTemplate {
 	label: string
@@ -30,6 +32,15 @@ export interface MessageLibraryEntry extends MessageTemplate {
 }
 
 export const messageLibrary: readonly MessageLibraryEntry[] = [
+	{
+		label: 'AI on Modrinth',
+		body: aiOnModrinth,
+		shown: ({ project }) => project.status === 'approved',
+	},
+	{
+		label: 'AI appeal denied',
+		body: aiAppealDenied,
+	},
 	{
 		label: 'Corrections applied',
 		body: correctionsApplied,

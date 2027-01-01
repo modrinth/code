@@ -104,6 +104,9 @@
   "analytics.chart.controls.display": {
     "message": "תצוגה"
   },
+  "analytics.chart.controls.modrinth-events": {
+    "message": "אירועי Modrinth"
+  },
   "analytics.chart.controls.ratio": {
     "message": "יחס"
   },
@@ -259,9 +262,6 @@
   },
   "analytics.project.your": {
     "message": "הפרויקטים שלך"
-  },
-  "analytics.query.filter.add": {
-    "message": "הוסף פילטר"
   },
   "analytics.query.label.breakdown": {
     "message": "פירוט:"
@@ -1244,9 +1244,6 @@
   "dashboard.revenue.available-now": {
     "message": "זמין כעת"
   },
-  "dashboard.revenue.balance": {
-    "message": "יתרה"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "ההכנסה המשוערת עשויה להשתנות עד שתהיה זמינה."
   },
@@ -1408,9 +1405,6 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "יש להשלים את מילוי טופס המס"
-  },
-  "discover.install.back-to-server": {
-    "message": "חזרה לשרת"
   },
   "discover.seo.description": {
     "message": "חפש ועיין באלפי Minecraft {projectType} ב-Modrinth עם תוצאות חיפוש מיידיות ומדויקות. המסננים שלנו עוזרים לך למצוא במהירות את Minecraft {projectType} הטוב ביותר."
@@ -2824,18 +2818,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "חבילות שיידרים לגרסאות ישנות לרוב עובדות גם על גרסאות חדשות, עם בעיות מינוריות בלבד."
-  },
-  "search.filter.locked.server": {
-    "message": "מסופק על ידי השרת"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "גרסת המשחק מסופקת על ידי השרת"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "הטוען מסופק על ידי השרת"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "סנכרון מול השרת"
   },
   "servers.notice.actions": {
     "message": "פעולות"

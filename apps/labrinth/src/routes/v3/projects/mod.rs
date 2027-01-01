@@ -1189,7 +1189,16 @@ pub async fn project_edit_internal(
         )
         .execute(&mut transaction)
         .await
-        .internal_context("querying database for `project_edit_internal`")?;
+        .map_err(|err| {
+            let err = anyhow::Error::from(err);
+            if db_models::project_item::is_slug_collision(&err) {
+                ApiError::Request(anyhow!(
+                    "Your URL is already being used by another project!",
+                ))
+            } else {
+                ApiError::Internal(err.context("updating project slug"))
+            }
+        })?;
     }
 
     if let Some(license) = &new_project.license_id {

@@ -1,12 +1,17 @@
 <script setup lang="ts">
+import { XIcon } from '@modrinth/assets'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import { defineMessages, useVIntl } from '../../composables/i18n'
 import {
 	getModalStackZBase,
 	MODAL_CONTAINER_Z_OFFSET,
 	useModalStack,
 } from '../../composables/modal-stack'
 import { injectPageContext } from '../../providers'
+import { commonMessages } from '../../utils/common-messages'
+import { Button } from './buttons'
+import FloatingActionBarDivider from './FloatingActionBarDivider.vue'
 
 const visibleFloatingActionBars = new Set<symbol>()
 
@@ -23,11 +28,38 @@ const props = withDefaults(
 		belowModal?: boolean
 		hideWhenModalOpen?: boolean
 		inline?: boolean
+		selectedCount?: number
+		selectedLabel?: string
+		clearDisabled?: boolean
 	}>(),
 	{
 		belowModal: true,
+		selectedCount: undefined,
+		selectedLabel: undefined,
 	},
 )
+
+const emit = defineEmits<{
+	clear: []
+}>()
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+	selectedCount: {
+		id: 'content.selection-bar.selected-count-simple',
+		defaultMessage: '{count, number} selected',
+	},
+})
+
+const hasSelection = computed(
+	() => props.selectedCount !== undefined || props.selectedLabel !== undefined,
+)
+const selectionText = computed(
+	() =>
+		props.selectedLabel ?? formatMessage(messages.selectedCount, { count: props.selectedCount }),
+)
+const clearLabel = computed(() => formatMessage(commonMessages.clearButton))
 
 const INTERCOM_BUBBLE_GAP = 8
 
@@ -69,18 +101,35 @@ function checkCompact() {
 	const el = toolbarEl.value
 	if (!el) return
 
+	const parent = el.parentElement!
 	const clone = el.cloneNode(true) as HTMLElement
 	clone.classList.remove('bar-compact')
 	clone.style.position = 'absolute'
 	clone.style.visibility = 'hidden'
 	clone.style.pointerEvents = 'none'
-	clone.style.width = `${el.offsetWidth}px`
+	clone.style.width = 'max-content'
+	clone.style.minWidth = '0'
+	clone.style.maxWidth = 'none'
 
-	el.parentElement!.appendChild(clone)
-	const needsCompact = clone.offsetHeight > 70
+	parent.appendChild(clone)
+	const labelledWidth = clone.getBoundingClientRect().width
 	clone.remove()
 
-	compact.value = needsCompact
+	compact.value = labelledWidth > getAvailableWidth(el, parent)
+}
+
+function getAvailableWidth(el: HTMLElement, parent: HTMLElement) {
+	const view = el.ownerDocument.defaultView ?? window
+	const parentStyle = view.getComputedStyle(parent)
+	const parentWidth =
+		parent.clientWidth -
+		Number.parseFloat(parentStyle.paddingLeft) -
+		Number.parseFloat(parentStyle.paddingRight)
+	const maxWidth = view.getComputedStyle(el).maxWidth
+
+	if (maxWidth.endsWith('%')) return (parentWidth * Number.parseFloat(maxWidth)) / 100
+	if (maxWidth.endsWith('px')) return Math.min(parentWidth, Number.parseFloat(maxWidth))
+	return parentWidth
 }
 
 function clearIntercomBubbleClearance() {
@@ -161,6 +210,7 @@ watch(
 			scheduleIntercomBubbleClearanceUpdate()
 		})
 		observer.observe(el.parentElement!)
+		observer.observe(el)
 		checkCompact()
 		scheduleIntercomBubbleClearanceUpdate()
 	},
@@ -227,7 +277,9 @@ defineOptions({
 				v-bind="$attrs"
 				ref="barEl"
 				class="floating-action-bar drop-shadow-2xl"
-				:class="inline ? 'floating-action-bar--inline z-10' : 'fixed bottom-0 p-4'"
+				:class="
+					inline ? 'floating-action-bar--inline z-10' : 'pointer-events-none fixed bottom-0 p-4'
+				"
 				:style="inline ? undefined : barStyle"
 				aria-live="polite"
 			>
@@ -235,16 +287,33 @@ defineOptions({
 					ref="toolbarEl"
 					role="toolbar"
 					:aria-label="ariaLabel"
-					class="relative overflow-clip flex items-center gap-1.5 rounded-[20px] bg-surface-3 border border-surface-5 px-3 py-2.5 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.3),0px_6px_10px_0px_rgba(0,0,0,0.15)]"
+					class="pointer-events-auto relative overflow-clip flex items-center gap-1.5 rounded-[20px] bg-surface-3 border border-surface-5 px-3 py-2.5 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.3),0px_6px_10px_0px_rgba(0,0,0,0.15)]"
 					:class="[
 						{
 							'bar-compact': compact,
 							'floating-action-bar-attention': attentionRequested,
 						},
-						inline ? 'w-full' : 'mx-auto md:max-w-[min(max(calc(100%-400px),560px),760px)]',
+						inline ? 'w-full' : 'mx-auto w-fit min-w-[min(560px,100%)] max-w-full md:max-w-[75%]',
 					]"
 					@animationend="attentionRequested = false"
 				>
+					<div v-if="hasSelection" class="flex min-w-0 items-center gap-0.5">
+						<slot name="selection-prefix" />
+						<span class="px-4 py-2.5 text-base font-semibold tabular-nums text-contrast">
+							{{ selectionText }}
+						</span>
+						<FloatingActionBarDivider />
+						<Button
+							v-tooltip="compact ? clearLabel : undefined"
+							:aria-label="clearLabel"
+							type="quiet"
+							:disabled="clearDisabled"
+							@click="emit('clear')"
+						>
+							<XIcon class="hidden cq-show-icon" aria-hidden="true" />
+							<span class="bar-label">{{ clearLabel }}</span>
+						</Button>
+					</div>
 					<slot />
 				</div>
 			</div>

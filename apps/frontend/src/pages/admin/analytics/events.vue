@@ -11,7 +11,7 @@
 		ref="eventModal"
 		:header="modalMode === 'create' ? 'New event' : 'Edit event'"
 		width="480px"
-		max-width="calc(100vw - 2rem)"
+		max-width="480px"
 		:on-hide="resetForm"
 		:close-on-click-outside="false"
 	>

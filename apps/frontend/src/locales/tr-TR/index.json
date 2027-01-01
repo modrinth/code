@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject}, {dependencyProject} projesine bağlı, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# gün} other {# gün}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# Saat} other {# Saat}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# dakika} other {# dakika}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Grafikte {name}'i gizle"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Senin projelerin"
   },
-  "analytics.query.filter.add": {
-    "message": "Filtre ekle"
-  },
   "analytics.query.label.breakdown": {
     "message": "Kısıtlama:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Seçili aralık"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# gün} other {# günler}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural,one {# saat}other {# saatler}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Eşleşen analitik satırı bulunamadı"
@@ -1244,9 +1223,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Sürüm güncellemeleri"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Sürüm numarası"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Sürüm numarası, bu belirli sürümü diğerlerinden ayırır."
   },
@@ -1829,9 +1805,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "<b>{withdrawLimit}</b> çekme limitinizi kadarını kullandınız. Daha fazla çekmek için vergi formunu gerekir."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "{roles} için uygunsun. Discord hesabını Modrinth üzerinden bağla, bizde bunları otomatik olarak senkronize edelim."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discord bağla"
   },
@@ -2005,9 +1978,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Şu anda mevcut"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Bakiye"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Tahmini gelir, kullanılabilir hale gelene kadar değişikliğe tabi olabilir."
@@ -2203,18 +2173,6 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Lütfen vergi formunu tamamlayınız"
-  },
-  "discover.install.back-to-server": {
-    "message": "Sunucuya geri dön"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Sunucuya geri dön"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Sıfırlamayı iptal et"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Yüklenebilecek hiçbir sunucu dünyası mevcut değil."
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Bu içerik türü, \"Discover\" platformundan bir sunucuya yüklenemez."
@@ -2975,9 +2933,6 @@
   "layout.nav.search": {
     "message": "Arama"
   },
-  "layout.nav.switch-account": {
-    "message": "Hesap değiştir"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Hesaplar değiştirilemedi. Lütfen tekrar deneyin."
   },
@@ -3044,9 +2999,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Yapay zeka tarafından üretilen bir dosya bulunamadı."
   },
-  "moderation.exclude-technical-review": {
-    "message": "TR Hariç"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Atamayı değiştirmek için etkinleştirin."
   },
@@ -3076,9 +3028,6 @@
   },
   "moderation.keybinds.transfer.file": {
     "message": "JSON dosyasını seç"
-  },
-  "moderation.moderate": {
-    "message": "Yönet"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi kuralları"
@@ -3481,6 +3430,15 @@
   },
   "organization.projects.none-with-create-prompt": {
     "message": "Bu organizasyon herhangi bir projeye sahip değil. Bir tane <create-link>oluşturmak</create-link> ister misiniz?"
+  },
+  "organization.settings.back-to-organization-page": {
+    "message": "Kuruluş sayfasına dön"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Kuruluş düzenleniyor"
+  },
+  "organization.settings.organization-page": {
+    "message": "Kuruluş sayfası"
   },
   "project-member-header.error-decline": {
     "message": "Ekip daveti reddedilemedi"
@@ -3900,7 +3858,7 @@
     "message": "Moderasyon"
   },
   "project.modpack-archive-warning.description": {
-    "message": "Bu mod paketini içe aktarma işlemi bozuk olabilir"
+    "message": "Bu mod paketini içe aktarma işlemi bozuk olabilir."
   },
   "project.modpack-archive-warning.title": {
     "message": "Bu mod paketi bir dışa aktarma hatası sırasında yayınlandı"
@@ -4011,7 +3969,7 @@
     "message": "İçerik Uyarıları"
   },
   "project.settings.disclosures.derivative.description": {
-    "message": "Projeniz başka bir projenin türeviyse, örneğin bir çatalsa (fork) veya önemli miktarda başka birinin çalışmasını içeriyorsa bunu etkinleştirmeniz gerekir."
+    "message": "Projeniz başka bir projenin türeviyse (örneğin bir fork olması veya başkasına ait önemli miktarda çalışma içermesi gibi) bunu etkinleştirmelisiniz."
   },
   "project.settings.disclosures.derivative.link-label": {
     "message": "Orijinal çalışmaya bağlantı"
@@ -4092,7 +4050,7 @@
     "message": "Telemetri bildirimi en az bir veri toplama türünü listelemelidir."
   },
   "project.settings.disclosures.system-interactions.description": {
-    "message": "Projeniz kullanıcının sisteminde şunların dışında bir şeyler okuyor veya yazıyorsa bunu etkinleştirmelisiniz..."
+    "message": "Projeniz kullanıcının sisteminde şunların dışında bir şeyler okuyor veya yazıyorsa bunu etkinleştirmelisiniz."
   },
   "project.settings.disclosures.system-interactions.note-label": {
     "message": "Harici sistem etkileşimlerini açıklayın"
@@ -4296,7 +4254,7 @@
     "message": "Bazı içerikler dahil edilemez"
   },
   "project.settings.permissions.info-banner.description": {
-    "message": "Modrinth üzerinde barındırılmayan bir içerik ekliyorsanız, bunun nereden geldiğini bize bildirmeniz ve yeniden dağıtma izniniz olduğunu doğrulamanız gerekir. Emin değilseniz... <link>Daha fazla bilgi edinmek için tıklayın!</link>"
+    "message": "Eğer Modrinth'te barındırılmayan içerik ekliyorsanız, bu içeriğin nereden geldiğini ve dosyaları dağıtmak için yetkininize sahip olduğunuzu bize bildirmelisiniz. Bunu nasıl doğru bir şekilde yapacağınızı öğrenmek için <link>rehberimizi</link> inceleyin!"
   },
   "project.settings.permissions.info-banner.title": {
     "message": "Dağıtım izinleri hakkında bilgi edinin"
@@ -4832,18 +4790,6 @@
   "search.filter.game-version-shader-message": {
     "message": "Eski sürümler için olan shader paketleri, büyük olasılıkla yeni sürümlerde de sadece küçük sorunlarla çalışacaktır."
   },
-  "search.filter.locked.server": {
-    "message": "Sunucu tarafından sağlanıyor"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Oyun sürümü sunucu tarafından sağlanıyor"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Yükleyici sunucu tarafından sağlanıyor"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sunucuyla eşle"
-  },
   "servers.manage.content.title": {
     "message": "İçerik - {serverName} - Modrinth"
   },
@@ -4924,6 +4870,12 @@
   },
   "settings.account.email.action.save": {
     "message": "Epostayı kaydet"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "{email} adresine bir onay bağlantısı gönderdik. Bağlantıyı açtığınızda hesap e-postanız değişecektir."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Gelen kutunuzu kontrol edin"
   },
   "settings.account.email.field.label": {
     "message": "Eposta adresi"
@@ -5258,8 +5210,8 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Bu uygulama, ismine rağmen hiçbir şekilde Modrinth ile bağlı değildir."
   },
-  "settings.billing.charges.title": {
-    "message": "Past charges"
+  "settings.billing.charges.year.all": {
+    "message": "Tüm yıllar"
   },
   "settings.billing.expires": {
     "message": "Son kullanma tarihi {date}"
@@ -5272,6 +5224,9 @@
   },
   "settings.billing.interval.year": {
     "message": "yıl"
+  },
+  "settings.billing.load-error": {
+    "message": "Bazı faturalandırma bilgileri yüklenemedi."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Modrinth App ve modrinth.com'da reklamsız gezinme"
@@ -5357,6 +5312,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} Paylaşımlı CPU ( {bursts} CPU’ya kadar ani yükselme)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Etkin değil"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Bu abonelik için bağlı bir sunucu bulunamadı. Bunun birkaç olası nedeni vardır. Sunucunuzu yeni satın aldıysanız bu normaldir. Sunucunuzun hazırlanması bir saate kadar sürebilir. Eğer sunucuyu bir süre önce satın aldıysanız, büyük ihtimalle askıya alınmıştır. Eğer bunu beklemiyorsanız, lütfen aşağıdaki bilgilerle birlikte Modrinth Destek ile iletişime geçin:"
   },
@@ -5408,6 +5366,9 @@
   "settings.billing.resubscribe": {
     "message": "Yeniden abone ol"
   },
+  "settings.billing.retry": {
+    "message": "Tekrar dene"
+  },
   "settings.billing.since": {
     "message": "{date} tarihinden beri"
   },
@@ -5422,6 +5383,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "{date} tarihinde {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} faturalandırmaya geçer"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Yaklaşan ödemeniz bulunmuyor."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Yaklaşan ödemeler"
   },
   "settings.billing.update-method": {
     "message": "Güncelleme metodu"

@@ -23,7 +23,10 @@ import {
 } from '@modrinth/ui'
 import { renderString } from '@modrinth/utils'
 import { useQueryClient } from '@tanstack/vue-query'
+import { useLocalStorage } from '@vueuse/core'
 import { computed, ref, useTemplateRef } from 'vue'
+
+import TruncatedText from './TruncatedText.vue'
 
 const messages = defineMessages({
 	title: {
@@ -150,19 +153,16 @@ const batchAmountOptions: ComboboxOption<number>[] = [
 	{ value: 50, label: '50' },
 ]
 const batchAmountValues = batchAmountOptions.map((opt) => opt.value)
-const batchAmountCookie = useCookie<number>('moderation-modpack-scan-batch', {
-	default: () => DEFAULT_BATCH_AMOUNT,
-	maxAge: 60 * 60 * 24 * 365,
-	sameSite: 'lax',
-	path: '/',
+const storedBatchAmount = useLocalStorage('moderation-modpack-scan-batch', DEFAULT_BATCH_AMOUNT, {
+	initOnMounted: true,
 })
 const batchAmount = computed({
 	get() {
-		const value = Number(batchAmountCookie.value)
+		const value = Number(storedBatchAmount.value)
 		return batchAmountValues.includes(value) ? value : DEFAULT_BATCH_AMOUNT
 	},
 	set(value: number) {
-		batchAmountCookie.value = value
+		storedBatchAmount.value = value
 	},
 })
 
@@ -431,7 +431,7 @@ defineExpose({ show, hide })
 				<template #cell-filename="{ row }">
 					<div class="flex min-w-0 items-center gap-1 text-contrast">
 						<StarIcon v-if="row.primary" class="size-4 shrink-0" aria-hidden="true" />
-						<span class="min-w-0 truncate">{{ row.filename }}</span>
+						<TruncatedText :text="row.filename" />
 					</div>
 				</template>
 				<template #cell-newFiles="{ row }">

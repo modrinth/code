@@ -772,7 +772,20 @@ pub async fn add_team_member(
     }
     .insert(&mut transaction)
     .await
-    .internal_context("inserting database records for `add_team_member`")?;
+    .map_err(|err| {
+        // a concurrent request can add the member after the check above
+        if err.as_database_error().is_some_and(|err| {
+            err.constraint() == Some("idx_unique_user_team")
+        }) {
+            ApiError::Request(anyhow!(
+                "The user is already a member of that team or has a pending member request",
+            ))
+        } else {
+            ApiError::Internal(
+                anyhow::Error::from(err).context("inserting team member"),
+            )
+        }
+    })?;
 
     // If the user has an opportunity to accept the invite, send a notification
     if !force_accepted {

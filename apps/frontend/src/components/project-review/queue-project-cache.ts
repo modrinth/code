@@ -20,8 +20,8 @@ function cachedProject(queryClient: QueryClient, id: string) {
 
 export function seedQueueProjectPreviews(queryClient: QueryClient, ids: string[]) {
 	const wanted = new Set(ids)
-	const cachedQueues = queryClient.getQueriesData<Labrinth.Moderation.Internal.ProjectsResponse>({
-		queryKey: ['moderation-projects'],
+	const cachedQueues = queryClient.getQueriesData<Labrinth.Moderation.Internal.QueueResponse>({
+		queryKey: ['moderation-projects', 'page'],
 	})
 	for (const [, response] of cachedQueues) {
 		for (const project of response?.projects ?? []) {

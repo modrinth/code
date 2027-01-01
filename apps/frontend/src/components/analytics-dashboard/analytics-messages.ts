@@ -129,10 +129,6 @@ export const analyticsMessages = defineMessages({
 		id: 'analytics.query.label.breakdown',
 		defaultMessage: 'Breakdown:',
 	},
-	addFilterButton: {
-		id: 'analytics.query.filter.add',
-		defaultMessage: 'Add filter',
-	},
 	addButton: {
 		id: 'analytics.action.add',
 		defaultMessage: 'Add',
@@ -528,18 +524,6 @@ export const analyticsTableMessages = defineMessages({
 		id: 'analytics.table.csv.filename',
 		defaultMessage: 'Modrinth Analytics {breakdown} Breakdown - {dateRange}',
 	},
-	durationDays: {
-		id: 'analytics.table.duration.days',
-		defaultMessage: '{count, plural, one {# day} other {# days}}',
-	},
-	durationHours: {
-		id: 'analytics.table.duration.hours',
-		defaultMessage: '{count, plural, one {# hour} other {# hours}}',
-	},
-	durationMinutes: {
-		id: 'analytics.table.duration.minutes',
-		defaultMessage: '{count, plural, one {# minute} other {# minutes}}',
-	},
 })
 
 export const analyticsChartMessages = defineMessages({
@@ -691,18 +675,6 @@ export const analyticsChartMessages = defineMessages({
 	noData: {
 		id: 'analytics.chart.tooltip.no-data',
 		defaultMessage: 'No data',
-	},
-	durationDays: {
-		id: 'analytics.chart.tooltip.duration.days',
-		defaultMessage: '{count, plural, one {# day} other {# days}}',
-	},
-	durationHours: {
-		id: 'analytics.chart.tooltip.duration.hours',
-		defaultMessage: '{count, plural, one {# hour} other {# hours}}',
-	},
-	durationMinutes: {
-		id: 'analytics.chart.tooltip.duration.minutes',
-		defaultMessage: '{count, plural, one {# minute} other {# minutes}}',
 	},
 	playtimeAxisHours: {
 		id: 'analytics.chart.axis.playtime-hours',

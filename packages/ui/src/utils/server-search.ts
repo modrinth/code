@@ -343,8 +343,8 @@ export function useServerSearch(opts: {
 				id: 'advanced',
 				formatted_name: formatMessage(
 					defineMessage({
-						id: 'search.filter_type.advanced',
-						defaultMessage: 'Advanced exclusions',
+						id: 'search.filter_type.disclosures',
+						defaultMessage: 'Disclosures',
 					}),
 				),
 				supported_project_types: ['server'],
@@ -352,6 +352,7 @@ export function useServerSearch(opts: {
 				query_param: 'a',
 				supports: ['exclude'],
 				searchable: false,
+				advanced: true,
 				ordering: -1000,
 				options: createDisclosureFilterOptions(formatMessage, ['server']),
 			},

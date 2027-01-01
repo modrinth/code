@@ -170,15 +170,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} beroende på {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# dag} other {# dagar}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# timme} other {# timmar}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minut} other {# minuter}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Visa {name} i grafen"
   },
@@ -392,9 +383,6 @@
   "analytics.project.your": {
     "message": "Dina projekt"
   },
-  "analytics.query.filter.add": {
-    "message": "Lägg till filter"
-  },
   "analytics.query.label.breakdown": {
     "message": "Analys:"
   },
@@ -457,15 +445,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Valt intervall"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# dag} other {# dagar}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# timme} other {# timmar}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minut} other {# minuter}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Inga matchande analysrader"
@@ -530,14 +509,23 @@
   "app-marketing.download.download-appimage": {
     "message": "Ladda ner AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "Ladda ner AppImagine (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "Ladda ner betan"
   },
   "app-marketing.download.download-deb": {
     "message": "Ladda ner DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Ladda ner DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "Ladda ner RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "Ladda ner RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "Skaffa den på FlatHub"
@@ -788,6 +776,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Ange användarnamn"
   },
+  "auth.oauth.opening.description": {
+    "message": "Slutför inloggning i din {provider}"
+  },
+  "auth.oauth.opening.title": {
+    "message": "Öppnar {provider}..."
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Ange den 6-siffriga koden från din autentiseringsapp, eller en av dina säkerhetskoder."
   },
@@ -805,6 +799,9 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Logga in med {provider}"
+  },
+  "auth.reauthenticate.title": {
+    "message": "Logga in som {name} för att fortsätta"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Skicka återställningsmejl"
@@ -853,6 +850,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Använd ett befintligt konto"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Den här inloggningslänken är ogiltig eller har löpt ut. Försök igen."
   },
   "auth.sign-in.continue-with-email": {
     "message": "Fortsätt med e-post"
@@ -1189,9 +1189,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Versionshistorik"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Versionsnummer"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Versionsnummret urskiljer denna specifika version från andra."
@@ -1877,9 +1874,6 @@
   "dashboard.revenue.available-now": {
     "message": "Tillgängligt nu"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Estimerad inkomst kan ändras tills att den är tillgänglig."
   },
@@ -2060,15 +2054,6 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Vänligen fyll i skatteblanketten"
   },
-  "discover.install.back-to-server": {
-    "message": "Tillbaka till server"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Avbryt återställning"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Ingen servervärld är tillgänglig att installera."
-  },
   "discover.seo.description": {
     "message": "Sök och bläddra bland tusen av Minecraft {projectType} på Modrinth med snabba, träffsäkra resultat. Våra filter hjälper dig att snabbt hitta de bästa Minecraft {projectType}."
   },
@@ -2212,6 +2197,9 @@
   },
   "hosting-marketing.faq.cpu-kind": {
     "message": "Vilka typer av CPU:er kör Modrinth Hostings servrar på?"
+  },
+  "hosting-marketing.faq.cpu-kind.answer": {
+    "message": "Modrinth Hosting-servrar använder AMD RYZEN 7950X eller 9950X-motsvarande, tillsammans med DDR5-minne."
   },
   "hosting-marketing.faq.currency": {
     "message": "Vilken valuta är priserna i?"
@@ -2807,14 +2795,14 @@
   "layout.nav.search": {
     "message": "Sök"
   },
-  "layout.nav.switch-account": {
-    "message": "Byt konto"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Kunde inte byta konton. Vänligen försök igen."
   },
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Uppgradera till Modrinth+"
+  },
+  "layout.nav.use-signed-out": {
+    "message": "Använd utloggad"
   },
   "layout.publish.email-verification-required.description": {
     "message": "Du måste verifiera din e-post innan du publicerar på Modrinth."
@@ -2879,11 +2867,20 @@
   "moderation.keybinds.listen": {
     "message": "Tryck på en tangent…"
   },
+  "moderation.keybinds.not-bound": {
+    "message": "Inte bunden"
+  },
   "moderation.keybinds.reset-default": {
     "message": "Återställ till standard"
   },
   "moderation.keybinds.scope-global": {
     "message": "Kan användas var som helst på webbplatsen."
+  },
+  "moderation.keybinds.transfer.copied": {
+    "message": "Kopierad!"
+  },
+  "moderation.keybinds.transfer.copy": {
+    "message": "Kopiera JSON"
   },
   "moderation.keybinds.transfer.download": {
     "message": "Ladda ner JSON"
@@ -2893,9 +2890,6 @@
   },
   "moderation.keybinds.transfer.file-error": {
     "message": "Kunde inte läsa filen. Välj en JSON-fil mindre än 64 KB."
-  },
-  "moderation.moderate": {
-    "message": "Moderera"
   },
   "moderation.page.external-projects": {
     "message": "Externa projekt"
@@ -2909,8 +2903,17 @@
   "moderation.page.reports": {
     "message": "Rapporter"
   },
+  "moderation.project-review.approvedCount": {
+    "message": "{count} godkända"
+  },
+  "moderation.project-review.archivedCount": {
+    "message": "{count} arkiverade"
+  },
   "moderation.project-review.draftCount": {
     "message": "{count} utkast"
+  },
+  "moderation.project-review.privateCount": {
+    "message": "{count} privat"
   },
   "moderation.project-review.scheduledCount": {
     "message": "{count} schemalagt"
@@ -2920,6 +2923,9 @@
   },
   "moderation.settings.default-value-styled": {
     "message": "Standard: <value></value>"
+  },
+  "moderation.settings.highlight-preview.incorrect-formatting": {
+    "message": "Fel formatering"
   },
   "moderation.settings.highlight-preview.missing-information": {
     "message": "Information saknas"
@@ -3370,6 +3376,18 @@
   },
   "project.disclosures.loading": {
     "message": "Läser in upplysningar…"
+  },
+  "project.disclosures.lock-status.cannot-disable": {
+    "message": "Kan inte inaktivera"
+  },
+  "project.disclosures.lock-status.change": {
+    "message": "Ändra lås-status"
+  },
+  "project.disclosures.lock-status.fully-locked": {
+    "message": "Helt låst"
+  },
+  "project.disclosures.lock-status.label": {
+    "message": "Lås-status"
   },
   "project.disclosures.lock-status.unlocked": {
     "message": "Olåst"
@@ -4343,18 +4361,6 @@
   "search.filter.game-version-shader-message": {
     "message": "Shaderpaket för äldre versioner fungerar troligen på nyare versioner med endast små problem."
   },
-  "search.filter.locked.server": {
-    "message": "Tillhandahållet av servern"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Spelversion tillhandahålls av servern"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Läsaren förses av servern"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synkronisera med server"
-  },
   "servers.manage.content.title": {
     "message": "Innehåll – {serverName} – Modrinth"
   },
@@ -4780,9 +4786,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "Den här appen är inte anknuten till Modrinth på något vis, trots dess namn."
-  },
-  "settings.billing.charges.title": {
-    "message": "Tidigare fakturor"
   },
   "settings.billing.expires": {
     "message": "Löper ut {date}"

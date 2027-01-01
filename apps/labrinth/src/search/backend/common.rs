@@ -4,6 +4,8 @@ use crate::util::error::Context;
 use anyhow::anyhow;
 use std::borrow::Cow;
 
+const MAX_SEARCH_QUERY_CHARS: usize = 256;
+
 pub struct ParsedSearchRequest<'a> {
     pub offset: usize,
     pub hits_per_page: usize,
@@ -30,12 +32,19 @@ pub fn parse_search_request(
         .min(100);
     let hits_per_page = if limit == 0 { 1 } else { limit };
 
+    let query = info.query.as_deref().unwrap_or_default();
+    if query.chars().count() > MAX_SEARCH_QUERY_CHARS {
+        return Err(ApiError::Request(anyhow!(
+            "search query must be at most {MAX_SEARCH_QUERY_CHARS} characters"
+        )));
+    }
+
     Ok(ParsedSearchRequest {
         offset,
         hits_per_page,
         page: offset / hits_per_page + 1,
         index: info.index.as_deref().unwrap_or("relevance"),
-        query: info.query.as_deref().unwrap_or_default(),
+        query,
     })
 }
 

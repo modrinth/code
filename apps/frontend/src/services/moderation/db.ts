@@ -1,5 +1,7 @@
 const DB_NAME = 'modrinth-moderation'
-const DB_VERSION = 3
+const DB_VERSION = 7
+export const FLAG_RUN_RESULTS_STORE = 'flag-run-results'
+export const LOCAL_FLAG_RUNS_STORE = 'local-flag-runs'
 
 function hasIndexedDb(): boolean {
 	return typeof window !== 'undefined' && typeof indexedDB !== 'undefined'
@@ -20,6 +22,15 @@ function openDatabase(): Promise<IDBDatabase> {
 			if (!db.objectStoreNames.contains('queue')) {
 				db.createObjectStore('queue')
 			}
+			if (db.objectStoreNames.contains('flag-test-runs')) {
+				db.deleteObjectStore('flag-test-runs')
+			}
+			if (!db.objectStoreNames.contains(FLAG_RUN_RESULTS_STORE)) {
+				db.createObjectStore(FLAG_RUN_RESULTS_STORE)
+			}
+			if (!db.objectStoreNames.contains(LOCAL_FLAG_RUNS_STORE)) {
+				db.createObjectStore(LOCAL_FLAG_RUNS_STORE)
+			}
 		}
 
 		request.onsuccess = () => resolve(request.result)
@@ -28,7 +39,7 @@ function openDatabase(): Promise<IDBDatabase> {
 	})
 }
 
-function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
+export function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
 		request.onsuccess = () => resolve(request.result)
 		request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'))
@@ -55,7 +66,41 @@ export async function dbPut<T>(store: string, key: IDBValidKey, value: T): Promi
 		tx.objectStore(store).put(value, key)
 		await new Promise<void>((resolve, reject) => {
 			tx.oncomplete = () => resolve()
-			tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'))
+			tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'))
+		})
+	} finally {
+		db.close()
+	}
+}
+
+/**
+ * Reads a value and writes `update`'s result in one transaction, so writes from other tabs can't land between
+ * the read and the write. `update` must be synchronous; an error it throws aborts the transaction and is
+ * rethrown.
+ */
+export async function dbUpdate<T>(
+	store: string,
+	key: IDBValidKey,
+	update: (current: T | null) => T,
+): Promise<void> {
+	if (!hasIndexedDb()) return
+	const db = await openDatabase()
+	try {
+		const tx = db.transaction(store, 'readwrite')
+		const objectStore = tx.objectStore(store)
+		let failure: unknown
+		const request = objectStore.get(key)
+		request.onsuccess = () => {
+			try {
+				objectStore.put(update((request.result as T | undefined) ?? null), key)
+			} catch (cause) {
+				failure = cause
+				tx.abort()
+			}
+		}
+		await new Promise<void>((resolve, reject) => {
+			tx.oncomplete = () => resolve()
+			tx.onabort = () => reject(failure ?? tx.error ?? new Error('IndexedDB transaction aborted'))
 		})
 	} finally {
 		db.close()

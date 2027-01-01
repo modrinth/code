@@ -17,6 +17,7 @@ import {
 	QUICK_INSTANCE_LIMIT_MAX,
 	useQuickInstanceLimit,
 } from '@/composables/use-quick-instance-limit.ts'
+import { screenshotKeys } from '@/features/instances/queries.ts'
 import { type GlobalSyncedOptions, set_global_synced_option } from '@/helpers/instance.ts'
 import {
 	type AppSettings,
@@ -26,7 +27,6 @@ import {
 	set,
 } from '@/helpers/settings.ts'
 import { globalSyncedOptionsQueryOptions, syncedOptionsKeys } from '@/helpers/synced-options'
-import { screenshotKeys } from '@/pages/instance/query-options.ts'
 
 const appSettings = useAppSettings()
 const { formatMessage } = useVIntl()
@@ -55,8 +55,8 @@ const messages = defineMessages({
 		defaultMessage: 'Instances',
 	},
 	showWorldsTabTitle: {
-		id: 'app.features-settings.show-worlds-tab.title',
-		defaultMessage: 'Show Worlds tab in instances',
+		id: 'app.features-settings.show-quickplay-tab.title',
+		defaultMessage: 'Show Quickplay tab in instances',
 	},
 	showFilesTabTitle: {
 		id: 'app.features-settings.show-files-tab.title',

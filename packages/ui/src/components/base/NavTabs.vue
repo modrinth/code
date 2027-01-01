@@ -9,7 +9,7 @@
 		>
 			<nav
 				ref="scrollContainer"
-				class="relative flex w-fit rounded-full bg-bg-raised p-1 text-xs sm:text-sm font-bold"
+				class="relative flex w-fit gap-2 rounded-full bg-surface-3 p-[3px] text-xs font-semibold sm:text-base sm:leading-5"
 				:class="{
 					'shadow-card border border-surface-4': mode === 'navigation',
 					'tab-color-delayed': colorChangeDelayed,
@@ -24,8 +24,10 @@
 						ref="tabLinkElements"
 						:replace="replace"
 						:to="query ? (link.href ? `?${query}=${link.href}` : '?') : link.href"
-						class="button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 focus:rounded-full"
+						data-tab
+						class="no-click-animation z-[1] flex flex-row items-center gap-2 px-4 py-2.5 focus:rounded-full"
 						:class="getSSRFallbackClasses(index)"
+						@click="onNavigationClick($event, index)"
 						@mouseenter="link.onHover?.()"
 						@focus="link.onHover?.()"
 					>
@@ -47,7 +49,8 @@
 						v-show="link.shown ?? true"
 						:key="link.href"
 						ref="tabLinkElements"
-						class="button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 hover:cursor-pointer focus:rounded-full"
+						data-tab
+						class="z-[1] flex flex-row items-center gap-2 px-4 py-2.5 hover:cursor-pointer focus:rounded-full"
 						:class="getSSRFallbackClasses(index)"
 						@click="emit('tabClick', index, link)"
 					>
@@ -81,9 +84,12 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+
+import { measureSliderInsets } from '../../utils/slider-insets'
 
 const route = useRoute()
+const router = useRouter()
 
 defineOptions({ inheritAttrs: false })
 
@@ -227,7 +233,7 @@ function getTabElement(index: number): HTMLElement | null {
 	const container = scrollContainer.value as HTMLElement | undefined
 	if (!container) return null
 
-	const tabs = container.querySelectorAll('.button-animation')
+	const tabs = container.querySelectorAll('[data-tab]')
 	const element = tabs[index] as HTMLElement | undefined
 
 	if (!element) return null
@@ -240,12 +246,7 @@ function getSliderPosition() {
 	const parent = scrollContainer.value
 	if (!el || !parent) return null
 
-	return {
-		left: el.offsetLeft,
-		top: el.offsetTop,
-		right: parent.clientWidth - el.offsetLeft - el.offsetWidth,
-		bottom: parent.clientHeight - el.offsetTop - el.offsetHeight,
-	}
+	return measureSliderInsets(parent, el)
 }
 
 function applySliderPosition(newPosition: {
@@ -266,7 +267,7 @@ function animateSliderTo(newPosition: {
 	right: number
 	bottom: number
 }) {
-	const STAGGER_DELAY = '175ms'
+	const STAGGER_DELAY = '100ms'
 
 	sliderDelays.value = {
 		left: newPosition.left < sliderLeft.value ? '0ms' : STAGGER_DELAY,
@@ -314,16 +315,29 @@ function resetSliderPosition() {
 	positionSlider(false)
 }
 
-async function updateActiveTab() {
-	await nextTick()
-	const { index, isSubpage } = computeActiveIndex()
-	colorChangeDelayed.value = sliderReady.value && index !== currentActiveIndex.value
+function setActiveTab(index: number, isSubpage: boolean) {
+	if (index !== currentActiveIndex.value) {
+		colorChangeDelayed.value = sliderReady.value
+	}
 	currentActiveIndex.value = index
 	subpageSelected.value = isSubpage
 
 	if (index !== -1) {
 		positionSlider()
 	}
+}
+
+async function updateActiveTab() {
+	await nextTick()
+	const { index, isSubpage } = computeActiveIndex()
+	setActiveTab(index, isSubpage)
+}
+
+function onNavigationClick(event: MouseEvent, index: number) {
+	if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+		return
+	}
+	setActiveTab(index, false)
 }
 
 const initialActive = computeActiveIndex()
@@ -363,9 +377,15 @@ function onCollapseLeave(el: Element, done: () => void) {
 }
 
 let resizeObserver: ResizeObserver | undefined
+let removeAfterEach: (() => void) | undefined
 
 onMounted(() => {
 	updateActiveTab()
+	removeAfterEach = router.afterEach((_to, _from, failure) => {
+		if (failure && props.mode === 'navigation') {
+			updateActiveTab()
+		}
+	})
 	resizeObserver = new ResizeObserver(resetSliderPosition)
 	if (scrollContainer.value) {
 		resizeObserver.observe(scrollContainer.value)
@@ -374,6 +394,7 @@ onMounted(() => {
 
 onUnmounted(() => {
 	resizeObserver?.disconnect()
+	removeAfterEach?.()
 })
 
 watch(scrollContainer, (container, previousContainer) => {
@@ -412,17 +433,17 @@ watch(
 <style scoped>
 .navtabs-transition {
 	transition:
-		left 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(leftDelay),
-		right 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(rightDelay),
-		top 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(topDelay),
-		bottom 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(bottomDelay);
+		left 200ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(leftDelay),
+		right 200ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(rightDelay),
+		top 200ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(topDelay),
+		bottom 200ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(bottomDelay);
 }
 
 .tab-color {
-	transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1);
+	transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .tab-color-delayed .tab-color {
-	transition-delay: 100ms;
+	transition-delay: 150ms;
 }
 </style>

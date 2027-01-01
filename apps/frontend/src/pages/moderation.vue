@@ -7,20 +7,22 @@
 		<h1 class="mb-4 mt-0 text-3xl font-semibold">Moderation</h1>
 		<NavTabs :links="moderationLinks" class="mb-4 hidden sm:flex" />
 		<div class="mb-4 sm:hidden">
-			<Chips
-				v-model="selectedChip"
-				:items="mobileNavOptions"
-				:never-empty="true"
-				@change="navigateToPage"
-			/>
+			<SegmentedControl v-model="selectedChip" :items="mobileNavOptions" />
 		</div>
 		<NuxtPage />
 	</div>
 </template>
 
 <script setup lang="ts">
-import { FolderIcon, GlobeIcon, HashIcon, ReportIcon, SettingsIcon } from '@modrinth/assets'
-import { Chips, defineMessages, NavTabs, useVIntl } from '@modrinth/ui'
+import {
+	FileSearchCornerIcon,
+	FolderIcon,
+	GlobeIcon,
+	HashIcon,
+	ReportIcon,
+	SettingsIcon,
+} from '@modrinth/assets'
+import { defineMessages, NavTabs, SegmentedControl, useVIntl } from '@modrinth/ui'
 
 definePageMeta({
 	middleware: ['auth', 'staff'],
@@ -76,6 +78,11 @@ const moderationLinks = [
 		icon: SettingsIcon,
 	},
 	{ label: 'Project flag rules', href: '/moderation/project-flag', icon: SettingsIcon },
+	{
+		label: 'Copyright archives',
+		href: '/moderation/copyright-archives',
+		icon: FileSearchCornerIcon,
+	},
 ]
 
 const mobileNavOptions = [
@@ -85,6 +92,7 @@ const mobileNavOptions = [
 	formatMessage(messages.globalDetailTracesTitle),
 	formatMessage(messages.delphiRulesTitle),
 	'Project flag rules',
+	'Copyright archives',
 ]
 
 const selectedChip = computed({
@@ -94,6 +102,8 @@ const selectedChip = computed({
 			return formatMessage(messages.delphiRulesTitle)
 		} else if (path.startsWith('/moderation/project-flag')) {
 			return 'Project flag rules'
+		} else if (path.startsWith('/moderation/copyright-archives')) {
+			return 'Copyright archives'
 		} else if (path.startsWith('/moderation/reports')) {
 			return formatMessage(messages.reportsTitle)
 		} else if (path.startsWith('/moderation/external-projects')) {
@@ -120,6 +130,8 @@ function navigateToPage(selectedOption: string) {
 		router.push('/moderation/technical-review/rules')
 	} else if (selectedOption === 'Project flag rules') {
 		router.push('/moderation/project-flag')
+	} else if (selectedOption === 'Copyright archives') {
+		router.push('/moderation/copyright-archives')
 	} else {
 		router.push('/moderation')
 	}

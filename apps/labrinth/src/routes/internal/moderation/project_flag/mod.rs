@@ -13,6 +13,7 @@ pub fn config(cfg: &mut utoipa_actix_web::service_config::ServiceConfig<'_>) {
         .service(rule::get_deployment)
         .service(rule::deploy_staging)
         .service(rule::deploy_run)
+        .service(rule::apply_run)
         .service(rule::list_rules)
         .service(rule::get_rule_schema)
         .service(rule::list_runs)

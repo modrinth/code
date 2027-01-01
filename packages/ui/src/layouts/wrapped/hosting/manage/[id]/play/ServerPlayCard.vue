@@ -39,11 +39,15 @@
 					{{ formatMessage(messages.downloadModpackButton) }}
 				</Button>
 				<Button
-					v-tooltip="formatMessage(copied ? messages.copiedAddress : messages.copyAddress)"
+					v-tooltip="
+						formatMessage(copied ? serverAddressMessages.copied : serverAddressMessages.copy)
+					"
 					native-type="button"
 					size="lg"
 					class="w-full !justify-between text-left sm:w-[313px]"
-					:aria-label="formatMessage(copied ? messages.copiedAddress : messages.copyAddress)"
+					:aria-label="
+						formatMessage(copied ? serverAddressMessages.copied : serverAddressMessages.copy)
+					"
 					@click="copyAddress"
 				>
 					<span class="min-w-0 truncate text-base font-semibold text-primary">{{ address }}</span>
@@ -60,6 +64,7 @@ import { CheckIcon, ClipboardCopyIcon, DownloadIcon, PlayIcon, SpinnerIcon } fro
 import { ref } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import { serverAddressMessages } from '#ui/components/servers/messages'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 
 const props = defineProps<{
@@ -102,14 +107,6 @@ const messages = defineMessages({
 	downloadModpackButton: {
 		id: 'servers.play.card.launcher.download-button',
 		defaultMessage: 'Download modpack',
-	},
-	copyAddress: {
-		id: 'servers.play.card.address.copy',
-		defaultMessage: 'Copy server address',
-	},
-	copiedAddress: {
-		id: 'servers.play.card.address.copied',
-		defaultMessage: 'Server address copied',
 	},
 })
 

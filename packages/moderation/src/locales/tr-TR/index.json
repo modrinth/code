@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Dış bağlantı ekle"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Projenize ilgi çekici bir giriş sağlayan kısa bir özet ekleyin."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Bir özet ekleyin"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Aynı seviyenin başlıkları yan yana koyulmamalıdır."
   },
@@ -47,6 +53,9 @@
   "nags.all-languages.title": {
     "defaultMessage": "Doğru dilleri seçin"
   },
+  "nags.all-tags-selected.description": {
+    "defaultMessage": "Mevcut {totalAvailableTags, plural, one {# etiket} other {# etiket}}in tamamını seçtiniz. Etiketler, kullanıcıların ilgili projeleri bulmasına yardımcı olmak için kullanılmalıdır. Lütfen yalnızca konuyla ilgili etiketleri seçin."
+  },
   "nags.all-tags-selected.title": {
     "defaultMessage": "Uygun etiketleri seç"
   },
@@ -56,6 +65,9 @@
   "nags.check-disclosures.title": {
     "defaultMessage": "Açıklamaları gözden geçirin"
   },
+  "nags.description-ends-with-header.description": {
+    "defaultMessage": "Projenizin açıklaması, ardından herhangi bir metin gelmeyen bir başlıkla bitmemelidir."
+  },
   "nags.description-ends-with-header.title": {
     "defaultMessage": "Bitiş başlığını kaldırın"
   },
@@ -64,6 +76,9 @@
   },
   "nags.description-too-short.title": {
     "defaultMessage": "Açıklamayı genişlet"
+  },
+  "nags.disclosures-special-formatting.description": {
+    "defaultMessage": "İçerik açıklamaları HTML içermemelidir; zira bunlar yalnızca satır içi Markdown ve düz metin görüntüleyebilir."
   },
   "nags.disclosures-special-formatting.title": {
     "defaultMessage": "Açıklamanın şeklini düzeltin."
@@ -89,8 +104,20 @@
   "nags.feature-gallery-image.title": {
     "defaultMessage": "Bir galeri resmi sun"
   },
+  "nags.gallery-text-non-standard.description": {
+    "defaultMessage": "“Süslü metin” fancy text veya “Zalgo” gibi standart dışı metin karakterlerine, galeri görseli başlıklarında veya açıklamalarında izin verilmez."
+  },
+  "nags.gallery-text-profanity.description": {
+    "defaultMessage": "Galeri görseli başlıklarınız ve açıklamalarınız aşırı derecede küfür içeremez. Tespit edilen: “{value}”."
+  },
+  "nags.gallery-text-slur.description": {
+    "defaultMessage": "Galeri görseli başlıklarınız ve açıklamalarınız saldırgan ifadeler içermemelidir. Tespit edilen: “{value}”."
+  },
   "nags.gallery.title": {
     "defaultMessage": "Galeriye göz at"
+  },
+  "nags.gpl-license-source-required.description": {
+    "defaultMessage": "{type} türünüzün lisansı, kaynak kodun yayımlanmasını gerektirir. Lütfen bir kaynak kod bağlantısı sağlayın, kaynak dosyaları ekleyin veya seçili lisansı değiştirin."
   },
   "nags.gpl-license-source-required.title": {
     "defaultMessage": "Kaynak kodu sun"
@@ -113,8 +140,83 @@
   "nags.invalid-project-summary.title": {
     "defaultMessage": "Özeti değiştirin"
   },
+  "nags.license-url.not-in-allowlist.description": {
+    "defaultMessage": "Lisans URL'niz tanınan bir lisans bağlantısı değil. Lütfen doğrudan lisans metninize yönlendirdiğinden emin olun."
+  },
+  "nags.license-url.not-in-allowlist.title": {
+    "defaultMessage": "Lisans bağlantınızı kontrol edin"
+  },
+  "nags.link-validation.discord-invite": {
+    "defaultMessage": "Discord davetiniz geçersiz, süresi dolmuş veya kullanıcıları bir sunucuya yönlendirmiyor. Bunu, aktif bir sunucu davetiyle değiştirin."
+  },
+  "nags.link-validation.discord-invite.title": {
+    "defaultMessage": "Geçersiz Discord davetlerini değiştirin"
+  },
+  "nags.link-validation.download": {
+    "defaultMessage": "İndirme başlatan bağlantılara izin verilmemektedir. Lütfen açıklamanızdan bu tür bağlantıları kaldırın."
+  },
   "nags.link-validation.download.title": {
     "defaultMessage": "İndirme bağlantılarını kaldır"
+  },
+  "nags.link-validation.duplicate": {
+    "defaultMessage": "{linkField, select, issues {sorun takipçisi} source {kaynak kodu} wiki {viki} discord {Discord daveti} site {web sitesi} store {mağaza} license {lisans} description {açıklama} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {bağış}} bağlantınız {otherLinkField, select, issues {Sorun takipçisi} source {Kaynak kodu} wiki {Viki} discord {Discord daveti} site {Web sitesi} store {Mağaza} license {Lisans} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {başka bir alan}} bölümünde de kullanılıyor. Her bağlantı yalnızca bir kez eklenmelidir."
+  },
+  "nags.link-validation.duplicate.title": {
+    "defaultMessage": "Yinelenen bağlantıları kaldır"
+  },
+  "nags.link-validation.external-blocklist-match": {
+    "defaultMessage": "{linkField} bağlantınıza izin verilmiyor. Lütfen bu bağlantıyı kaldırın ya da {linkField} bağlantı türüne uygun bir bağlantıyla değiştirin."
+  },
+  "nags.link-validation.external-blocklist-match.title": {
+    "defaultMessage": "Hatalı bağlantıları değiştirin"
+  },
+  "nags.link-validation.global-blocklist-match": {
+    "defaultMessage": "{linkField, select, issues {sorun takipçisi} source {kaynak kodu} wiki {viki} discord {Discord daveti} site {web sitesi} store {mağaza} license {lisans} description {açıklama} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {bağış}} bağlantınız yasaklı bir alan adı kullanıyor. Bu bağlantıyı kaldırın veya değiştirin."
+  },
+  "nags.link-validation.global-blocklist-match.title": {
+    "defaultMessage": "Yasaklı bağlantıları kaldırın"
+  },
+  "nags.link-validation.ip-address": {
+    "defaultMessage": "{linkField, select, issues {sorun takipçisi} source {kaynak kodu} wiki {viki} discord {Discord daveti} site {web sitesi} store {mağaza} license {lisans} description {açıklama} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {bağış}} bağlantınız bir IP adresi kullanıyor. Alan adına sahip bir URL kullanın."
+  },
+  "nags.link-validation.ip-address.title": {
+    "defaultMessage": "IP Adresi bağlantısını kaldır"
+  },
+  "nags.link-validation.malformed": {
+    "defaultMessage": "{linkField, select, issues {sorun takipçisi} source {kaynak kodu} wiki {viki} discord {Discord daveti} site {web sitesi} store {mağaza} license {lisans} description {açıklama} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {bağış}} bağlantınız geçersiz. Tam bir HTTPS URL'si girin."
+  },
+  "nags.link-validation.malformed.title": {
+    "defaultMessage": "Geçersiz bağlantıları düzeltin"
+  },
+  "nags.link-validation.not-in-allowlist": {
+    "defaultMessage": "{linkField, select, issues {sorun takipçisi} source {kaynak kodu} wiki {viki} discord {Discord daveti} site {web sitesi} store {mağaza} license {lisans} description {açıklama} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {bağış}} bağlantınız bu bağlantı türü için uygun olmayabilir. Lütfen kullanım amacına uygun olduğundan emin olun."
+  },
+  "nags.link-validation.not-in-allowlist.title": {
+    "defaultMessage": "Bağlantı doğruluğunu kontrol edin"
+  },
+  "nags.link-validation.source-repository": {
+    "defaultMessage": "Kaynak kod bağlantınız, desteklenen bir barındırma platformundaki bir depoya veya kendi sunucunuzda barındırdığınız bir Gitea/Forgejo hizmetine yönlendirmelidir."
+  },
+  "nags.link-validation.source-repository.title": {
+    "defaultMessage": "Kaynak deposuna bağlantı"
+  },
+  "nags.link-validation.title": {
+    "defaultMessage": "Bu bağlantıyı inceleyin"
+  },
+  "nags.link-validation.unverifiable": {
+    "defaultMessage": "{linkField, select, issues {sorun takipçisi} source {kaynak kodu} wiki {viki} discord {Discord daveti} site {web sitesi} store {mağaza} license {lisans} description {açıklama} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {bağış}} bağlantınız doğrulanamadı. Çevrimiçi ve erişilebilir olduğundan emin olun."
+  },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Hata takip sistemi bağlantınız doğrulanamadı. Bağlantının erişilebilir olduğundan ve kullanıcıların hata kaydı oluşturabildiğinden emin olun."
+  },
+  "nags.link-validation.unverifiable.title": {
+    "defaultMessage": "Bağlantı kullanılabilirliğini kontrol et"
+  },
+  "nags.link-validation.wrong-field": {
+    "defaultMessage": "{linkField, select, issues {sorun takipçisi} source {kaynak kodu} wiki {viki} discord {Discord daveti} site {web sitesi} store {mağaza} license {lisans} description {açıklama} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {bağış}} bağlantınız {linkField, select, issues {sorun takipçisi} source {kaynak kodu} wiki {viki} discord {Discord daveti} site {web sitesi} store {mağaza} license {lisans} description {açıklama} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {bağış}} bağlantıları için uygun değil. Kaldırın veya doğru bağlantıyla değiştirin."
+  },
+  "nags.link-validation.wrong-field.title": {
+    "defaultMessage": "Hatalı bağlantıları düzeltin"
   },
   "nags.long-headers.description": {
     "defaultMessage": "Açıklamandaki {count, plural, one {# başlık} other {# başlık}} fazla {count, plural, one {uzun} other {uzun}}. Başlıklar kısa olmalı ve tam cümleler değil, bölüm başlıkları olmalı."
@@ -143,23 +245,89 @@
   "nags.moderator-feedback.title": {
     "defaultMessage": "Geri bildirimleri incele"
   },
+  "nags.modpack-version-not-public.description": {
+    "defaultMessage": "Seçilen mod paketi sürümü herkese açık değildir. Tüm oyuncuların erişebileceği bir sürüm seçin."
+  },
+  "nags.modpack-version-not-public.title": {
+    "defaultMessage": "Herkese açık bir mod paketi sürümü seçin"
+  },
+  "nags.multiple-resolution-tags.description": {
+    "defaultMessage": "{count, plural, one {# çözünürlük etiketi} other {# çözünürlük etiketi}} ({tags}) seçtiniz. Kaynak paketleri genellikle yalnızca birincil çözünürlükle eşleşen etiketi içermelidir."
+  },
   "nags.multiple-resolution-tags.title": {
     "defaultMessage": "Doğru boyutu seç"
   },
   "nags.project-description-content.title": {
     "defaultMessage": "Tanımlamayı gözden geçirin"
   },
+  "nags.project-description-non-english.description": {
+    "defaultMessage": "Projenizin açıklaması İngilizce olarak yazılmalı ya da İngilizce bir çevirisini içermelidir."
+  },
   "nags.project-description-non-english.title": {
     "defaultMessage": "Tanımı çevirin"
+  },
+  "nags.project-description-non-standard-text.description": {
+    "defaultMessage": "Projenizin açıklamasında, “süslü metin” fancy text veya “Zalgo” gibi standart dışı metin karakterlerinin aşırı kullanımı yasaktır."
+  },
+  "nags.project-description-profanity.description": {
+    "defaultMessage": "Projenizin açıklaması aşırı derecede küfür içeremez. Tespit edilen: “{value}”."
+  },
+  "nags.project-description-slur.description": {
+    "defaultMessage": "Projenizin açıklaması saldırgan ifadeler içermemelidir. Tespit edilen: “{value}”."
+  },
+  "nags.project-description-spam.description": {
+    "defaultMessage": "Projenizin açıklamasını doldurmak amacıyla tekrarlanan karakterler, sözcükler veya ifadeler kullanılamaz."
+  },
+  "nags.project-description-spam.title": {
+    "defaultMessage": "Açıklama spam'ini kaldır"
+  },
+  "nags.project-name-non-standard-text.description": {
+    "defaultMessage": "Proje adında, “süslü metin” fancy text veya “Zalgo” gibi standart dışı metin karakterlerine izin verilmez."
+  },
+  "nags.project-name-profanity.description": {
+    "defaultMessage": "Projenizin adı küfür içeremez. Tespit edilen: “{value}”."
+  },
+  "nags.project-name-slur.description": {
+    "defaultMessage": "Projenizin adı saldırgan ifadeler içermemelidir. Tespit edilen: “{value}”."
+  },
+  "nags.project-name-version.title": {
+    "defaultMessage": "Proje adını değiştir"
   },
   "nags.project-summary-content.title": {
     "defaultMessage": "Özeti gözden geçirin"
   },
+  "nags.project-summary-links.description": {
+    "defaultMessage": "Özet kısmında bağlantılara, URL'lere ve IP adreslerine yer verilmemelidir. Tespit edilen: \"{value}\""
+  },
   "nags.project-summary-links.title": {
     "defaultMessage": "Özet linklerini kaldırın"
   },
+  "nags.project-summary-non-english.description": {
+    "defaultMessage": "Projenizin özeti İngilizce olarak yazılmalı ya da İngilizce bir çevirisini içermelidir."
+  },
   "nags.project-summary-non-english.title": {
     "defaultMessage": "Özeti çevirin"
+  },
+  "nags.project-summary-non-standard-text.description": {
+    "defaultMessage": "Özet kısmında, “süslü metin” fancy tex veya “Zalgo” gibi standart dışı metin karakterlerine izin verilmez."
+  },
+  "nags.project-summary-profanity.description": {
+    "defaultMessage": "Projenizin özeti küfür içeremez. Tespit edilen: “{value}”."
+  },
+  "nags.project-summary-slur.description": {
+    "defaultMessage": "Projenizin özeti, saldırgan ifadeler içermemelidir. Tespit edilen: “{value}”."
+  },
+  "nags.project-summary-spam.description": {
+    "defaultMessage": "Projenizin özetini doldurmak amacıyla tekrarlanan karakterler, sözcükler veya ifadeler kullanılamaz."
+  },
+  "nags.project-summary-spam.title": {
+    "defaultMessage": "Özet spam'ini kaldır"
+  },
+  "nags.review-permissions.description": {
+    "defaultMessage": "Mod paketinizde harici içerik dağıtma izniniz olduğuna dair kanıt sunduğunuzdan emin olun."
+  },
+  "nags.review-permissions.title": {
+    "defaultMessage": "İçerik iznini kontrol et"
   },
   "nags.select-compatibility.description": {
     "defaultMessage": "Sunucunuzun desteklediği sürümleri seçin ve bir Mod Paketi seçin ya da kendinizinkini yükleyin."
@@ -172,6 +340,12 @@
   },
   "nags.select-country.title": {
     "defaultMessage": "Bölge seç"
+  },
+  "nags.select-environment.description": {
+    "defaultMessage": "Projenizin çalışabileceği ortamı belirtin."
+  },
+  "nags.select-environment.title": {
+    "defaultMessage": "Bir ortam seçin"
   },
   "nags.select-language.description": {
     "defaultMessage": "Sunucunuz tarafından desteklenen dil veya dilleri seçiniz."
@@ -203,6 +377,9 @@
   "nags.settings.links.title": {
     "defaultMessage": "Bağlantı ayarlarına göz at"
   },
+  "nags.settings.permissions.title": {
+    "defaultMessage": "İzin ayarlarını ziyaret et"
+  },
   "nags.settings.tags.title": {
     "defaultMessage": "Etiket ayarlarına göz at"
   },
@@ -211,6 +388,12 @@
   },
   "nags.settings.versions.title": {
     "defaultMessage": "Sürüm ayarlarını ziyaret et"
+  },
+  "nags.summary-special-formatting.description": {
+    "defaultMessage": "Özetiniz Markdown veya HTML içermemelidir; çünkü yalnızca düz metin görüntülenebilir."
+  },
+  "nags.summary-special-formatting.title": {
+    "defaultMessage": "Özet biçimlendirmesini düzeltin"
   },
   "nags.summary-too-short.title": {
     "defaultMessage": "Özeti uzat"
@@ -221,8 +404,14 @@
   "nags.too-many-languages.title": {
     "defaultMessage": "Doğru dilleri seçin"
   },
+  "nags.too-many-tags-server.description": {
+    "defaultMessage": "{tagCount, plural, one {# etiket} other {# etiket}} seçtiniz. Projenizin ilgili arama sonuçlarında görünmesini sağlamak için lütfen etiket sayısını {maxTagCount} veya daha az olacak şekilde azaltın."
+  },
   "nags.too-many-tags-server.title": {
     "defaultMessage": "Uygun etiketleri seç"
+  },
+  "nags.too-many-tags.description": {
+    "defaultMessage": "{tagCount, plural, one {# etiket} other {# etiket}} seçtiniz. Projenizin ilgili arama sonuçlarında görünmesini sağlamak için lütfen etiket sayısını {maxTagCount} veya daha az olacak şekilde azaltın."
   },
   "nags.too-many-tags.title": {
     "defaultMessage": "Uygun etiketleri seç"
@@ -247,6 +436,96 @@
   },
   "nags.visit-links-settings.title": {
     "defaultMessage": "Bağlantı ayarlarına göz at"
+  },
+  "project-review.issue-location.disclosures": {
+    "defaultMessage": "Açıklamaları düzenle"
+  },
+  "project-review.issue-location.gallery": {
+    "defaultMessage": "Galeri görsellerini düzenle"
+  },
+  "project-review.issue-location.permissions": {
+    "defaultMessage": "İzinleri gözden geçir"
+  },
+  "project-review.issue-location.versions": {
+    "defaultMessage": "Sürümleri yönet"
+  },
+  "project-review.issue-target.acknowledge": {
+    "defaultMessage": "Kabullenmek"
+  },
+  "project-review.issue-target.add-gallery-images": {
+    "defaultMessage": "Galeri görselleri ekle"
+  },
+  "project-review.issue-target.add-project-disclosures": {
+    "defaultMessage": "Açıklamalar ekleyin"
+  },
+  "project-review.issue-target.mark-addressed": {
+    "defaultMessage": "Mark hitap etti"
+  },
+  "project-review.issue-target.modify-description": {
+    "defaultMessage": "Değişiklik açıklaması"
+  },
+  "project-review.issue-target.modify-gallery-image": {
+    "defaultMessage": "Galeri görselini değiştir"
+  },
+  "project-review.issue-target.modify-icon": {
+    "defaultMessage": "Simgeyi değiştir"
+  },
+  "project-review.issue-target.modify-license": {
+    "defaultMessage": "Lisansı değiştir"
+  },
+  "project-review.issue-target.modify-links": {
+    "defaultMessage": "Bağlantıları değiştir"
+  },
+  "project-review.issue-target.modify-project-disclosure": {
+    "defaultMessage": "Değişiklik bildirimi"
+  },
+  "project-review.issue-target.modify-project-disclosure-note": {
+    "defaultMessage": "Değişiklik açıklama notu"
+  },
+  "project-review.issue-target.modify-server-address": {
+    "defaultMessage": "Sunucu adresini değiştir"
+  },
+  "project-review.issue-target.modify-server-languages": {
+    "defaultMessage": "Sunucu dillerini değiştir"
+  },
+  "project-review.issue-target.modify-slug": {
+    "defaultMessage": "URL uzantısını değiştir"
+  },
+  "project-review.issue-target.modify-summary": {
+    "defaultMessage": "Değişiklik özeti"
+  },
+  "project-review.issue-target.modify-team-member-role": {
+    "defaultMessage": "Ekip üyesi rolünü değiştir"
+  },
+  "project-review.issue-target.modify-title": {
+    "defaultMessage": "Başlığı değiştir"
+  },
+  "project-review.issue-target.remove-gallery-images": {
+    "defaultMessage": "Galeri görsellerini kaldır"
+  },
+  "project-review.issue-target.remove-icon": {
+    "defaultMessage": "Simgeyi kaldır"
+  },
+  "project-review.issue-target.remove-project-disclosures": {
+    "defaultMessage": "Açıklamaları kaldır"
+  },
+  "project-review.issue-target.remove-tags": {
+    "defaultMessage": "Etiketleri kaldır"
+  },
+  "project-review.issue-target.version": {
+    "defaultMessage": "Sürümü değiştir"
+  },
+  "project.text-validation.description-matches-summary": {
+    "defaultMessage": "Projenizin açıklaması özgün bilgiler içermeli ve projenin özetini tekrar etmemelidir."
+  },
+  "project.text-validation.summary-matches-title": {
+    "defaultMessage": "Projenizin özeti, özgün bilgiler içermeli ve projenin adını tekrar etmemelidir."
+  },
+  "project.text-validation.summary-too-short": {
+    "defaultMessage": "Özetiniz çok kısa. Projenizi tanımlayan bir veya iki cümle ekleyin."
+  },
+  "project.text-validation.title-version-number": {
+    "defaultMessage": "Proje adları sürüm numaraları içermemelidir."
   }
 }
 

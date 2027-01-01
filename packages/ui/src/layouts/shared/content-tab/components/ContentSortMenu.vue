@@ -1,86 +1,56 @@
 <script setup lang="ts">
-import {
-	ArrowDownAZIcon,
-	ArrowUpZAIcon,
-	ClockArrowDownIcon,
-	ClockArrowUpIcon,
-	DropdownIcon,
-} from '@modrinth/assets'
-import { type Component, computed } from 'vue'
+import { computed } from 'vue'
 
-import { type ButtonMenuOption, TeleportOverflowMenu } from '#ui/components/base/buttons'
-import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import SortMenu, { type SortField, type SortKind } from '#ui/components/base/SortMenu.vue'
+import { defineMessages, type MessageDescriptor, useVIntl } from '#ui/composables/i18n'
+import { commonMessages } from '#ui/utils/common-messages'
 
-import type { ContentSortMode } from '../composables/content-sort'
+import type { ContentSortField, ContentSortMode } from '../composables/content-sort'
 
-const props = withDefaults(defineProps<{ showDateOptions?: boolean }>(), {
-	showDateOptions: true,
-})
+const props = defineProps<{ fields: ContentSortField[] }>()
 
 const sortMode = defineModel<ContentSortMode>({ required: true })
 
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	sortAlphabeticalAscending: {
-		id: 'content.page-layout.sort.alphabetical-ascending',
-		defaultMessage: 'Name (A-Z)',
+	fieldAuthor: {
+		id: 'content.page-layout.sort.field.author',
+		defaultMessage: 'Author',
 	},
-	sortAlphabeticalDescending: {
-		id: 'content.page-layout.sort.alphabetical-descending',
-		defaultMessage: 'Name (Z-A)',
+	fieldUpdated: {
+		id: 'content.page-layout.sort.field.updated',
+		defaultMessage: 'Last updated',
 	},
-	sortDateAddedNewest: {
-		id: 'content.page-layout.sort.date-added-newest',
-		defaultMessage: 'Newest first',
-	},
-	sortDateAddedOldest: {
-		id: 'content.page-layout.sort.date-added-oldest',
-		defaultMessage: 'Oldest first',
-	},
-	sortByLabel: {
-		id: 'content.page-layout.sort.label',
-		defaultMessage: 'Sort by {mode}',
+	fieldAdded: {
+		id: 'content.page-layout.sort.field.added',
+		defaultMessage: 'Date added',
 	},
 })
 
-const sortLabels: Record<ContentSortMode, () => string> = {
-	'alphabetical-asc': () => formatMessage(messages.sortAlphabeticalAscending),
-	'alphabetical-desc': () => formatMessage(messages.sortAlphabeticalDescending),
-	'date-added-newest': () => formatMessage(messages.sortDateAddedNewest),
-	'date-added-oldest': () => formatMessage(messages.sortDateAddedOldest),
+const fieldLabels: Record<ContentSortField, MessageDescriptor> = {
+	name: commonMessages.nameLabel,
+	author: messages.fieldAuthor,
+	updated: messages.fieldUpdated,
+	added: messages.fieldAdded,
 }
 
-const sortIcons = {
-	'alphabetical-asc': ArrowDownAZIcon,
-	'alphabetical-desc': ArrowUpZAIcon,
-	'date-added-newest': ClockArrowDownIcon,
-	'date-added-oldest': ClockArrowUpIcon,
-} satisfies Record<ContentSortMode, Component>
+const fieldKinds: Record<ContentSortField, SortKind> = {
+	name: 'alphabetical',
+	author: 'alphabetical',
+	updated: 'date',
+	added: 'date',
+}
 
-const sortOptions = computed<ButtonMenuOption[]>(() => {
-	const modes: ContentSortMode[] = props.showDateOptions
-		? ['alphabetical-asc', 'alphabetical-desc', 'date-added-newest', 'date-added-oldest']
-		: ['alphabetical-asc', 'alphabetical-desc']
-
-	return modes.map((mode) => ({
-		id: mode,
-		label: sortLabels[mode](),
-		icon: sortIcons[mode],
-		action: () => (sortMode.value = mode),
-	}))
-})
+const sortFields = computed<SortField<ContentSortField>[]>(() =>
+	props.fields.map((field) => ({
+		value: field,
+		label: formatMessage(fieldLabels[field]),
+		kind: fieldKinds[field],
+	})),
+)
 </script>
 
 <template>
-	<TeleportOverflowMenu
-		class="!h-[34px] !text-sm !font-medium"
-		:icon-only="false"
-		:label="formatMessage(messages.sortByLabel, { mode: sortLabels[sortMode]() })"
-		:options="sortOptions"
-	>
-		<component :is="sortIcons[sortMode]" />
-		{{ sortLabels[sortMode]() }}
-		<DropdownIcon />
-	</TeleportOverflowMenu>
+	<SortMenu v-model="sortMode" :fields="sortFields" />
 </template>

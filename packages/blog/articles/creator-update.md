@@ -94,6 +94,6 @@ You can create a new OAuth application in the [Applications](/settings/applicati
 
 ## Conclusion
 
-Want to hear more from us on a regular basis? Check us out on our social media pages; we post often on both [Mastodon](https://floss.social/@modrinth) and [X/Twitter](https://twitter.com/modrinth). You can also chat with us on [Discord](https://discord.modrinth.com) if you like that.
+Want to hear more from us on a regular basis? Check us out on our social media pages; we post often on both [Mastodon](https://mastodon.social/@modrinth) and [X/Twitter](https://twitter.com/modrinth). You can also chat with us on [Discord](https://discord.modrinth.com) if you like that.
 
 Thanks to [intergrav](https://github.com/intergrav) for making the banner image.

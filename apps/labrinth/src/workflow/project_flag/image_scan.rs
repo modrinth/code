@@ -4,12 +4,14 @@ use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use temporalio_common::error::ApplicationFailure;
 use temporalio_sdk::{
-    WorkflowContext, WorkflowResult, activities::ActivityError,
+    WorkflowContext, WorkflowResult,
+    activities::{ActivityContext, ActivityError},
 };
 use url::Url;
 use xredis::RedisPool;
 
 use super::ProjectFlagActivities;
+use super::heartbeat;
 use super::model_scan::ModelScanner;
 use super::scan_cache::{
     ProjectFlagScanKind, input_hash, load_scan, persist_scan,
@@ -27,18 +29,27 @@ pub(super) async fn scan_project_images<W>(
         .execute_activity(
             ProjectFlagActivities::project_images,
             project_id,
-            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
+            super::activity_options(
+                super::ACTIVITY_TIMEOUT,
+                super::ACTIVITY_HEARTBEAT_TIMEOUT,
+                maximum_attempts,
+            ),
         )
         .await?;
 
-    let results = futures::future::join_all(images.into_iter().map(|image| {
-        ctx.execute_activity(
-            ProjectFlagActivities::scan_image,
-            image,
-            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
-        )
-    }))
-    .await;
+    let results =
+        temporalio_sdk::workflows::join_all(images.into_iter().map(|image| {
+            ctx.execute_activity(
+                ProjectFlagActivities::scan_image,
+                image,
+                super::activity_options(
+                    super::ACTIVITY_TIMEOUT,
+                    super::ACTIVITY_HEARTBEAT_TIMEOUT,
+                    maximum_attempts,
+                ),
+            )
+        }))
+        .await;
     for result in results {
         result?;
     }
@@ -212,11 +223,19 @@ pub(crate) async fn project_images(
 pub(super) async fn scan_image(
     scanner: &ModelScanner,
     pool: &PgPool,
+    ctx: &ActivityContext,
     input: ImageScanInput,
 ) -> Result<ImageScanResult> {
     let (explicit_version, ai_generated_version) =
         scanner.image_model_versions()?;
     let project_id = DBProjectId::from(input.project_id);
+    heartbeat::record(
+        ctx,
+        heartbeat::Progress::new(heartbeat::Stage::CheckingCache)
+            .with_project(input.project_id)
+            .with_file(input.url.as_str()),
+    )
+    .await?;
     let input_hash = image_input_hash(
         input.url.as_str(),
         ProjectFlagScanKind::Explicit,
@@ -274,6 +293,13 @@ pub(super) async fn scan_image(
         return Ok(cached);
     }
 
+    heartbeat::record(
+        ctx,
+        heartbeat::Progress::new(heartbeat::Stage::ReadingImage)
+            .with_project(input.project_id)
+            .with_file(input.url.as_str()),
+    )
+    .await?;
     let (bytes, content_type) = scanner.read_image(&input).await?;
     if needs_metadata {
         let (width, height) = read_image_dimensions(&bytes)?;
@@ -292,6 +318,13 @@ pub(super) async fn scan_image(
     }
     let explicit = async {
         if let Some(version) = explicit_version.filter(|_| needs_explicit) {
+            heartbeat::record(
+                ctx,
+                heartbeat::Progress::new(heartbeat::Stage::ScanningExplicit)
+                    .with_project(input.project_id)
+                    .with_file(input.url.as_str()),
+            )
+            .await?;
             let probability = scanner
                 .scan_image_explicit(input.project_id, &bytes)
                 .await?
@@ -313,6 +346,13 @@ pub(super) async fn scan_image(
         if let Some(version) =
             ai_generated_version.filter(|_| needs_ai_generated)
         {
+            heartbeat::record(
+                ctx,
+                heartbeat::Progress::new(heartbeat::Stage::ScanningAiGenerated)
+                    .with_project(input.project_id)
+                    .with_file(input.url.as_str()),
+            )
+            .await?;
             let probability = scanner
                 .scan_image_ai_generated(input.project_id, &bytes, content_type)
                 .await?

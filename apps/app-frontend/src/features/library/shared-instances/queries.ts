@@ -6,7 +6,10 @@ import { hiddenInstanceIdsQueryOptions } from '@/features/library/hidden-instanc
 import { get_user, get_user_many } from '@/helpers/cache.js'
 import { install_get_shared_instance_preview } from '@/helpers/install'
 import type { InstanceLoader } from '@/helpers/types'
-import type { CachedSharedInstanceSummary } from '@/platform/app-lib/shared-instances/commands'
+import {
+	type CachedSharedInstanceSummary,
+	getCachedSharedInstanceLibrary,
+} from '@/platform/app-lib/shared-instances/commands'
 
 import type { UninstalledSharedInstance } from './types'
 
@@ -56,6 +59,13 @@ export const toCachedSummary = (
 	loader: instance.loader,
 })
 
+export const sharedInstanceCachedLibraryQueryOptions = (userId: string | null) => ({
+	networkMode: 'always' as const,
+	queryKey: sharedInstanceLibraryKeys.cached(userId),
+	queryFn: async () => (await getCachedSharedInstanceLibrary()).map(fromCachedSummary),
+	staleTime: Infinity,
+})
+
 export const sharedInstanceIdsQueryOptions = (client: ModrinthClient, userId: string) => ({
 	queryKey: sharedInstanceLibraryKeys.ids(userId),
 	queryFn: () => client.sharedinstances.instances_v1.getForUser(userId, { include_joined: true }),
@@ -80,6 +90,7 @@ const loadSharedInstance = async (
 	if (instance.quarantine || !version.ready) return null
 
 	const ownerId = users.users.find((user) => user.join_type === 'owner')?.id ?? null
+	const lastPlayed = users.users.find((user) => user.id === currentUserId)?.last_played ?? null
 	const isOwner = ownerId === currentUserId
 
 	return {
@@ -93,6 +104,7 @@ const loadSharedInstance = async (
 		icon_config: instance.icon_config ?? null,
 		game_version: version.game_version,
 		loader: version.loader as InstanceLoader,
+		last_played: lastPlayed,
 	}
 }
 
@@ -134,6 +146,7 @@ export async function prefetchSharedInstanceLibrary(
 	userId: string,
 ) {
 	void queryClient.prefetchQuery(hiddenInstanceIdsQueryOptions(userId))
+	void queryClient.prefetchQuery(sharedInstanceCachedLibraryQueryOptions(userId))
 	const sharedInstanceIds = await queryClient.ensureQueryData(
 		sharedInstanceIdsQueryOptions(client, userId),
 	)

@@ -96,10 +96,10 @@
 						<div class="flex min-w-0 flex-col items-start gap-1">
 							<button
 								type="button"
-								class="max-w-full cursor-pointer truncate border-0 bg-transparent p-0 text-left font-semibold text-contrast hover:underline"
+								class="min-w-0 max-w-full cursor-pointer border-0 bg-transparent p-0 text-left font-semibold text-contrast hover:underline"
 								@click="inspect(row)"
 							>
-								{{ row.name }}
+								<TruncatedText :text="row.name" />
 							</button>
 							<CopyCode :text="row.id" />
 						</div>
@@ -214,6 +214,7 @@ import {
 } from '~/helpers/shared-instance-moderation'
 
 import SharedInstanceQuarantineModal from './SharedInstanceQuarantineModal.vue'
+import TruncatedText from './TruncatedText.vue'
 
 type ColumnKey = 'instance' | 'role' | 'version' | 'members' | 'lastPlayed' | 'status' | 'actions'
 type InstanceRow = UserSharedInstance & { openReports: { id: string; version?: number }[] }

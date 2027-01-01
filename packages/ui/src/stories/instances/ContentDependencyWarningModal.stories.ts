@@ -3,9 +3,9 @@ import { ref } from 'vue'
 
 import { Button } from '../../components/base/buttons'
 import ContentDependencyWarningModal from '../../layouts/shared/content-tab/components/modals/ContentDependencyWarningModal.vue'
-import type { ContentCardTableItem } from '../../layouts/shared/content-tab/types'
+import type { ContentTableItem } from '../../layouts/shared/content-tab/types'
 
-const fabricApiItem: ContentCardTableItem = {
+const fabricApiItem: ContentTableItem = {
 	id: 'fabric-api',
 	project: {
 		id: 'P7dR8mSH',
@@ -30,7 +30,7 @@ const fabricApiItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const sodiumItem: ContentCardTableItem = {
+const sodiumItem: ContentTableItem = {
 	id: 'sodium',
 	project: {
 		id: 'AANobbMI',
@@ -55,7 +55,7 @@ const sodiumItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const irisItem: ContentCardTableItem = {
+const irisItem: ContentTableItem = {
 	id: 'iris',
 	project: {
 		id: 'YL57xq9U',
@@ -79,7 +79,7 @@ const irisItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const lithiumItem: ContentCardTableItem = {
+const lithiumItem: ContentTableItem = {
 	id: 'lithium',
 	project: {
 		id: 'gvQqBUqZ',
@@ -104,7 +104,7 @@ const lithiumItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const continuityItem: ContentCardTableItem = {
+const continuityItem: ContentTableItem = {
 	id: 'continuity',
 	project: {
 		id: '1IjD5062',
@@ -128,7 +128,7 @@ const continuityItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const capeProviderItem: ContentCardTableItem = {
+const capeProviderItem: ContentTableItem = {
 	id: 'cape-provider',
 	project: {
 		id: 'cape-provider',

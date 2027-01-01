@@ -55,39 +55,29 @@
 						:clear-label="formatMessage(commonMessages.clearButton)"
 						clearable
 					/>
-					<div class="flex shrink-0 flex-col gap-2 md:flex-row">
-						<Button
-							v-if="settingsModal"
-							size="lg"
-							@click="settingsModal.openServerSettings({ tabId: 'backups' })"
-						>
-							<Settings2Icon aria-hidden="true" />
-							{{ formatMessage(commonMessages.settingsLabel) }}
-						</Button>
-						<SplitButton
-							v-tooltip="createDisabledReason"
-							type="colored"
-							color="brand"
-							size="lg"
-							class="[&>[data-button]:first-child]:flex-1"
-							:options="createMenuOptions"
-							:menu-label="formatMessage(messages.moreCreateOptions)"
-							:primary-disabled="!!createDisabledReason"
-							@click="createModal?.show()"
-						>
-							<PlusIcon aria-hidden="true" />
-							{{ formatMessage(messages.createBackup) }}
-							<template #download-files>
-								<DownloadIcon aria-hidden="true" />
-								{{ formatMessage(commonMessages.downloadFilesButton) }}
-							</template>
-						</SplitButton>
-					</div>
+					<SplitButton
+						v-tooltip="createDisabledReason"
+						type="colored"
+						color="brand"
+						size="lg"
+						class="shrink-0 [&>[data-button]:first-child]:flex-1"
+						:options="createMenuOptions"
+						:menu-label="formatMessage(messages.moreCreateOptions)"
+						:primary-disabled="!!createDisabledReason"
+						@click="createModal?.show()"
+					>
+						<PlusIcon aria-hidden="true" />
+						{{ formatMessage(messages.createBackup) }}
+						<template #download-files>
+							<DownloadIcon aria-hidden="true" />
+							{{ formatMessage(commonMessages.downloadFilesButton) }}
+						</template>
+					</SplitButton>
 				</div>
 
 				<EmptyState
 					v-if="completedBackups.length === 0"
-					type="empty-inbox"
+					:icon="DatabaseBackupIcon"
 					:heading="formatMessage(messages.emptyHeading)"
 					:description="formatMessage(messages.emptyDescription)"
 				/>
@@ -119,15 +109,12 @@
 
 		<FloatingActionBar
 			:shown="selectedBackups.length > 0"
-			:aria-label="formatMessage(messages.selectedCount, { count: selectedBackups.length })"
+			:aria-label="selectedCountText"
+			:selected-count="selectedBackups.length"
+			:selected-label="selectedCountText"
+			:clear-disabled="deleteMutation.isPending.value"
+			@clear="selectedIds = []"
 		>
-			<span class="px-4 py-2.5 font-semibold tabular-nums text-contrast">
-				{{ formatMessage(messages.selectedCount, { count: selectedBackups.length }) }}
-			</span>
-			<div class="mx-1 h-6 w-px bg-surface-5" />
-			<Button type="quiet" :disabled="deleteMutation.isPending.value" @click="selectedIds = []">
-				{{ formatMessage(commonMessages.clearButton) }}
-			</Button>
 			<Button
 				v-tooltip="canManageBackups ? undefined : permissionDeniedMessage"
 				type="quiet"
@@ -174,12 +161,12 @@
 import type { Archon } from '@modrinth/api-client'
 import {
 	CalendarClockIcon,
+	DatabaseBackupIcon,
 	DownloadIcon,
 	IssuesIcon,
 	PlusIcon,
 	SaveIcon,
 	SearchIcon,
-	Settings2Icon,
 	TrashIcon,
 } from '@modrinth/assets'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
@@ -207,7 +194,6 @@ import {
 	injectModrinthServerContext,
 	injectNotificationManager,
 } from '#ui/providers'
-import { injectServerSettingsModal } from '#ui/providers/server-settings-modal'
 import { commonMessages } from '#ui/utils/common-messages'
 
 import DeletedBackups from './deleted-backups.vue'
@@ -338,7 +324,6 @@ const queryClient = useQueryClient()
 const { addNotification } = injectNotificationManager()
 const { server, serverId, worldId, busyReasons, isSiteAdmin } = injectModrinthServerContext()
 const hideSupportFeatures = useHideSupportFeatures()
-const settingsModal = injectServerSettingsModal(null)
 const fileDownload = injectFileDownload(null)
 const { canManageBackups, permissionDeniedMessage } = useServerPermissions()
 
@@ -381,6 +366,9 @@ watch(selectedDeletedIds, (ids) => {
 })
 const selectedBackups = computed(() =>
 	completedBackups.value.filter((backup) => selectedIds.value.includes(backup.id)),
+)
+const selectedCountText = computed(() =>
+	formatMessage(messages.selectedCount, { count: selectedBackups.value.length }),
 )
 
 const { highlightedBackupId } = useFocusedBackup(

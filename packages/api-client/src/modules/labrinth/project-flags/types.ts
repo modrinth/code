@@ -14,7 +14,7 @@ export type ListProjectFlagModulesParams = {
 	offset?: number
 }
 
-export type SaveProjectFlagModuleRequest = ProjectFlagModule
+export type SaveProjectFlagModuleRequest = Pick<ProjectFlagModule, 'name' | 'script'>
 
 export type ProjectFlagContextField =
 	| 'title'
@@ -76,6 +76,8 @@ export interface CreateProjectFlagRuleRequest {
 export interface EvalProjectFlagRuleRequest {
 	project_ids: string[]
 	params: CreateProjectFlagRuleRequest['params']
+	/** Identity attributed to evaluated flags, when testing a saved rule. */
+	rule?: ProjectFlagRuleRef
 }
 
 export type ProjectFlagRuleSchemaResponse = Record<string, ProjectFlagValue>
@@ -103,14 +105,80 @@ export type FlagOutcome =
 	| 'withhold'
 	| 'manual_review_low'
 
+/** A comparison recorded by an older tuning run. */
+export type Check = {
+	param: string
+	op: '>' | '>=' | '<' | '<=' | '==' | '!='
+	value: number | boolean | string | null
+	threshold: number | boolean | string
+	passed: boolean
+}
+
+export type FlagComparison = {
+	name: string
+	project_value: Check['value']
+	op: Check['op']
+	rule_value: Check['threshold']
+}
+
+export type FlagCondition = FlagComparison | { all: FlagCondition[] } | { any: FlagCondition[] }
+
+export type LegacyFlagCondition =
+	| Check
+	| { kind: 'all' | 'any'; conditions: LegacyFlagCondition[]; passed: boolean }
+
+type SuggestedIssue = { issue_id: string; issue_toggle_ids?: string[] }
+
+/** An issue this flag is meant to detect. A review matches when it has `issue_id` and, if `toggle_ids` is non-empty, any one of them. */
+export type DetectedIssue = { issue_id: string; toggle_ids: string[] }
+
+/** A review panel a flag is shown in, with a button that reveals it. */
+export type ProjectFlagLocation = { review_panel_key: string }
+
+export interface ProjectFlagRuleRef {
+	id: string
+	name: string
+}
+
 export interface ProjectFlag {
 	key: string
+	/** Rule that produced this flag, when known. */
+	rule?: ProjectFlagRuleRef
 	flag_outcome: FlagOutcome
+	/**
+	 * @deprecated used when not all flag outcomes were recorded in a run, and the project was not withheld or rejected.
+	 */
+	draft_flag_outcome?: FlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
+	name?: string
+	/** One location, or a list when the flag belongs in several review panels. */
+	location?: ProjectFlagLocation | ProjectFlagLocation[]
+	suggest_issue?: SuggestedIssue
+	/**
+	 * Issues this flag is meant to detect, for measuring precision and recall against review issues. Analysis
+	 * only: it never applies or preselects issues. Empty when the flag doesn't target an issue directly; missing
+	 * on flags from older rule versions.
+	 */
+	detects_issues?: DetectedIssue[]
+	/**
+	 * Raw evidence for moderators and evaluation, such as confidences, paths or matches. Rules set it
+	 * freely: usually an object, but older rule versions set a plain number or text.
+	 */
+	evidence?: ProjectFlagValue
+	flag_when?: FlagCondition | LegacyFlagCondition
+	would_flag?: boolean
+	/** Flat AND conditions in runs recorded before flag_when was added. */
+	checks?: Check[]
+	/** Candidate result in runs recorded before would_flag was added. */
+	passed?: boolean
 	/** Thread issues applied when this flag withholds or rejects the project. */
 	apply_issues?: Labrinth.Threads.v3.NewThreadIssue[]
-	[field: string]: ProjectFlagValue | Labrinth.Threads.v3.NewThreadIssue[] | undefined
+	[field: string]:
+		| ProjectFlagValue
+		| Labrinth.Threads.v3.NewThreadIssue[]
+		| ProjectFlagRuleRef
+		| undefined
 }
 
 export interface PersistedProjectFlag extends ProjectFlag {
@@ -133,6 +201,11 @@ export interface ProjectFlagDeployment {
 	deployed_at: string
 }
 
+export interface ProjectFlagRunApply {
+	ruleset_id: string
+	total_projects: number
+}
+
 export interface ProjectFlagRun {
 	id: string
 	ruleset_id: string | null
@@ -153,7 +226,7 @@ export interface ProjectFlagRun {
 	num_flagged: number
 	/** Distinct flag violations, including retained flags and partial results from failed evaluations. */
 	num_flags: number
-	/** Successfully evaluated projects with no flags (would be approved). */
+	/** Successfully evaluated projects with no flags. */
 	num_no_flags: number
 	/** Projects with any project or rule error, even if also flagged. */
 	num_errors: number
@@ -230,6 +303,8 @@ export interface ProjectFlagRunExport {
 	results: ProjectFlagRunExportResult[]
 }
 
+export type TechReviewFilter = Labrinth.Moderation.Internal.TechReviewFilter
+
 export type ProjectFlagRunResultSort =
 	| 'project_name'
 	| 'flag_count'
@@ -255,8 +330,8 @@ export interface ListProjectFlagRunResultsParams extends ListProjectFlagRulesPar
 	flag_key?: string
 	/** Current canonical project type, derived from version loaders. */
 	project_type?: string
-	/** `true` keeps only projects in technical review, `false` only projects outside it. */
-	in_tech_review?: boolean
+	/** Filter by technical review queue membership. Defaults to `including`. */
+	tech_review?: Labrinth.Moderation.Internal.TechReviewFilter
 }
 
 export type ProjectFlagValue =

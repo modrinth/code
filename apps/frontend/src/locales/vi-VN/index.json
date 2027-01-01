@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} phụ thuộc vào {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {# ngày}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, other {# giờ}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, other {# phút}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Che {name} trong biểu đồ"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Dự án của bạn"
   },
-  "analytics.query.filter.add": {
-    "message": "Thêm bộ lọc"
-  },
   "analytics.query.label.breakdown": {
     "message": "Phân tích:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Phạm Vi Được Chọn"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, other {# ngày}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, other {# giờ}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, other {# phút}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Không mục thống kê nào giống với mục tìm kiếm"
@@ -548,14 +527,23 @@
   "app-marketing.download.download-appimage": {
     "message": "Tải xuống AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "Tải xuống AppImage (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "Tải bản beta"
   },
   "app-marketing.download.download-deb": {
     "message": "Tải bản DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Tải xuống DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "Tải bản RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "Tải xuống RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "Tải về trên Flathub"
@@ -812,6 +800,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Nhập tên người dùng"
   },
+  "auth.oauth.opening.description": {
+    "message": "Hoàn thành đăng nhập trên {provider}"
+  },
+  "auth.oauth.opening.title": {
+    "message": "Đang mở {provider}..."
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Nhập mã 6 chữ số từ ứng dụng xác thực hoặc một trong các mã dự phòng của bạn."
   },
@@ -821,6 +815,9 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Tiếp tục bằng khóa truy cập"
   },
+  "auth.reauthenticate.last-signed-in-with": {
+    "message": "Lần đăng nhập gần nhất của bạn là bằng {method, select, password {mật khẩu} passkey {khóa truy cập} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+  },
   "auth.reauthenticate.page-title": {
     "message": "Xác thực lại"
   },
@@ -829,6 +826,9 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Đăng nhập bằng {provider}"
+  },
+  "auth.reauthenticate.title": {
+    "message": "Đăng nhập lại bằng tên {name} để tiếp tục"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Gửi email khôi phục"
@@ -877,6 +877,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Dùng tài khoản hiện có"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Đường dẫn đăng nhập này không hợp lệ hoặc đã hết hạn. Hãy thử lại"
   },
   "auth.sign-in.continue-with-email": {
     "message": "Tiếp tục bằng email"
@@ -1219,9 +1222,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Nhật ký thay đổi phiên bản"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Số phiên bản"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Số phiên bản giúp phân biệt phiên bản cụ thể này với các phiên bản khác."
@@ -1799,9 +1799,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Bạn đã sử dụng hết giới hạn rút tiền <b>{withdrawLimit}</b>. Bạn cần hoàn thành biểu mẫu thuế để rút thêm."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Bạn đủ điều kiện cho vai trò {roles}. Hãy liên kết tài khoản Discord với Modrinth và chúng tôi sẽ đồng bộ chúng tự động."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Liên kết với Discord"
   },
@@ -1975,9 +1972,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Khả dụng ngay"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Số dư"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Doanh thu ước tính có thể thay đổi cho đến khi được chuyển sang trạng thái khả dụng."
@@ -2173,18 +2167,6 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Vui lòng hoàn thành biểu mẫu thuế"
-  },
-  "discover.install.back-to-server": {
-    "message": "Quay lại máy chủ"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Quay lại cài đặt"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Hủy cài lại"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Không thế giới máy chủ có sẵn để tải."
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Loại nội dung này không thể tải từ trang khám phá vào máy chủ."
@@ -2945,9 +2927,6 @@
   "layout.nav.search": {
     "message": "Tìm kiếm"
   },
-  "layout.nav.switch-account": {
-    "message": "Chuyển tài khoản"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Không thể chuyển tài khoản. Vui lòng thử lại."
   },
@@ -3008,17 +2987,14 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Không có tệp được tạo bởi Trí tuệ nhân tạo."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Loại trừ TR"
-  },
   "moderation.keybinds.listen": {
     "message": "Nhấn một phím..."
   },
   "moderation.keybinds.reset-default": {
     "message": "Đặt lại về mặc định"
   },
-  "moderation.moderate": {
-    "message": "Kiểm duyệt"
+  "moderation.keybinds.transfer.copied": {
+    "message": "Đã sao chép!"
   },
   "moderation.page.delphi-rules": {
     "message": "Quy tắc Delphi"
@@ -4838,18 +4814,6 @@
   "search.filter.game-version-shader-message": {
     "message": "Các shader pack dành cho các phiên bản cũ nhiều khả năng vẫn sẽ hoạt động trên các phiên bản mới hơn và chỉ gặp một vài lỗi nhỏ."
   },
-  "search.filter.locked.server": {
-    "message": "Provided by the server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Phiên bản trò chơi do máy chủ cung cấp"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader do máy chủ cung cấp"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Đồng bộ với máy chủ"
-  },
   "servers.manage.content.title": {
     "message": "{serverName} - Nội dung Modrinth"
   },
@@ -5266,9 +5230,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ứng dụng này không liên kết với Modrinth dưới bất kỳ hình thức nào, bất kể tên gọi của nó."
-  },
-  "settings.billing.charges.title": {
-    "message": "Khoản phí trước đây"
   },
   "settings.billing.expires": {
     "message": "Hết hạn {date}"

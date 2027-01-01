@@ -45,6 +45,37 @@ async function invokeAdsConsentPopupMode(mode) {
 	} catch {}
 }
 
+/**
+ * Tells the app whether an ad is currently filling the slot entirely, so the sidebar can hide the Modrinth Hosting
+ * placeholder ad that sits behind this transparent webview.
+ *
+ * @param {boolean} filled
+ * @returns {Promise<void>}
+ */
+async function reportAdsFilled(filled) {
+	const invoke = getTauriInvoke()
+	if (!invoke) return
+
+	try {
+		await invoke('plugin:ads|set_ads_filled', { filled })
+	} catch {}
+}
+
+/**
+ * Asks the app to open its in-app Hosting page, standing in for a click on the placeholder ad that
+ * this webview covers.
+ *
+ * @returns {Promise<void>}
+ */
+async function openAdsPlaceholder() {
+	const invoke = getTauriInvoke()
+	if (!invoke) return
+
+	try {
+		await invoke('plugin:ads|open_ads_placeholder')
+	} catch {}
+}
+
 /** @returns {Promise<void>} */
 async function expandAdsConsentWebview() {
 	const invoke = getTauriInvoke()

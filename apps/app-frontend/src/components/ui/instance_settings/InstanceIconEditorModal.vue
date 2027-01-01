@@ -61,7 +61,13 @@ async function saveGeneratedSelection(
 
 async function randomizeAndSave() {
 	try {
-		return await saveGeneratedSelection(editor.value?.randomize())
+		const selection = editor.value?.randomize()
+		if (!selection) return null
+		const symbolBytes = await loadSymbolBytes(selection.symbolAsset)
+		const iconPath = props.instanceId
+			? await edit_generated_icon(props.instanceId, selection.config, symbolBytes)
+			: await cache_generated_icon(selection.config, symbolBytes)
+		return { iconPath, config: selection.config }
 	} catch (error) {
 		handleError(toError(error))
 		return null

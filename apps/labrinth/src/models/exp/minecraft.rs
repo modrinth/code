@@ -218,7 +218,13 @@ impl MrpackLoader {
 }
 
 fn invalid_minecraft_metadata_value(value: &str) -> anyhow::Error {
-    anyhow!("invalid Minecraft metadata value `{value}`")
+    const MAX_ECHOED_CHARS: usize = 64;
+    match value.char_indices().nth(MAX_ECHOED_CHARS) {
+        Some((end, _)) => {
+            anyhow!("invalid Minecraft metadata value `{}...`", &value[..end])
+        }
+        None => anyhow!("invalid Minecraft metadata value `{value}`"),
+    }
 }
 
 component::define! {

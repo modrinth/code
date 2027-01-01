@@ -2,6 +2,9 @@
   "action.no-permission": {
     "defaultMessage": "Du har inte behörighet."
   },
+  "app.instance.admonitions.shared-instance.changes-header": {
+    "defaultMessage": "Dina ändringar har inte delats än"
+  },
   "app.instance.admonitions.shared-instance.reviewing-button": {
     "defaultMessage": "Granskar..."
   },
@@ -50,6 +53,12 @@
   "billing.resubscribe-modal.failed-load": {
     "defaultMessage": "Kunde inte att ladda in prenumerationsdetaljer."
   },
+  "billing.resubscribe-modal.no-payment-method": {
+    "defaultMessage": "Ingen betalningsmetod vald"
+  },
+  "billing.resubscribe-modal.plan-item": {
+    "defaultMessage": "Modrinth Hosting ({plan})"
+  },
   "billing.resubscribe-modal.plan.custom": {
     "defaultMessage": "Anpassad"
   },
@@ -73,9 +82,6 @@
   },
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Den här länkens filter skiljer sig från dina sparade avancerade exkluderingar"
-  },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Avancerade exkluderingar sparas mellan sessioner. Att öppna en länk med filter i kommer att skriva över dem."
   },
   "browse.filter-results": {
     "defaultMessage": "Filtrera resultat..."
@@ -233,6 +239,9 @@
   "button.refresh": {
     "defaultMessage": "Sök efter uppdateringar"
   },
+  "button.reinstall-modpack": {
+    "defaultMessage": "Ominstallera modpaket"
+  },
   "button.remove": {
     "defaultMessage": "Ta bort"
   },
@@ -350,11 +359,17 @@
   "content-type.item.lowercase": {
     "defaultMessage": "{count, plural,one {# föremål} other {# föremål}}"
   },
+  "content.card.external-file": {
+    "defaultMessage": "Extern fil"
+  },
   "content.card.select-project": {
     "defaultMessage": "Välj {project}"
   },
   "content.card.synced": {
     "defaultMessage": "Synkroniserade mellan instanser"
+  },
+  "content.card.uploaded-file": {
+    "defaultMessage": "Uppladdad fil"
   },
   "content.confirm-bulk-update.admonition-body": {
     "defaultMessage": "Är du säker på att du vill uppdatera {count, plural, one {# projekt} other {# projekt}} till deras senaste kompatibla version? Det är rekommenderat att uppdatera innehållet individuellt."
@@ -383,14 +398,17 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Radera {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Inaktivera {itemType}"
+  "content.confirm-environment.admonition-title": {
+    "defaultMessage": "Det här innehållet kan vara inkompatibelt"
   },
   "content.confirm-environment.disable-player-title": {
     "defaultMessage": "Inaktivera för spelare?"
   },
   "content.confirm-environment.disable-server-title": {
     "defaultMessage": "Inaktivera för din server?"
+  },
+  "content.confirm-environment.performance-admonition-title": {
+    "defaultMessage": "Prestanda-varning"
   },
   "content.confirm-environment.player-title": {
     "defaultMessage": "Aktivera för spelare?"
@@ -569,18 +587,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Installera innehållet på din server."
   },
-  "content.filter.disabled": {
-    "defaultMessage": "Inaktiverat"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "Aktiverat"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "Uppdateringar"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "Varningar"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Skapar säkerhetskopia..."
   },
@@ -686,17 +692,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Ytterligare innehåll"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "Utforska innehåll"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Vänta på att operationen klaras innan du redigerar innehåll."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "Hitta eller ladda upp {contentType} för att börja"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Lägg till ytterligare innehåll över modpaketet"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Inget innehåll installerat"
@@ -707,12 +704,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Kunde inte ladda in innehåll"
   },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Filter"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "Läser in innehåll..."
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Inget innehåll hittades."
   },
@@ -722,41 +713,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "Sök {count, number} {contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "Filnamn"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "Dela"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "Markdown-länkar"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "Projektlänkar"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "Projektnamn"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "Namn (A–Z)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "Namn (Z–A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "Nyaste först"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "Äldsta först"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "Sortera i {mode} ordning"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "Uppdatera alla"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Ladda upp filer"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Allt markerat innehåll är redan inaktiverat"
@@ -800,9 +758,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Uppdaterar {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} vald"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} valda"
   },
@@ -833,8 +788,14 @@
   "creation-flow.curseforge.minecraft-version": {
     "defaultMessage": "Minecraft {version}"
   },
+  "creation-flow.curseforge.processing-file": {
+    "defaultMessage": "Bearbetar..."
+  },
   "creation-flow.curseforge.remove-file": {
     "defaultMessage": "Ta bort {filename}"
+  },
+  "creation-flow.curseforge.selected-file-label": {
+    "defaultMessage": "Modpaket-fil"
   },
   "creation-flow.modal.custom-setup.build-number.label": {
     "defaultMessage": "Byggnummer"
@@ -850,9 +811,6 @@
   },
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Välj spelversion"
-  },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Sök spelversion..."
   },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Anpassa"
@@ -889,9 +847,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Ange instansnamn"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Ingen version tillgänglig"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Ytterligare inställningar"
@@ -1001,9 +956,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Sök instansnamn"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Rensa allt"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Bläddra bland modpaket"
   },
@@ -1012,9 +964,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Vet du redan modpaketet du vill installera?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Inga resultat hittades"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Sök efter modpaket"
@@ -1027,9 +976,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Installera modpaket"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Inga resultat hittades"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Sök moddar, modpaket och mer..."
@@ -1246,6 +1192,9 @@
   },
   "external-files.permissions-card.file-count": {
     "defaultMessage": "{count, plural, one {# fil} other {# filer}}"
+  },
+  "external-files.permissions-card.file-database-id": {
+    "defaultMessage": "Databas-id"
   },
   "external-files.permissions-card.included-files": {
     "defaultMessage": "Inkluderade filer:"
@@ -1556,9 +1505,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Extrahering påbörjad"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} markerade"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Du har osparade ändringar."
   },
@@ -1576,9 +1522,6 @@
   },
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "Länkstigsnavigering"
-  },
-  "files.navbar.create-new": {
-    "defaultMessage": "Skapa ny..."
   },
   "files.navbar.file-navigation": {
     "defaultMessage": "Filnavigering"
@@ -1600,12 +1543,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "Dela till mclo.gs"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "Ladda upp fil"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "Ladda upp .zip-fil"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "Uppladdad från .zip-URL"
@@ -1648,9 +1585,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Skapa ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count} objekt"
   },
   "files.table-header.created": {
     "defaultMessage": "Skapad"
@@ -1892,9 +1826,6 @@
   "hosting.content.failed-to-load-modpack-content": {
     "defaultMessage": "Kunde inte ladda modpaketets innehåll"
   },
-  "hosting.content.failed-to-load-versions": {
-    "defaultMessage": "Kunde inte ladda versionerna"
-  },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "Kunde inte radera innehållet"
   },
@@ -1915,9 +1846,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Kunde inte ändra modpaketsversion"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Kunde inte läsa in versioner"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Kunde inte ominstallera modpaketet"
@@ -1945,6 +1873,12 @@
   },
   "hosting.save-banner.saved": {
     "defaultMessage": "Sparad"
+  },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "Startar automatiskt om din server när den kraschar efter start."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "Starta om vid krasch"
   },
   "hosting.settings.update-channel.alpha": {
     "defaultMessage": "Alfa"
@@ -2150,9 +2084,6 @@
   "installation-settings.saving": {
     "defaultMessage": "Sparar..."
   },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Sök efter spelversion..."
-  },
   "installation-settings.shared-instance.unpublish-button": {
     "defaultMessage": "Avpublisera delad instans"
   },
@@ -2273,11 +2204,17 @@
   "instance.icon-editor.symbol.bookshelf": {
     "defaultMessage": "Bokhylla"
   },
+  "instance.icon-editor.symbol.brown-bear": {
+    "defaultMessage": "Brunbjörn"
+  },
   "instance.icon-editor.symbol.cake": {
     "defaultMessage": "Tårta"
   },
   "instance.icon-editor.symbol.chest": {
     "defaultMessage": "Kista"
+  },
+  "instance.icon-editor.symbol.creeper": {
+    "defaultMessage": "Creeper"
   },
   "instance.icon-editor.symbol.engine": {
     "defaultMessage": "Motor"
@@ -2297,11 +2234,17 @@
   "instance.icon-editor.symbol.lantern": {
     "defaultMessage": "Lyckta"
   },
+  "instance.icon-editor.symbol.neoforge": {
+    "defaultMessage": "NeoForge"
+  },
   "instance.icon-editor.symbol.pancakes": {
     "defaultMessage": "Pannkakor"
   },
   "instance.icon-editor.symbol.quilt": {
     "defaultMessage": "Quilt"
+  },
+  "instance.icon-editor.symbol.skeleton": {
+    "defaultMessage": "Skelett"
   },
   "instance.icon-editor.symbol.sword": {
     "defaultMessage": "Svärd"
@@ -2320,6 +2263,9 @@
   },
   "instance.settings.sharing.active-invites.empty": {
     "defaultMessage": "Det finns inga aktiva inbjudningar."
+  },
+  "instance.settings.sharing.active-invites.expires": {
+    "defaultMessage": "Löper ut"
   },
   "instance.settings.sharing.active-invites.revoke": {
     "defaultMessage": "Återkalla inbjudning"
@@ -2356,6 +2302,9 @@
   },
   "instance.shared-instance.publish-review.removed-label": {
     "defaultMessage": "Borttagen"
+  },
+  "instance.shared-instance.publish-review.storage-usage": {
+    "defaultMessage": "{used} av {limit}"
   },
   "instance.worlds.game_mode.adventure": {
     "defaultMessage": "Äventyrsläge"
@@ -2599,9 +2548,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Spelversion"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Dölj redan installerat innehåll"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Göm valt innehåll"
@@ -3071,6 +3017,9 @@
   "notifications.invite.decline": {
     "defaultMessage": "Neka"
   },
+  "notifications.invite.review": {
+    "defaultMessage": "Granska"
+  },
   "omorphia.component.badge.label.accepted": {
     "defaultMessage": "Accepterad"
   },
@@ -3418,6 +3367,9 @@
   },
   "profile.restrict-user.deselect-all-button": {
     "defaultMessage": "Avmarkera alla"
+  },
+  "profile.restrict-user.private-reason-label": {
+    "defaultMessage": "Privat anteckning (endast personal)"
   },
   "profile.restrict-user.private-reason-placeholder": {
     "defaultMessage": "Valfritt"
@@ -3844,6 +3796,27 @@
   },
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} följare"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "Bästa användarskapelsen"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, one {# dag kvar} other {# dagar kvar}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "The Game Awards {year}"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "Nominerad för {category}"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "Officiell kandidat"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "Rösta på The Game Awards"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "Rösta nu"
   },
   "project.license.error": {
     "defaultMessage": "Licenstext kunde inte hämtas."
@@ -4304,9 +4277,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Kanal"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} markerade"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Växla filter för {filter}"
   },
@@ -4385,20 +4355,11 @@
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Valfri"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Valfri eller inbäddad"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Nödvändig"
   },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Obligatorisk eller frivillig"
-  },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "Sök efter ett projekt..."
-  },
-  "search.filter.excluded_projects": {
-    "defaultMessage": "Exkluderar: {projects}"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "Exkludera"
@@ -4414,9 +4375,6 @@
   },
   "search.filter.included_content.search_placeholder": {
     "defaultMessage": "Sök innehåll..."
-  },
-  "search.filter.included_projects": {
-    "defaultMessage": "Inkluderar: {projects}"
   },
   "search.filter.locked.default": {
     "defaultMessage": "Filter låst"
@@ -4453,9 +4411,6 @@
   },
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Visa fler alternativ"
-  },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Avancerad exkludering"
   },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Reklam"
@@ -4504,12 +4459,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Inkluderat innehåll"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licens"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Öppen källkod"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Moddläsare"
@@ -4706,9 +4655,6 @@
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Återkallade åtkomst"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Lägg till filter"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Rensa filter"
   },
@@ -4777,12 +4723,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Roll kunde inte uppdateras"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Alla"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Roll: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Redigerare"
@@ -4855,6 +4795,9 @@
   },
   "servers.admonitions.background-task-running": {
     "defaultMessage": "Bakgrundsaktivet körs"
+  },
+  "servers.admonitions.curseforge-files.review": {
+    "defaultMessage": "Granska filer"
   },
   "servers.audit-log.actor.support": {
     "defaultMessage": "Support"
@@ -5129,11 +5072,26 @@
   "servers.backups.admonition.fallback-name": {
     "defaultMessage": "Din säkerhetskopia"
   },
+  "servers.backups.admonition.migration-backing-up.title": {
+    "defaultMessage": "Säkerhetskopierar din server"
+  },
+  "servers.backups.admonition.migration-cancelled.title": {
+    "defaultMessage": "Serveruppdatering avbruten"
+  },
+  "servers.backups.admonition.migration-completed.description": {
+    "defaultMessage": "Din server är redo att delas med dina vänner."
+  },
+  "servers.backups.admonition.migration-completed.title": {
+    "defaultMessage": "Serverinnehåll uppdaterat"
+  },
   "servers.backups.admonition.migration-failed.title": {
     "defaultMessage": "Serveruppdatering misslyckades"
   },
   "servers.backups.admonition.migration-queued.title": {
     "defaultMessage": "Serveruppdatering köad"
+  },
+  "servers.backups.admonition.migration-updating.title": {
+    "defaultMessage": "Uppdaterar serverinnehåll"
   },
   "servers.backups.admonition.restore-cancelled.description": {
     "defaultMessage": "Återställning från {backupName} avbröts."
@@ -5194,9 +5152,6 @@
   },
   "servers.backups.deleted.column.reason": {
     "defaultMessage": "Anledning"
-  },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Lägg till filter"
   },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Rensa filter"
@@ -5390,9 +5345,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Ange Modrinth-användarnamn"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Söker..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Tillämpar dina installationsändringar..."
   },
@@ -5446,15 +5398,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "Anpassad"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# dag} other {# dagar}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# timme} other {# timmar}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, one {# minut} other {# minuter}}"
   },
   "servers.lift-suspension.minutes": {
     "defaultMessage": "Minuter"
@@ -5627,9 +5570,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Inga servrar matchade din sökning."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Inga servar hittades."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Inga delade servrar matchade din sökning."
   },
@@ -5657,9 +5597,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Delade servrar"
-  },
   "servers.manage.unlock-server": {
     "defaultMessage": "Lås upp server"
   },
@@ -5674,9 +5611,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Server upplåst"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Dina servrar"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {dag} other {dagar}} <hours-count>{hours}</hours-count> {hours, plural, one {timme} other {timmar}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minut} other {minuter}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {sekund} other {sekunder}} återstår..."
@@ -5741,6 +5675,21 @@
   "servers.play-migration.mrpack.file-label": {
     "defaultMessage": ".mrpack-fil"
   },
+  "servers.play-migration.reinstall.title": {
+    "defaultMessage": "Ominstallera ditt innehåll"
+  },
+  "servers.play-migration.restart.description": {
+    "defaultMessage": "Vi kommer starta om din server som kan ta några minuter."
+  },
+  "servers.play-migration.restart.title": {
+    "defaultMessage": "Starta om din server"
+  },
+  "servers.play-migration.title": {
+    "defaultMessage": "Få din server redo"
+  },
+  "servers.play-migration.what-will-happen": {
+    "defaultMessage": "Vad kommer hända"
+  },
   "servers.play.card.address.copied": {
     "defaultMessage": "Serveradress kopierad"
   },
@@ -5771,8 +5720,17 @@
   "servers.play.players.avatar-alt": {
     "defaultMessage": "{username}s avatar"
   },
+  "servers.play.players.method.direct": {
+    "defaultMessage": "Direkt inbjudan"
+  },
+  "servers.play.players.method.link": {
+    "defaultMessage": "Dela länk"
+  },
   "servers.play.players.never": {
     "defaultMessage": "Aldrig"
+  },
+  "servers.play.players.pending": {
+    "defaultMessage": "Väntar"
   },
   "servers.play.players.revoke-access": {
     "defaultMessage": "Återkalla åtkomst"
@@ -5960,6 +5918,9 @@
   "servers.setup.onboarding.invite.copied": {
     "defaultMessage": "Länk kopierad"
   },
+  "servers.setup.onboarding.invite.copy-failed": {
+    "defaultMessage": "Kunde inte kopiera länk"
+  },
   "servers.setup.onboarding.invite.retry": {
     "defaultMessage": "Försök igen"
   },
@@ -6040,15 +6001,6 @@
   },
   "settings.authorized-apps.title": {
     "defaultMessage": "Behöriga appar"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Medal provserver"
-  },
-  "settings.billing.charges.product.midas": {
-    "defaultMessage": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "defaultMessage": "Modrinth Hosting"
   },
   "settings.billing.title": {
     "defaultMessage": "Prenumerationer"
@@ -6191,6 +6143,9 @@
   "settings.profile.public-information.description": {
     "defaultMessage": "Din profilinformation är offentligt <profile-link>synlig på Modrinth</profile-link> och genom <docs-link>Modrinth API</docs-link>:et."
   },
+  "settings.profile.refresh": {
+    "defaultMessage": "Uppdatera profil"
+  },
   "settings.profile.save-error": {
     "defaultMessage": "Kunde inte att uppdatera profil"
   },
@@ -6202,6 +6157,9 @@
   },
   "settings.profile.sign-in-required.title": {
     "defaultMessage": "Modrinth-konto krävs"
+  },
+  "settings.profile.username.change": {
+    "defaultMessage": "Byt användarnamn"
   },
   "settings.profile.username.description": {
     "defaultMessage": "Ett unikt versalkänsligt namn för att identifiera din profil."
@@ -6379,9 +6337,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Ange Modrinth-användarnamn"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Söker..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Kunde inte uppdatera inbjudningslänken"
@@ -6925,6 +6880,12 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Avvisa alla"
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Läs mer"
+  },
+  "unknown-file-warning-modal.dont-install": {
+    "defaultMessage": "Installera inte"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Visa inte den här varningen igen"

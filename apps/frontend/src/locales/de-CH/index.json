@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} abhängig von {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# Tag} other {# Tage}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# Stunde} other {# Stunden}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# Minute} other {# Minuten}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "{name} im Diagramm ausblenden"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Deine Projekte"
   },
-  "analytics.query.filter.add": {
-    "message": "Filter hinzufügen"
-  },
   "analytics.query.label.breakdown": {
     "message": "Aufschlüsselung:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Ausgewählter Bereich"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# Tag} other {# Tage}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# Stunde} other {# Stunden}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# Minute} other {# Minuten}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Keine übereinstimmenden Analytics-Zeilen"
@@ -1259,9 +1238,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Änderungen der Version"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Versionsnummer"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Die Versionsnummer unterscheidet diese bestimmte Version von anderen."
   },
@@ -1854,7 +1830,7 @@
     "message": "Du hast dein Auszahlungslimit von <b>{withdrawLimit}</b> aufgebraucht. Du musst ein Steuerformular ausfüllen, um merh abzuheben."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Du bist berechtigt für {roles}. Verknüpfe dein Discord-Konto über Modrinth und wir synchronisieren sie automatisch."
+    "message": "Du kannst auf Discord die {count, plural, one {Rolle} other {Rollen}} {roles} erhalten. Verknüpfe dein Discord-Konto über Modrinth und wir synchronisieren sie automatisch."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discord verknüpfen"
@@ -2030,9 +2006,6 @@
   "dashboard.revenue.available-now": {
     "message": "Jetzt verfügbar"
   },
-  "dashboard.revenue.balance": {
-    "message": "Guthaben"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Geschätzte Einnahmen können sich bis zur verfügbarmachung ändern."
   },
@@ -2056,6 +2029,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Ausgezahlt"
+  },
+  "dashboard.revenue.title": {
+    "message": "Einnahmen"
   },
   "dashboard.revenue.tos": {
     "message": "Durch das hochladen von Projekten auf Modrinth, und das abheben von Geld von deinem Konto, stimmst du den <terms-link>Bedingungen des Rewards-Programm</terms-link> zu. Erfahre mehr über das <info-link>Reward-Programm</info-link>."
@@ -2228,23 +2204,14 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Bitte Steuerformular ausfüllen"
   },
-  "discover.install.back-to-server": {
-    "message": "Zurück zum Server"
+  "discover.filters.show-results": {
+    "message": "{count, plural, one {# Ergebnis} other {# Ergebnisse}} anzeigen"
   },
-  "discover.install.back-to-setup": {
-    "message": "Zurück zur Einrichtung"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Reset abbrechen"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Keine Serverwelt ist zur installation verfügbar."
+  "discover.filters.show-results-uncounted": {
+    "message": "Ergebnisse anzeigen"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Dieser Inhaltstyp kann nicht über Entdecken auf einem Server installiert werden."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "Inhalte für die Installation nach dem Zurücksetzen auswählen"
   },
   "discover.seo.description": {
     "message": "Durchsuche und durchstöbere Tausende von Minecraft-{projectType} auf Modrinth mit sofortigen, präzisen Suchergebnissen. Unsere Filter helfen dir, schnell die besten Minecraft-{projectType} zu finden."
@@ -3002,9 +2969,6 @@
   "layout.nav.search": {
     "message": "Suche"
   },
-  "layout.nav.switch-account": {
-    "message": "Konto wechseln"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Konto konnte nicht gewechselt werden. Bitte versuche es erneut."
   },
@@ -3091,9 +3055,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Keine KI-generierten Dateien gefunden."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "TR ausschließen"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Aktivieren, um die Belegung zu ändern."
@@ -3203,9 +3164,6 @@
   "moderation.keybinds.transfer.too-large": {
     "message": "Diese Tastenbelegungen überschreiten den verfügbaren Platz in deinen gespeicherten Moderationseinstellungen. Verringere die Anzahl eigener Belegungen und versuche es erneut."
   },
-  "moderation.moderate": {
-    "message": "Moderieren"
-  },
   "moderation.page.delphi-rules": {
     "message": "Delphi-Regeln"
   },
@@ -3305,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "Einstellungen durchsuchen…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Technische Überprüfung"
+  },
   "moderation.settings.theme-border": {
     "message": "Orange des Farbschemas (25 % Deckkraft)"
   },
   "moderation.settings.theme-default": {
     "message": "Orange des Farbschemas"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Design lila"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} pro Stapel"
@@ -3688,6 +3652,15 @@
   },
   "organization.projects.none-with-create-prompt": {
     "message": "Diese Organisation hat noch keine Projekte. Möchtest du <create-link>eins erstellen</create-link>?"
+  },
+  "organization.settings.back-to-organization-page": {
+    "message": "Zurück zur Organisationsseite"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Organisation bearbeiten"
+  },
+  "organization.settings.organization-page": {
+    "message": "Organisationsseite"
   },
   "project-member-header.error-decline": {
     "message": "Ablehnen der Team-Einladung fehlgeschlagen"
@@ -5225,18 +5198,6 @@
   "search.filter.game-version-shader-message": {
     "message": "Shaderpakete für ältere Versionen funktionieren höchstwahrscheinlich auch auf neueren Versionen mit nur kleineren Problemen."
   },
-  "search.filter.locked.server": {
-    "message": "Vom Server bereitgestellt"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Spielversion vom Server bereitgestellt"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader vom Server bereitgestellt"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Mit Server synchronisieren"
-  },
   "servers.manage.content.title": {
     "message": "Inhalt - {serverName} - Modrinth"
   },
@@ -5338,6 +5299,12 @@
   },
   "settings.account.email.action.save": {
     "message": "E-Mail speichern"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Wir haben einen Bestätigungslink an {email} gesendet. Deine E-Mail-Adresse wird geändert, sobald du ihn öffnest."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Überprüfe dein Postfach"
   },
   "settings.account.email.field.label": {
     "message": "E-Mail-Adresse"
@@ -5696,8 +5663,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Diese App steht in keiner Verbindung zu Modrinth, trotz ihres Namens."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Zurück zu den Abrechnungseinstellungen"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Deine Abbuchungen konnten nicht geladen werden."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Abbuchungen werden geladen..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Keine Abbuchungen"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Hier erscheinen deine Abbuchungen für das ausgewählte Jahr."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Letzter Monat"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Dieser Monat"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Erneut versuchen"
+  },
   "settings.billing.charges.title": {
-    "message": "Vergangene Abbuchungen"
+    "message": "Abbuchungen"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Alle Abbuchungen ansehen"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Alle Jahre"
   },
   "settings.billing.expires": {
     "message": "Läuft ab am {date}"
@@ -5710,6 +5707,9 @@
   },
   "settings.billing.interval.year": {
     "message": "Jahr"
+  },
+  "settings.billing.load-error": {
+    "message": "Einige Abrechnungsinformationen konnten nicht geladen werden."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Werbefreies Surfen auf modrinth.com und der Modrinth App"
@@ -5795,6 +5795,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} Geteilte CPUs (Spitzenlasten von bis zu {bursts} CPUs)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Inaktiv"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Für dieses Abonnoment konnte kein verknüpfter Server gefunden werden. Dafür kann es verschiedene Gründe geben. Wenn du deinen Server gerade erst gekauft hast, ist dies normal. Es kann bis zu einer Stunde dauern, bist dein Server bereitgestellt ist. Falls du diesen Server bereits vor einiger Zeit erworben hast, wurde er wahrscheinlich inzwischen gesperrt. Sollte dies nicht das sein, was du erwartet hast, wende dich bitte an den Modrinth Support mit den folgenden Informationen:"
   },
@@ -5846,6 +5849,9 @@
   "settings.billing.resubscribe": {
     "message": "Erneut abonnieren"
   },
+  "settings.billing.retry": {
+    "message": "Erneut versuchen"
+  },
   "settings.billing.since": {
     "message": "Seit dem {date}"
   },
@@ -5860,6 +5866,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Wechselt am {date} zur {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} Abrechnung"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Du hast keine anstehenden Abbuchungen."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Anstehende Abbuchungen"
   },
   "settings.billing.update-method": {
     "message": "Methode aktualisieren"

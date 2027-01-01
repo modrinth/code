@@ -272,6 +272,19 @@ impl PayoutRestriction {
     }
 }
 
+/// Why a payout restriction was applied.
+#[derive(
+    Serialize, Deserialize, Clone, Eq, PartialEq, Debug, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case", tag = "type")]
+pub enum PayoutRestrictionReason {
+    /// Automatically applied because the user logged in from a restricted
+    /// country, region, or locale.
+    RestrictedCountry,
+    /// Applied manually by a moderator, with the reason they provided.
+    Manual { who: UserId, because: String },
+}
+
 #[derive(Serialize, Deserialize, Clone, utoipa::ToSchema)]
 pub struct PayoutMethod {
     pub id: String,

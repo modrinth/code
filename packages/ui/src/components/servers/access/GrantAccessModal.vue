@@ -1,10 +1,5 @@
 <template>
-	<NewModal
-		ref="modal"
-		:header="formatMessage(messages.header)"
-		width="min(34rem, calc(100vw - 2rem))"
-		max-width="34rem"
-	>
+	<NewModal ref="modal" :header="formatMessage(messages.header)" width="34rem" max-width="34rem">
 		<div class="flex flex-col gap-6">
 			<div class="flex flex-col gap-2">
 				<label class="font-semibold text-contrast" for="grant-access-target">
@@ -223,10 +218,6 @@ const messages = defineMessages({
 		id: 'servers.grant-access-modal.target.no-suggestions',
 		defaultMessage: 'No matching users found.',
 	},
-	searching: {
-		id: 'servers.grant-access-modal.target.searching',
-		defaultMessage: 'Searching...',
-	},
 	targetHelp: {
 		id: 'servers.grant-access-modal.target.help',
 		defaultMessage: 'Do not use their Minecraft username.',
@@ -339,7 +330,7 @@ const grantPermissionTooltip = computed(() => {
 })
 const targetLookupMessage = computed(() =>
 	usesRemoteLookup.value && targetLookupStatus.value !== 'loaded'
-		? formatMessage(messages.searching)
+		? formatMessage(commonMessages.searchingLabel)
 		: formatMessage(messages.noSuggestions),
 )
 const inviteSuggestions = computed(() => {

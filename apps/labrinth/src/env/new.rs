@@ -73,6 +73,8 @@ pub struct ProjectFlags {
     /// Maximum total bytes of string data in a single rule script value,
     /// including strings nested in arrays and maps.
     pub script_max_string_bytes: usize,
+    /// Maximum operations per rule script evaluation.
+    pub script_max_operations: NonZero<u64>,
 }
 
 impl Default for ProjectFlags {
@@ -89,6 +91,7 @@ impl Default for ProjectFlags {
             inference_requests_limit: NonZero::new(20).unwrap(),
             inference_requests_window: Duration::from_secs(3600),
             script_max_string_bytes: 16 * 1024 * 1024,
+            script_max_operations: NonZero::new(100_000_000).unwrap(),
         }
     }
 }

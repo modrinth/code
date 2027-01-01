@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Il link {linkField, select, issues {all'issue tracker} source {al codice sorgente} wiki {alla wiki} discord {dell'invito a Discord} site {al sito web} store {al negozio} license {della licenza} description {della descrizione} patreon {a Patreon} bmac {a Buy Me a Coffee} paypal {a PayPal} github {a GitHub Sponsors} kofi {a Ko-fi} other {alla donazione}} non è stato verificato. Controlla che sia corretto e accessibile."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Non è stato possibile verificare l'issue tracker. Controlla che sia accessibile e che gli utenti possano creare problemi."
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Controlla i link"
   },
@@ -420,7 +423,7 @@
     "defaultMessage": "È necessaria almeno un'immagine per dimostrare il contenuto del pacchetto di risorse, a meno che contenga solo audio o traduzioni. In tal caso, seleziona il tag appropriato."
   },
   "nags.upload-gallery-image.description-shader": {
-    "defaultMessage": "Sono necessarie almeno tre immagini per dimostrare le shader in vari ambienti, situazioni e condizioni."
+    "defaultMessage": "Sono necessarie almeno tre immagini per dimostrare gli shader in vari ambienti, situazioni e condizioni."
   },
   "nags.upload-gallery-image.title": {
     "defaultMessage": "Carica un'immagine"

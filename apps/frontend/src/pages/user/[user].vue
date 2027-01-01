@@ -1,22 +1,29 @@
 <template>
 	<ProjectCreateModal ref="projectCreateModal" />
 	<CollectionCreateModal ref="collectionCreateModal" />
-	<UserProfilePageLayout
-		:user-id="userId"
-		:project-type="projectType"
-		:display-mode="cosmetics.searchDisplayMode.user"
-		:sidebar-position="cosmetics.leftContentLayout ? 'left' : 'right'"
-		:site-url="config.public.siteUrl"
-		:on-create-project="openProjectCreateModal"
-		:on-create-collection="openCollectionCreateModal"
+	<div
+		:class="{
+			'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
+				!auth.user,
+		}"
 	>
-		<template v-if="showCreatorStats" #header-details="{ user }">
-			<CreatorStatusStats :id="user.id" kind="user" class="!mt-0 !text-base" />
-		</template>
-		<template #sidebar>
-			<AdPlaceholder v-if="!auth.user" />
-		</template>
-	</UserProfilePageLayout>
+		<UserProfilePageLayout
+			:user-id="userId"
+			:project-type="projectType"
+			:display-mode="cosmetics.searchDisplayMode.user"
+			:sidebar-position="cosmetics.leftContentLayout ? 'left' : 'right'"
+			:site-url="config.public.siteUrl"
+			:on-create-project="openProjectCreateModal"
+			:on-create-collection="openCollectionCreateModal"
+		>
+			<template v-if="showCreatorStats" #header-details="{ user }">
+				<CreatorStatusStats :id="user.id" kind="user" class="!mt-0 !text-base" />
+			</template>
+			<template #sidebar>
+				<AdPlaceholder v-if="!auth.user" />
+			</template>
+		</UserProfilePageLayout>
+	</div>
 </template>
 
 <script setup lang="ts">

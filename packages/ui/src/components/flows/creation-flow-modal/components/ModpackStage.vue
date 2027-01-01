@@ -13,7 +13,7 @@
 			:no-options-message="
 				searchLoading
 					? formatMessage(commonMessages.loadingLabel)
-					: formatMessage(messages.noResultsFound)
+					: formatMessage(commonMessages.noResultsFoundLabel)
 			"
 			:disable-search-filter="true"
 			@search-input="(query) => handleSearch(query)"
@@ -82,10 +82,6 @@ const messages = defineMessages({
 	searchModpackPlaceholder: {
 		id: 'creation-flow.modal.modpack.search.placeholder',
 		defaultMessage: 'Search for modpack',
-	},
-	noResultsFound: {
-		id: 'creation-flow.modal.modpack.search.no-results',
-		defaultMessage: 'No results found',
 	},
 	importModpack: {
 		id: 'creation-flow.modal.modpack.action.import',

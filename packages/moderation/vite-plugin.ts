@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 export const moderationMessagesDirectory = fileURLToPath(
-	new URL('./src/data/messages/checklist/messages', import.meta.url),
+	new URL('./src/data/messages', import.meta.url),
 ).replaceAll('\\', '/')
 
 export default function moderationMessages() {

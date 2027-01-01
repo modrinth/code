@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} dipende su {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# giorno} other {# giorni}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# ora} other {# ore}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minuto} other {# minuti}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Nascondi {name} dal grafico"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "I tuoi progetti"
   },
-  "analytics.query.filter.add": {
-    "message": "Aggiungi filtro"
-  },
   "analytics.query.label.breakdown": {
     "message": "Suddivisione:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Intervallo selezionato"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# giorno} other {# giorni}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# ora} other {# ore}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minuto} other {# minuti}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Nessuna riga corrispondente"
@@ -1259,9 +1238,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Novità di versione"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Numero di versione"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Il numero di versione differenzia questa versione dalle altre."
   },
@@ -1548,7 +1524,7 @@
     "message": "Nome (A-Z)"
   },
   "dashboard.collections.sort.recently-created": {
-    "message": "Data di creazione"
+    "message": "Creazione"
   },
   "dashboard.collections.sort.recently-updated": {
     "message": "Ultima modifica"
@@ -1854,7 +1830,7 @@
     "message": "Hai consumato l'intero tuo limite di <b>{withdrawLimit}</b>. Dovrai compilare un modulo fiscale per prelevare di più."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Puoi rivendicare i seguenti ruoli: {roles}. Collega il tuo account Discord a Modrinth per sincronizzarli."
+    "message": "Puoi rivendicare {count, plural, one {il ruolo} other {i ruoli}} {roles} su Discord. Collega il tuo account a Modrinth per sincronizzarlo automaticamente."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Collega Discord"
@@ -2030,9 +2006,6 @@
   "dashboard.revenue.available-now": {
     "message": "Disponibile ora"
   },
-  "dashboard.revenue.balance": {
-    "message": "Bilancio"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Le entrate stimate potrebbero subire variazioni fino a quando saranno disponibili."
   },
@@ -2056,6 +2029,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Prelevati"
+  },
+  "dashboard.revenue.title": {
+    "message": "Guadagni"
   },
   "dashboard.revenue.tos": {
     "message": "Caricando progetti su Modrinth e prelevando denaro dal tuo account, accetti i <terms-link>termini del Programma Premi</terms-link>. Scopri di più sul <info-link>Programma Premi</info-link>."
@@ -2228,23 +2204,14 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Compila il modulo fiscale"
   },
-  "discover.install.back-to-server": {
-    "message": "Torna al server"
+  "discover.filters.show-results": {
+    "message": "Mostra {count, plural, one {# risultato} other {# risultati}}"
   },
-  "discover.install.back-to-setup": {
-    "message": "Torna alla configurazione"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Annulla ripristino"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Nessun mondo per server può essere installato."
+  "discover.filters.show-results-uncounted": {
+    "message": "Mostra risultati"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Questo tipo di contenuto non può essere installato da Esplora."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "Contenuti da installare dopo il ripristino"
   },
   "discover.seo.description": {
     "message": "Cerca ed esplora tra migliaia di {projectType} presenti su Modrinth attraverso ricerche rapide e accurate. I nostri filtri ti aiuteranno a trovare quello che fa al caso tuo."
@@ -3002,9 +2969,6 @@
   "layout.nav.search": {
     "message": "Cerca"
   },
-  "layout.nav.switch-account": {
-    "message": "Cambia account"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Impossibile cambiare account. Riprova più tardi."
   },
@@ -3091,9 +3055,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Nessun file generato dall'IA trovato."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "Escludi RT"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Attiva per modificare l'associazione."
@@ -3203,9 +3164,6 @@
   "moderation.keybinds.transfer.too-large": {
     "message": "Le scorciatoie superano lo spazio disponibile nelle impostazioni salvate. Riduci il numero di associazioni personalizzate e riprova."
   },
-  "moderation.moderate": {
-    "message": "Modera"
-  },
   "moderation.page.delphi-rules": {
     "message": "Oracolo di Delfi"
   },
@@ -3305,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "Cerca impostazioni…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Revisione tecnica"
+  },
   "moderation.settings.theme-border": {
     "message": "Tema arancione (opacità 25%)"
   },
   "moderation.settings.theme-default": {
     "message": "Tema arancione"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Tema viola"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} alla volta"
@@ -3688,6 +3652,15 @@
   },
   "organization.projects.none-with-create-prompt": {
     "message": "Questa organizzazione non ha alcun progetto. Vorresti <create-link>crearne uno</create-link>?"
+  },
+  "organization.settings.back-to-organization-page": {
+    "message": "Torna alla pagina dell'organizzazione"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Modifica organizzazione"
+  },
+  "organization.settings.organization-page": {
+    "message": "Pagina dell'organizzazione"
   },
   "project-member-header.error-decline": {
     "message": "Errore nel rifiutare l'invito al team"
@@ -4680,7 +4653,7 @@
     "message": "Numero di file"
   },
   "project.settings.permissions.sort.recently-edited": {
-    "message": "Modificati di recente"
+    "message": "Modifica"
   },
   "project.settings.permissions.sort.rejected": {
     "message": "Rifiutati"
@@ -4744,6 +4717,9 @@
   },
   "project.settings.tags.all-tags-selected-warning": {
     "message": "Hai selezionato tutti i {count} tag disponibili. Seleziona solo quelli che si applicano al tuo progetto."
+  },
+  "project.settings.tags.categories-description": {
+    "message": "Seleziona tutte le categorie che riflettano i temi o le funzioni del progetto."
   },
   "project.settings.tags.featured-tags": {
     "message": "Tag in evidenza"
@@ -5222,18 +5198,6 @@
   "search.filter.game-version-shader-message": {
     "message": "I pacchetti di shader per versioni più vecchie potrebbero funzionare anche su quelle più recenti, seppur con problemi minori."
   },
-  "search.filter.locked.server": {
-    "message": "Determinato dal server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "La versione del gioco è determinata dal server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Il loader è determinato dal server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sincronizza col server"
-  },
   "servers.manage.content.title": {
     "message": "Contenuto - {serverName} - Modrinth"
   },
@@ -5335,6 +5299,12 @@
   },
   "settings.account.email.action.save": {
     "message": "Salva"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Abbiamo inviato un link di conferma a {email}. L'email dell'account cambierà una volta aperto."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Controlla la posta in arrivo"
   },
   "settings.account.email.field.label": {
     "message": "Indirizzo email"
@@ -5693,8 +5663,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Questa app non è affiliata con Modrinth, nonostante il suo nome."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Torna alle impostazioni di fatturazione"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Impossibile caricare gli addebiti."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Caricamento addebiti..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Nessun addebito"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Gli addebiti dell'anno selezionato appariranno qui."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Mese scorso"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Questo mese"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Riprova"
+  },
   "settings.billing.charges.title": {
-    "message": "Addebiti precedenti"
+    "message": "Addebiti"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Vedi tutti gli addebiti"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Tutti gli anni"
   },
   "settings.billing.expires": {
     "message": "Scade: {date}"
@@ -5707,6 +5707,9 @@
   },
   "settings.billing.interval.year": {
     "message": "anno"
+  },
+  "settings.billing.load-error": {
+    "message": "Alcune informazioni non sono state caricate."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Niente pubblicità su modrinth.com e nella Modrinth App"
@@ -5792,6 +5795,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} CPU condivise (Supercarica fino a {bursts} CPU)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Inattivo"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Non è stato trovato un server collegato a questo abbonamento. Ci sono alcune possibili spiegazioni: se lo hai appena acquistato, è normale, potrebbe volerci fino a un'ora prima che sia pronto all'uso. Altrimenti, il server potrebbe essere stato sospeso. Se questo non è ciò che ti aspettavi, contatta il supporto di Modrinth fornendo le seguenti informazioni:"
   },
@@ -5843,6 +5849,9 @@
   "settings.billing.resubscribe": {
     "message": "Riabbonati"
   },
+  "settings.billing.retry": {
+    "message": "Riprova"
+  },
   "settings.billing.since": {
     "message": "Dal: {date}"
   },
@@ -5857,6 +5866,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Passerà al piano {interval, select, monthly {mensile} yearly {annuale} other {{interval}}} il {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Non hai prossimi addebiti."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Prossimi addebiti"
   },
   "settings.billing.update-method": {
     "message": "Aggiorna metodo"
@@ -6201,7 +6216,7 @@
     "message": "Il progetto è uscito dalla coda di revisione tecnica in quanto tutte le tracce in attesa sono state risolte."
   },
   "thread.message.tech-review-failed": {
-    "message": "ha completato la revisione tecnica e segnato il progetto come bocciato con {safe} e {unsafe} problemi sicuri e non sicuri revisionati."
+    "message": "ha completato la revisione tecnica e segnato il progetto come bocciato con problemi sicuri: {safe}; non sicuri: {unsafe} revisionati."
   },
   "thread.message.tech-review-passed": {
     "message": "ha completato la revisione tecnica e segnato il progetto come promosso con {safe, plural, one {# problema sicuro revisionato} other {# problemi sicuri revisionati}}."

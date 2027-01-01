@@ -1,9 +1,12 @@
 import { invoke } from '@tauri-apps/api/core'
 
+import { useSidebarSize } from '@/app/shell/sidebar/sidebar-size'
+
 export async function init_ads_window(overrideShown = false) {
 	return await invoke('plugin:ads|init_ads_window', {
 		overrideShown,
 		dpr: window.devicePixelRatio,
+		size: useSidebarSize().adSize.value,
 	})
 }
 

@@ -15,9 +15,9 @@ use temporalio_macros::{workflow, workflow_methods};
 use temporalio_sdk::{WorkflowContext, WorkflowResult};
 
 use super::{
-    ACTIVITY_ATTEMPTS, ACTIVITY_TIMEOUT, PROJECT_FLAG_TASK_QUEUE,
-    ProjectFlagActivities, activity_options, image_scan,
-    scan_cache::rules_input_hash,
+    ACTIVITY_ATTEMPTS, ACTIVITY_HEARTBEAT_TIMEOUT, ACTIVITY_TIMEOUT,
+    PROJECT_FLAG_TASK_QUEUE, ProjectFlagActivities, activity_options,
+    image_scan, scan_cache::rules_input_hash,
 };
 use crate::database::models::project_flag_item::DecisionQuestion;
 use crate::models::v3::ids::ProjectId;
@@ -76,6 +76,26 @@ pub async fn scan(temporal: &TemporalClient, input: AiScanInput) -> Result<()> {
         .context("waiting for project flag AI scan workflow")
 }
 
+pub(super) async fn scan_project_questions<W>(
+    ctx: &WorkflowContext<W>,
+    project_id: ProjectId,
+    questions: &[DecisionQuestion],
+    maximum_attempts: u32,
+) -> WorkflowResult<()> {
+    let input = AiScanInput::new(project_id, questions);
+    ctx.execute_activity(
+        ProjectFlagActivities::scan_questions,
+        input,
+        activity_options(
+            ACTIVITY_TIMEOUT,
+            ACTIVITY_HEARTBEAT_TIMEOUT,
+            maximum_attempts,
+        ),
+    )
+    .await?;
+    Ok(())
+}
+
 #[workflow]
 #[derive(Default)]
 pub struct ProjectFlagAiScanWorkflow;
@@ -87,16 +107,17 @@ impl ProjectFlagAiScanWorkflow {
         ctx: &mut WorkflowContext<Self>,
         input: AiScanInput,
     ) -> WorkflowResult<()> {
-        let (images, text) = futures::join!(
+        let (images, text) = temporalio_sdk::workflows::join!(
             image_scan::scan_project_images(
                 ctx,
                 input.project_id,
                 ACTIVITY_ATTEMPTS,
             ),
-            ctx.execute_activity(
-                ProjectFlagActivities::scan_questions,
-                input.clone(),
-                activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
+            scan_project_questions(
+                ctx,
+                input.project_id,
+                &input.questions,
+                ACTIVITY_ATTEMPTS,
             ),
         );
         images?;

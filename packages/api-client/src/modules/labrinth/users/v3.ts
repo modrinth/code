@@ -38,6 +38,21 @@ export class LabrinthUsersV3Module extends AbstractModule {
 	}
 
 	/**
+	 * Get multiple users by ID or username. Moderators also receive each user's
+	 * moderation notes, lock and restriction. Unknown users are omitted.
+	 *
+	 * GET /v3/users?ids=[...]
+	 */
+	public async getMultiple(idsOrUsernames: string[]): Promise<Labrinth.Users.v3.User[]> {
+		return this.client.request<Labrinth.Users.v3.User[]>('/users', {
+			api: 'labrinth',
+			version: 3,
+			method: 'GET',
+			params: { ids: JSON.stringify(idsOrUsernames) },
+		})
+	}
+
+	/**
 	 * Get a user's account preferences. The authenticated user may access their
 	 * own preferences, while moderators may access another user's preferences.
 	 *

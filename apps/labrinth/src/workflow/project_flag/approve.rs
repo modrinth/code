@@ -31,8 +31,9 @@ use temporalio_sdk::{
 use xredis::RedisPool;
 
 use super::{
+    ACTIVITY_HEARTBEAT_TIMEOUT, LONG_ACTIVITY_HEARTBEAT_TIMEOUT,
     PROJECT_FLAG_TASK_QUEUE, ProjectFlagActivities, ReconcileRulesInput,
-    image_scan, text_scan,
+    heartbeat, image_scan, text_scan,
 };
 use crate::{
     database::{PgPool, PgTransaction, ReadOnlyPgPool, models::DBProjectId},
@@ -60,7 +61,7 @@ pub enum ScheduledOutcome {
 }
 
 impl ScheduledOutcome {
-    fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Approved => "approved",
             Self::Withheld => "withheld",
@@ -472,6 +473,7 @@ impl ApplyScheduledOutcomeWorkflow {
                 (),
                 super::activity_options(
                     super::ACTIVITY_TIMEOUT,
+                    ACTIVITY_HEARTBEAT_TIMEOUT,
                     OUTCOME_ACTIVITY_ATTEMPTS,
                 ),
             )
@@ -481,7 +483,7 @@ impl ApplyScheduledOutcomeWorkflow {
             ruleset_id,
             outcome_due: true,
         };
-        let (images, text) = futures::join!(
+        let (images, text) = temporalio_sdk::workflows::join!(
             image_scan::scan_project_images(
                 ctx,
                 project_id,
@@ -501,6 +503,7 @@ impl ApplyScheduledOutcomeWorkflow {
                 input.clone(),
                 super::activity_options(
                     super::LONG_ACTIVITY_TIMEOUT,
+                    LONG_ACTIVITY_HEARTBEAT_TIMEOUT,
                     OUTCOME_ACTIVITY_ATTEMPTS,
                 ),
             )
@@ -511,6 +514,7 @@ impl ApplyScheduledOutcomeWorkflow {
                 input,
                 super::activity_options(
                     super::ACTIVITY_TIMEOUT,
+                    ACTIVITY_HEARTBEAT_TIMEOUT,
                     OUTCOME_ACTIVITY_ATTEMPTS,
                 ),
             )
@@ -536,9 +540,15 @@ impl ScheduledOutcomeActivities {
     #[activity]
     pub async fn schedule_outcome(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<(), ActivityError> {
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Starting)
+                .with_project(input.project_id),
+        )
+        .await?;
         crate::routes::v3::projects::mutation::update_scheduled_outcome(
             input.project_id.into(),
             &self.pool,
@@ -548,6 +558,12 @@ impl ScheduledOutcomeActivities {
         )
         .await
         .map_err(ActivityError::from)?;
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Publishing)
+                .with_project(input.project_id),
+        )
+        .await?;
         crate::routes::v3::projects::mutation::publish_automatic_review_search_update(
             input.project_id.into(),
             &self.pool,

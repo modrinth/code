@@ -4,8 +4,6 @@ import {
 	ArrowLeftRightIcon,
 	CircleAlertIcon,
 	DownloadIcon,
-	EyeIcon,
-	EyeOffIcon,
 	HammerIcon,
 	PencilIcon,
 	SaveIcon,
@@ -21,9 +19,10 @@ import AutoLink from '#ui/components/base/AutoLink.vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import BulletDivider from '#ui/components/base/BulletDivider.vue'
 import { Button } from '#ui/components/base/buttons'
-import Chips from '#ui/components/base/Chips.vue'
 import Combobox from '#ui/components/base/Combobox.vue'
+import ComboboxSnapshotToggle from '#ui/components/base/ComboboxSnapshotToggle.vue'
 import PaperChannelBadge from '#ui/components/base/PaperChannelBadge.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import ConfirmLeaveModal from '#ui/components/modal/ConfirmLeaveModal.vue'
 import { useDebugLogger } from '#ui/composables/debug-logger'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
@@ -527,10 +526,6 @@ const messages = defineMessages({
 		id: 'installation-settings.loader-version',
 		defaultMessage: '{loader} version',
 	},
-	searchGameVersionPlaceholder: {
-		id: 'installation-settings.search-game-version',
-		defaultMessage: 'Search game version...',
-	},
 	savingLabel: {
 		id: 'installation-settings.saving',
 		defaultMessage: 'Saving...',
@@ -851,11 +846,10 @@ const messages = defineMessages({
 							<span class="font-semibold text-contrast">
 								{{ formatMessage(commonMessages.platformLabel) }}
 							</span>
-							<Chips
+							<SegmentedControl
 								v-model="form.selectedPlatform.value"
 								:items="availablePlatforms"
 								:format-label="formatLoaderLabel"
-								:capitalize="false"
 								:disabled-items="platformDisabledItems"
 								:disabled-tooltip="platformDisabledTooltip"
 								:aria-label="formatMessage(messages.selectPlatformAriaLabel)"
@@ -873,7 +867,7 @@ const messages = defineMessages({
 								searchable
 								sync-with-selection
 								:placeholder="formatMessage(commonMessages.selectVersionPlaceholder)"
-								:search-placeholder="formatMessage(messages.searchGameVersionPlaceholder)"
+								:search-placeholder="formatMessage(commonMessages.searchGameVersionPlaceholder)"
 								:display-value="
 									form.selectedGameVersion.value ||
 									formatMessage(commonMessages.selectVersionPlaceholder)
@@ -883,21 +877,11 @@ const messages = defineMessages({
 								@option-hover="ctx.onGameVersionHover?.($event)"
 							>
 								<template v-if="form.hasSnapshots.value" #dropdown-footer>
-									<button
+									<ComboboxSnapshotToggle
+										v-model="form.showSnapshots.value"
 										v-tooltip="ctx.isBusy.value ? ctx.busyMessage?.value : undefined"
-										class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
 										:disabled="ctx.isBusy.value"
-										@mousedown.prevent
-										@click="form.showSnapshots.value = !form.showSnapshots.value"
-									>
-										<EyeOffIcon v-if="form.showSnapshots.value" class="size-4" />
-										<EyeIcon v-else class="size-4" />
-										{{
-											form.showSnapshots.value
-												? formatMessage(commonMessages.hideSnapshotsButton)
-												: formatMessage(commonMessages.showAllVersionsButton)
-										}}
-									</button>
+									/>
 								</template>
 							</Combobox>
 						</div>

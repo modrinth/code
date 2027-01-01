@@ -16,9 +16,9 @@ use xredis::RedisPool;
 
 pub use super::project_flag_attribution::FlagAttributionGroup;
 use super::project_flag_attribution::load_attributions;
+pub(crate) use super::project_flag_files::{FileScanProgress, ProjectScanFile};
 use super::project_flag_files::{
-    ProjectScanFile, load_project_files, match_copyright_archives,
-    scan_project_files,
+    load_project_files, match_copyright_archives, scan_project_files,
 };
 
 use crate::{
@@ -40,6 +40,7 @@ use crate::{
         organizations::Organization,
         projects::{Project, Version},
         teams::TeamMember,
+        thread_issues::ThreadIssue,
         threads::ThreadMessage,
         users::{DELETED_USER, User, UserRestriction},
         v3::disclosures::ProjectDisclosureData,
@@ -47,7 +48,7 @@ use crate::{
     routes::internal::moderation::tech_review::{
         FlaggedProject, user_flagged_projects,
     },
-    util::http::HTTP_CLIENT,
+    util::http::{HTTP_CLIENT, ResponseExt as _},
     util::{error::Context, rhai::regex as rhai_regex},
     workflow::project_flag::{
         image_scan::ProjectImageSource, scan_cache::ProjectFlagScanKind,
@@ -193,6 +194,8 @@ pub struct FlagContext {
     /// deleted user.
     pub users: HashMap<ariadne::ids::UserId, FlagUser>,
     pub organization: Option<FlagOrganization>,
+    /// Archive entry paths by project file ID, relative to the archive artifact.
+    pub archives: BTreeMap<String, Vec<String>>,
     pub scanned_files: Vec<ScannedFile>,
     /// Copyright archives containing files identical to project files,
     /// including files nested inside archives.
@@ -278,6 +281,8 @@ pub struct ProjectWithThread {
     pub project: Project,
     /// Messages on the project's moderation thread.
     pub thread_messages: Vec<ThreadMessage>,
+    /// Issues raised on the project's moderation thread.
+    pub thread_issues: Vec<ThreadIssue>,
 }
 
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
@@ -344,7 +349,9 @@ async fn fetch_shared_instances_blacklist(
         .bearer_auth(&ENV.SHARED_INSTANCES_KEY)
         .send()
         .await
-        .and_then(reqwest::Response::error_for_status)
+        .context("fetching shared instances blacklist status")?
+        .error_for_status_ext()
+        .await
         .context("fetching shared instances blacklist status")?
         .json::<SharedInstancesBlacklist>()
         .await
@@ -567,7 +574,7 @@ impl ProjectFlagEngine {
         rhai.set_max_modules(128);
         rhai.set_max_expr_depths(64, 64);
         rhai.disable_symbol("eval"); // eval considered evil
-        rhai.set_max_operations(1_000_000);
+        rhai.set_max_operations(config.script_max_operations.get());
         rhai.set_max_call_levels(64);
         rhai.set_max_string_size(config.script_max_string_bytes);
         rhai.set_max_array_size(10_000);
@@ -849,26 +856,36 @@ impl ProjectFlagEngine {
             .collect::<Vec<_>>();
         owned_thread_ids.sort_unstable_by_key(|id| id.0);
         owned_thread_ids.dedup();
-        let project_thread_messages =
+        let project_threads =
             DBThread::get_many(&owned_thread_ids, &*self.ro_pool)
                 .await
                 .context("fetching owner project threads for flag evaluation")?
                 .into_iter()
                 .map(|thread| {
-                    (
-                        thread.id,
-                        thread
-                            .messages
-                            .into_iter()
-                            .map(|message| ThreadMessage {
-                                id: message.id.into(),
-                                author_id: message.author_id.map(Into::into),
-                                body: message.body,
-                                created: message.created,
-                                hide_identity: message.hide_identity,
-                            })
-                            .collect::<Vec<_>>(),
-                    )
+                    let messages = thread
+                        .messages
+                        .into_iter()
+                        .map(|message| ThreadMessage {
+                            id: message.id.into(),
+                            author_id: message.author_id.map(Into::into),
+                            body: message.body,
+                            created: message.created,
+                            hide_identity: message.hide_identity,
+                        })
+                        .collect::<Vec<_>>();
+                    let issues = thread
+                        .issues
+                        .into_iter()
+                        .map(|issue| ThreadIssue {
+                            id: issue.id.into(),
+                            created_by: issue.created_by.map(Into::into),
+                            created_at: issue.created_at,
+                            why: issue.why,
+                            facets: issue.facets,
+                            verdict: issue.verdict,
+                        })
+                        .collect::<Vec<_>>();
+                    (thread.id, (messages, issues))
                 })
                 .collect::<HashMap<_, _>>();
         let mut user_projects = HashMap::<_, Vec<ProjectWithThread>>::new();
@@ -876,13 +893,13 @@ impl ProjectFlagEngine {
             if let Some((thread_id, project)) =
                 owned_projects.get(&DBProjectId(row.id))
             {
+                let (thread_messages, thread_issues) =
+                    project_threads.get(thread_id).cloned().unwrap_or_default();
                 user_projects.entry(row.user_id).or_default().push(
                     ProjectWithThread {
                         project: project.clone(),
-                        thread_messages: project_thread_messages
-                            .get(thread_id)
-                            .cloned()
-                            .unwrap_or_default(),
+                        thread_messages,
+                        thread_issues,
                     },
                 );
             }
@@ -997,6 +1014,7 @@ impl ProjectFlagEngine {
                         members,
                     },
                     organization,
+                    archives: BTreeMap::new(),
                     scanned_files: Vec::new(),
                     copyright_matches: Vec::new(),
                     versions: versions.remove(&id).unwrap_or_default(),
@@ -1262,6 +1280,7 @@ impl ProjectFlagEngine {
         mut context: FlagContext,
         files: &[ProjectScanFile],
         patterns: &BTreeMap<PatternName, Regex>,
+        progress: Option<&FileScanProgress>,
     ) -> Result<FlagContext> {
         let scan = scan_project_files(
             files,
@@ -1269,8 +1288,10 @@ impl ProjectFlagEngine {
             self.file_host.as_ref(),
             &self.downloads,
             &self.scanner_config.archive_scan,
+            progress,
         )
         .await?;
+        context.archives = scan.archives;
         context.copyright_matches =
             match_copyright_archives(&scan.hashed_files, &self.ro_pool).await?;
         context.scanned_files = scan.scanned_files;
@@ -1319,7 +1340,7 @@ impl ProjectFlagEngine {
                 if scan_error.is_some()
                     && matches!(
                         name.as_str(),
-                        "scanned_files" | "copyright_matches"
+                        "scanned_files" | "copyright_matches" | "archives"
                     )
                 {
                     continue;
@@ -1391,6 +1412,7 @@ impl ProjectFlagEngine {
                         context.clone(),
                         &files,
                         &call.scan_files_for,
+                        None,
                     )
                     .await
                 {

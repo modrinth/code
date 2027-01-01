@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Inspecionar detalhes"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Abrir instância"
-  },
   "app.action-bar.install.retry": {
     "message": "Tentar novamente"
   },
@@ -260,6 +257,9 @@
   "app.browse.back-to-instance": {
     "message": "Voltar à instância"
   },
+  "app.browse.breadcrumb.hosting": {
+    "message": "Hospedagem"
+  },
   "app.browse.discover-project-type": {
     "message": "Descobrir {projectType}"
   },
@@ -298,9 +298,6 @@
   },
   "app.browse.server-instance-content-warning": {
     "message": "Adicionar conteúdo pode impedir que você entre neste servidor. Qualquer conteúdo que você adicionar será removido quando o conteúdo do servidor gerenciado for atualizado."
-  },
-  "app.browse.server.installing": {
-    "message": "Instalando"
   },
   "app.content-install.no-compatible-versions": {
     "message": "Nenhuma versão disponível corresponde a {compatibilityLabel}. Selecione uma versão para instalar mesmo assim. As dependências não serão instaladas automaticamente."
@@ -347,9 +344,6 @@
   "app.download-manager.canceling": {
     "message": "Cancelando instalação…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Limpar tudo"
-  },
   "app.download-manager.clear-completed": {
     "message": "Limpar todas as tarefas concluídas"
   },
@@ -380,11 +374,14 @@
   "app.download-manager.modpack-installation": {
     "message": "Instalação do pacote de mods"
   },
-  "app.download-manager.new-instance": {
-    "message": "Nova instância"
-  },
   "app.download-manager.no-tasks": {
     "message": "Nenhuma tarefa"
+  },
+  "app.download-manager.open-in-folder-label": {
+    "message": "Abrir na pasta: {title}"
+  },
+  "app.download-manager.open-instance-label": {
+    "message": "Abrir instância: {title}"
   },
   "app.download-manager.pause": {
     "message": "Pausar instalação"
@@ -443,9 +440,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Nome do pacote de mods"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Número da versão"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -476,6 +470,9 @@
   "app.features-settings.show-jump-in.title": {
     "message": "Mostrar acesso rápido"
   },
+  "app.features-settings.show-quickplay-tab.title": {
+    "message": "Mostrar aba de Partida Rápida nas instâncias"
+  },
   "app.features-settings.show-screenshots-tab.title": {
     "message": "Mostrar aba Capturas de Tela em instâncias"
   },
@@ -484,9 +481,6 @@
   },
   "app.features-settings.show-skin-selector.title": {
     "message": "Mostrar seletor de aparência na barra lateral"
-  },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Mostrar aba de Mundos nas instâncias"
   },
   "app.features-settings.sidebar.title": {
     "message": "Barra Lateral"
@@ -523,9 +517,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Nunca jogou"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Nova instância"
   },
   "app.home.jump-back-in.resize": {
     "message": "Arraste para redimensionar"
@@ -731,6 +722,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Conteúdo compartilhado"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Duplicar"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Duplicar"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Personalizar"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Aleatorizar"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Enviar"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Nome"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "Este pacote de mods já foi instalado na instância <bold>{instanceName}</bold>. Deseja mesmo duplicá-lo?"
   },
@@ -743,9 +752,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Instância"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "projeto"
-  },
   "app.instance.mods.freeze-content": {
     "message": "Congelar versão"
   },
@@ -756,13 +762,7 @@
     "message": "\"{name}\" foi adicionado"
   },
   "app.instance.mods.projects-were-added": {
-    "message": "{count} projetos foram adicionados"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Dê uma olhada nos projetos que estou usando no meu pacote de mods!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Compartilhando conteúdo do pacote de mods"
+    "message": "{count, plural, one {# projeto foi adicionado} other {# projetos foram adicionados}}"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "Adicionado com sucesso"
@@ -823,9 +823,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "Não conectado"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Trocar de conta"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Conta errada"
@@ -917,14 +914,14 @@
   "app.instance.tab.logs": {
     "message": "Registros"
   },
+  "app.instance.tab.quickplay": {
+    "message": "Partida Rápida"
+  },
   "app.instance.tab.screenshots": {
     "message": "Capturas de tela"
   },
   "app.instance.tab.share": {
     "message": "Compartilhar"
-  },
-  "app.instance.tab.worlds": {
-    "message": "Mundos"
   },
   "app.instance.worlds.add-server": {
     "message": "Adicionar servidor"
@@ -956,14 +953,17 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Jogo padrão"
   },
+  "app.instance.worlds.no-servers-description": {
+    "message": "Adicione um servidor pelo seu endereço ou navegue pelos servidores para começar."
+  },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "Nenhum servidor adicionado"
+  },
   "app.instance.worlds.no-worlds-description": {
-    "message": "Adicione um servidor ou explore para começar"
+    "message": "Os mundos para um jogador que você criar nesta instância aparecerão aqui."
   },
   "app.instance.worlds.no-worlds-heading": {
-    "message": "Nenhum servidor ou mundo adicionado"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Recarregando..."
+    "message": "Sem mundos ainda"
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Remover servidor"
@@ -989,8 +989,23 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Removendo {name}"
   },
+  "app.instance.worlds.search-servers-label": {
+    "message": "Buscar servidores"
+  },
+  "app.instance.worlds.search-servers-placeholder": {
+    "message": "Buscar {count, plural, one {# servidor} other {# servidores}}..."
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "Buscar mundos"
+  },
   "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Buscar {count} mundos..."
+    "message": "Buscar {count, plural, one {# mundo} other {# mundos}}..."
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "Mundos"
+  },
+  "app.instance.worlds.tabs-label": {
+    "message": "Tipos de Partida Rápida"
   },
   "app.java-detection.cancel": {
     "message": "Cancelar"
@@ -1061,23 +1076,29 @@
   "app.library.actions.label": {
     "message": "Ações da livraria"
   },
-  "app.library.filter.add": {
-    "message": "Adicionar filtro"
+  "app.library.drag.already-in-group": {
+    "message": "Já está neste grupo"
   },
-  "app.library.filter.clear": {
-    "message": "Limpar filtros"
+  "app.library.drag.duplicate-into-group": {
+    "message": "{count, plural, one {Duplicar para o grupo} other {Duplicar # instâncias para o grupo}}"
+  },
+  "app.library.drag.duplicate-to-group": {
+    "message": "Duplicar para o grupo"
+  },
+  "app.library.empty.available.description": {
+    "message": "Todas as instâncias compartilhadas que não estiverem instaladas neste dispositivo aparecerão aqui."
+  },
+  "app.library.empty.available.heading": {
+    "message": "Nenhuma instância compartilhada disponível"
+  },
+  "app.library.empty.description": {
+    "message": "Crie uma instância para começar a jogar."
+  },
+  "app.library.empty.heading": {
+    "message": "Nenhuma instância ainda"
   },
   "app.library.filter.game-version": {
     "message": "Versão do jogo"
-  },
-  "app.library.filter.install-state": {
-    "message": "Estado da Instalação"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Instalado"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Não instalado"
   },
   "app.library.filter.instance-type": {
     "message": "Tipo de instância"
@@ -1090,9 +1111,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "Servidor"
-  },
-  "app.library.filter.label": {
-    "message": "Filtrado por"
   },
   "app.library.filter.loader": {
     "message": "Carregador"
@@ -1124,20 +1142,11 @@
   "app.library.group-by.instance-type": {
     "message": "Tipo de instância"
   },
-  "app.library.group-by.label": {
-    "message": "Agrupado por"
-  },
   "app.library.group-by.loader": {
     "message": "Carregador"
   },
-  "app.library.group-by.none": {
-    "message": "Sem grupo"
-  },
   "app.library.group.actions.label": {
     "message": "Ações do grupo"
-  },
-  "app.library.group.collapse": {
-    "message": "Recolher grupo"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Adicionar ao grupo"
@@ -1148,9 +1157,6 @@
   "app.library.group.create.cancel": {
     "message": "Cancelar"
   },
-  "app.library.group.delete": {
-    "message": "Excluir grupo"
-  },
   "app.library.group.delete-description": {
     "message": "Instâncias nesse grupo serão desagrupadas."
   },
@@ -1160,14 +1166,14 @@
   "app.library.group.empty": {
     "message": "Arraste e solta para adicionar instâncias."
   },
-  "app.library.group.expand": {
-    "message": "Expandir grupo"
-  },
   "app.library.group.favorites": {
     "message": "Favoritos"
   },
   "app.library.group.instance.add": {
     "message": "Adicionar"
+  },
+  "app.library.group.instance.add-with-name": {
+    "message": "Adicionar {name}"
   },
   "app.library.group.instance.added": {
     "message": "Adicionado"
@@ -1187,11 +1193,8 @@
   "app.library.group.instances-modal.title": {
     "message": "Adicionar instâncias a \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Mover grupo para baixo"
-  },
-  "app.library.group.move-up": {
-    "message": "Mover grupo para cima"
+  "app.library.group.instances-modal.title-ungrouped": {
+    "message": "Adicionar instâncias a \"Sem grupo\""
   },
   "app.library.group.name": {
     "message": "Nome do grupo"
@@ -1208,9 +1211,6 @@
   "app.library.group.name-too-long": {
     "message": "Nomes de grupos não podem conter mais que {maxLength} caracteres."
   },
-  "app.library.group.new": {
-    "message": "Novo grupo"
-  },
   "app.library.group.no-instances-found": {
     "message": "Nenhuma instância encontrada"
   },
@@ -1219,9 +1219,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Buscar instância"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Desagrupado"
   },
   "app.library.group.unknown": {
     "message": "Grupo desconhecido"
@@ -1242,7 +1239,7 @@
     "message": "Excluir"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Duplicar instância"
+    "message": "Duplicar"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Ocultar da biblioteca"
@@ -1261,6 +1258,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Remover do grupo"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Configurações"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Mostrar na biblioteca"
@@ -1295,11 +1295,11 @@
   "app.library.instance.loading": {
     "message": "Carregando instância..."
   },
-  "app.library.instance.new": {
-    "message": "Nova instância"
-  },
   "app.library.instance.open-with-name": {
     "message": "Abrir {name}"
+  },
+  "app.library.instance.pending-install": {
+    "message": "Instalação pendente"
   },
   "app.library.instance.play": {
     "message": "Jogar"
@@ -1334,11 +1334,14 @@
   "app.library.leave-shared-instance.modal.header": {
     "message": "{count, plural, one {Sair da instância compartilhada} other {Sair de # instâncias compartilhadas}}"
   },
+  "app.library.search.instances-placeholder": {
+    "message": "Buscar {count, plural, one {# instância} other {# instâncias}}..."
+  },
+  "app.library.search.label": {
+    "message": "Buscar instâncias"
+  },
   "app.library.search.no-results.title": {
     "message": "Nenhuma instância corresponde à pesquisa."
-  },
-  "app.library.search.placeholder": {
-    "message": "Pesquisar"
   },
   "app.library.selection.aria-label": {
     "message": "Instâncias selecionadas"
@@ -1346,17 +1349,8 @@
   "app.library.selection.deleting": {
     "message": "Deletar instâncias selecionadas"
   },
-  "app.library.selection.new-group": {
-    "message": "Novo grupo"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Remover do grupo"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Removendo instâncias compartilhadas selecionadas"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} selecionada(s)"
   },
   "app.library.sort.date-created": {
     "message": "Data de criação"
@@ -1370,9 +1364,6 @@
   "app.library.sort.hours-played": {
     "message": "Horas jogadas"
   },
-  "app.library.sort.label": {
-    "message": "Classificado por"
-  },
   "app.library.sort.last-played": {
     "message": "Última vez jogado"
   },
@@ -1381,6 +1372,12 @@
   },
   "app.library.sort.name": {
     "message": "Nome"
+  },
+  "app.library.tabs.cloud": {
+    "message": "Nuvem"
+  },
+  "app.library.tabs.label": {
+    "message": "Seções da biblioteca"
   },
   "app.library.title": {
     "message": "Biblioteca"
@@ -1392,7 +1389,7 @@
     "message": "Despublicar e sair das instâncias compartilhadas"
   },
   "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "Despublique e deixe {count} instâncias compartilhadas"
+    "message": "{count, plural, one {Despublicar e sair de # instância compartilhada} other {Despublicar e sair de # instâncias compartilhadas}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {Isso exclui a instância compartilhada dos servidores do Modrinth. Os usuários que a utilizam no Modrinth App deixarão de receber atualizações e ela será removida da sua biblioteca.} other {Isso exclui essas instâncias compartilhadas dos servidores do Modrinth. As pessoas que as utilizam no Modrinth App deixarão de receber atualizações e elas serão removidas da sua biblioteca.}}"
@@ -1424,6 +1421,9 @@
   "app.modal.install-to-play.header": {
     "message": "Instale para jogar"
   },
+  "app.modal.install-to-play.install-and-review-next": {
+    "message": "Instalar e revisar a seguir"
+  },
   "app.modal.install-to-play.install-anyway": {
     "message": "Instalar mesmo assim"
   },
@@ -1444,6 +1444,9 @@
   },
   "app.modal.install-to-play.owner-install-note": {
     "message": "Este baixa a versão mais recente que você enviou. Alterações em outras instalações que você não enviou não serão incluídas."
+  },
+  "app.modal.install-to-play.queue-header": {
+    "message": "Instalar para jogar ({current} de {total})"
   },
   "app.modal.install-to-play.report-description": {
     "message": "Use este formulário para denunciar casos que talvez violem nossas <rules-link>Regras</rules-link> ou <terms-link>Termos de Uso</terms-link>."
@@ -1483,6 +1486,9 @@
   },
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "Esta instância compartilhada contém arquivos não publicados no Modrinth. Recomendamos fortemente a instalar somente arquivos de fontes que você confia."
+  },
+  "app.modal.install-to-play.skip-button": {
+    "message": "Pular"
   },
   "app.modal.install-to-play.unavailable-description": {
     "message": "A versão do pacote de mods usada neste servidor não pode ser baixada no momento. Ela pode estar não publicada ou estar em análise. Tente novamente mais tarde ou entre em contato com o dono do servidor."
@@ -1564,9 +1570,6 @@
   },
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Conecte-se ao Modrinth"
-  },
-  "app.nav.switch-account": {
-    "message": "Trocar de conta"
   },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Assinar o Modrinth+"
@@ -1688,23 +1691,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Ir para a instância"
   },
-  "app.screenshots.group-by": {
-    "message": "Agrupar por"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Todas as capturas de tela"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Recolher grupo"
   },
   "app.screenshots.group.custom": {
     "message": "Customizar grupo"
   },
   "app.screenshots.group.date": {
     "message": "Data"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Excluir grupo"
   },
   "app.screenshots.group.delete-description": {
     "message": "Capturas de tela nesse grupo vão desagrupar."
@@ -1715,17 +1709,8 @@
   "app.screenshots.group.empty": {
     "message": "Arraste e solte para adicionar capturas de tela."
   },
-  "app.screenshots.group.expand": {
-    "message": "Expandir grupo"
-  },
   "app.screenshots.group.instance": {
     "message": "Instância"
-  },
-  "app.screenshots.group.new": {
-    "message": "Novo grupo"
-  },
-  "app.screenshots.group.none": {
-    "message": "Sem agrupamento"
   },
   "app.screenshots.group.this-month": {
     "message": "Esse mês"
@@ -1735,9 +1720,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Hoje"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Desagrupado"
   },
   "app.screenshots.group.yesterday": {
     "message": "Ontem"
@@ -1757,8 +1739,11 @@
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
   },
-  "app.screenshots.search": {
-    "message": "Pesquisar"
+  "app.screenshots.search.label": {
+    "message": "Buscar capturas de tela"
+  },
+  "app.screenshots.search.placeholder": {
+    "message": "Buscar {count, plural, one {# captura de tela} other {# capturas de tela}}..."
   },
   "app.screenshots.select": {
     "message": "Selecionar {name}"
@@ -1784,29 +1769,17 @@
   "app.screenshots.selection.instance-export-filename": {
     "message": "Capturas de {instance}.zip"
   },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Remover do grupo"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} selecionadas"
-  },
   "app.screenshots.selection.zip-archive": {
     "message": "Arquivo ZIP"
   },
   "app.screenshots.show-in-folder": {
     "message": "Mostrar na pasta"
   },
-  "app.screenshots.sort-by": {
-    "message": "Organizar por"
+  "app.screenshots.sort.date": {
+    "message": "Data da captura"
   },
   "app.screenshots.sort.name": {
     "message": "Nome"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "Mais novo"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "Mais antigo"
   },
   "app.server-sharing-update.notification.description": {
     "message": "Convide amigos para jogar com uma instância gerenciada pelo seu servidor."
@@ -3306,7 +3279,7 @@
     "message": "Escolha uma fonte sincronizada antes de editar essa configuração."
   },
   "app.settings.synced-options.game-settings": {
-    "message": "Sincronizar opções de jogo"
+    "message": "Sincronizar configurações de jogo"
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "Editar configurações de jogo"
@@ -3321,7 +3294,7 @@
     "message": "Configurações adicionadas por mods aparecerão aqui depois do Modrinth encontrá-las em uma de suas instâncias."
   },
   "app.settings.synced-options.game-settings.description": {
-    "message": "Use as mesmas opções de jogos através de suas instâncias."
+    "message": "Use as mesmas configurações do jogo em todas as suas instâncias."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "Dessincronizar tudo"
@@ -3530,12 +3503,6 @@
   "app.sidebar.playing-as": {
     "message": "Jogando como"
   },
-  "app.skins.add-button": {
-    "message": "Adicionar skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Arraste e solte"
-  },
   "app.skins.apply-button": {
     "message": "Aplicar"
   },
@@ -3556,6 +3523,9 @@
   },
   "app.skins.demo.title": {
     "message": "Editando com uma conta demonstrativa"
+  },
+  "app.skins.drop-to-add": {
+    "message": "Solte um arquivo de skin para adicioná-la"
   },
   "app.skins.dropped-file-error.text": {
     "message": "Falha ao ler o arquivo solto."
@@ -3637,6 +3607,9 @@
   },
   "app.skins.reorder-error.title": {
     "message": "Falhou ao reordenar skins"
+  },
+  "app.skins.search-placeholder": {
+    "message": "Buscar skins"
   },
   "app.skins.section.builders-and-biomes": {
     "message": "Builders & Biomes"
@@ -3851,23 +3824,14 @@
   "app.welcome-screen.import-prompt": {
     "message": "Escapando de outro inicializador?"
   },
-  "app.welcome-screen.more-options": {
-    "message": "Mais opções"
-  },
   "app.welcome-screen.quick-create-hint": {
     "message": "Pressione <shortcut>N</shortcut> para criar rapidamente uma instância"
-  },
-  "app.welcome-screen.skip": {
-    "message": "Ignorar"
   },
   "app.welcome-screen.title": {
     "message": "Bem-vindo ao Modrinth"
   },
   "app.world.server-modal.placeholder-address": {
     "message": "exemplo.modrinth.gg"
-  },
-  "app.world.server-modal.select-an-option": {
-    "message": "Selecione uma opção"
   },
   "app.world.world-item.incompatible-version": {
     "message": "Versão incompatível {version}"
@@ -3917,23 +3881,32 @@
   "friends.action.add-friend": {
     "message": "Adicionar amigo"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {pedido} other {pedidos}} de amizade"
+  "friends.add-friend.description": {
+    "message": "Veja quando seus amigos estão ativos e o que estão jogando."
   },
-  "friends.add-friend.submit": {
-    "message": "Enviar pedido de amizade"
+  "friends.add-friend.heading": {
+    "message": "Continue em contato com seus amigos"
+  },
+  "friends.add-friend.helper": {
+    "message": "Pesquise pelo nome de usuário deles no Modrinth, que pode diferir do usado no Minecraft."
+  },
+  "friends.add-friend.inline.no-results": {
+    "message": "Nenhum usuário encontrado"
+  },
+  "friends.add-friend.inline.placeholder": {
+    "message": "Nome de usuário do Modrinth"
+  },
+  "friends.add-friend.inline.remove-user": {
+    "message": "Remover {username}"
+  },
+  "friends.add-friend.inline.send": {
+    "message": "Enviar {count, plural, one {solicitação} other {solicitações}} de amizade"
+  },
+  "friends.add-friend.inline.send-short": {
+    "message": "Enviar"
   },
   "friends.add-friend.title": {
-    "message": "Adicionar um amigo"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Pode diferir do nome de usuário do Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Insira o nome de usuário..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Qual o nome de usuário do seu amigo no Modrinth?"
+    "message": "Adicionar amigo"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Adicione amigos</link> para ver o que eles estão jogando!"
@@ -3944,11 +3917,29 @@
   "friends.friend.cancel-request": {
     "message": "Cancelar pedido"
   },
+  "friends.friend.ignore-request": {
+    "message": "Ignorar"
+  },
   "friends.friend.remove-friend": {
     "message": "Remover amigo"
   },
+  "friends.friend.request-received": {
+    "message": "Deseja ser amigo"
+  },
   "friends.friend.request-sent": {
     "message": "Pedido de amizade enviado"
+  },
+  "friends.friend.status.last-online": {
+    "message": "Última vez ativo {time}"
+  },
+  "friends.friend.status.offline": {
+    "message": "Inativo"
+  },
+  "friends.friend.status.online": {
+    "message": "Ativo"
+  },
+  "friends.friend.status.playing": {
+    "message": "Jogando {instance}"
   },
   "friends.friend.view-profile": {
     "message": "Ver perfil"
@@ -3957,7 +3948,7 @@
     "message": "Amigos"
   },
   "friends.heading.active": {
-    "message": "Ativo"
+    "message": "Jogando"
   },
   "friends.heading.offline": {
     "message": "Offline"
@@ -3966,16 +3957,25 @@
     "message": "Online"
   },
   "friends.heading.pending": {
-    "message": "Pendente"
+    "message": "Enviado"
+  },
+  "friends.heading.requests": {
+    "message": "Solicitações"
   },
   "friends.no-friends-match": {
     "message": "Nenhum amigo corresponde a \"{query}\""
   },
+  "friends.profile-card.friends-since": {
+    "message": "Amigos desde {date}"
+  },
+  "friends.profile-card.joined": {
+    "message": "Entrou no Modrinth em {date}"
+  },
+  "friends.profile-card.label": {
+    "message": "Perfil de {username}"
+  },
   "friends.search-friends-placeholder": {
     "message": "Buscar amigos..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Inicie uma sessão com o Modrinth</link> para adicionar amigos e ver o que eles estão jogando!"
@@ -3997,9 +3997,6 @@
   },
   "hosting.play.world-changed": {
     "message": "Este mundo não está mais ativo ou não foi compartilhado. Abra o painel do servidor e clique em \"Jogar no servidor\" novamente."
-  },
-  "installation-settings.advanced.title": {
-    "message": "Avançado"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "Vincular novamente a instância compartilhada"
@@ -4148,6 +4145,18 @@
   "instance.files.save-as": {
     "message": "Salvar como..."
   },
+  "instance.header-badge.locked": {
+    "message": "Bloqueado"
+  },
+  "instance.header-badge.locked-label": {
+    "message": "Informação da instância bloqueada"
+  },
+  "instance.header-badge.shared": {
+    "message": "Compartilhado"
+  },
+  "instance.header-badge.shared-label": {
+    "message": "Informação da instância compartilhada"
+  },
   "instance.last-played": {
     "message": "Jogado pela última vez"
   },
@@ -4156,6 +4165,12 @@
   },
   "instance.locked.play-tooltip": {
     "message": "Esta instância foi privada"
+  },
+  "instance.metadata.loader-tooltip": {
+    "message": "Carregador de mods e versão do Minecraft"
+  },
+  "instance.metadata.playtime-tooltip": {
+    "message": "Tempo de jogo total"
   },
   "instance.playtime.never-played": {
     "message": "Nunca jogou"
@@ -4193,29 +4208,8 @@
   "instance.settings.source.using-custom": {
     "message": "Usando configurações personalizadas para esta instância"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Desligar sobreposição para editar dados sincronizados"
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Dessincronizar pacotes de dados"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Mantém os pacotes de dados dessa instância separados dos pacotes sincronizados."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Pacotes de dados sincronizados estão desligados nas configurações do aplicativo."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Editar pacotes sincronizados"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Desative esta opção para editar pacotes sincronizados. Pacotes independentes podem ser gerenciados na guia de conteúdo."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Dessincronizar pacotes de recursos"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Mantenha os pacotes de recursos desta instância separados dos pacotes sincronizados."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Sincronização de pacotes de recursos estão desligados nas configurações do aplicativo."
@@ -4226,14 +4220,14 @@
   "instance.settings.tabs.behavior.files": {
     "message": "Mostrar aba de Arquivos"
   },
+  "instance.settings.tabs.behavior.quickplay": {
+    "message": "Mostrar aba da Partida Rápida"
+  },
   "instance.settings.tabs.behavior.screenshots": {
     "message": "Mostrar aba de Capturas de Tela"
   },
   "instance.settings.tabs.behavior.screenshots.required": {
     "message": "A aba de Capturas de Tela não pode ser escondida enquanto a página global de Capturas de Tela estiver desativada."
-  },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "Mostrar aba de Mundos"
   },
   "instance.settings.tabs.general": {
     "message": "Geral"
@@ -4260,7 +4254,7 @@
     "message": "Instâncias bloqueadas não podem ser duplicadas."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplicar instância"
+    "message": "Duplicar"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Cria uma cópia desta instância, incluindo mundos, configs, mods, etc."
@@ -4282,9 +4276,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Selecionar ícone"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "Ícone"
   },
   "instance.settings.tabs.general.name": {
     "message": "Nome"
@@ -4418,38 +4409,17 @@
   "instance.settings.tabs.sharing": {
     "message": "Compartilhamento"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "Configurações do aplicativo"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Dessincronizar histórico de comando"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Sincronização de histórico de comando está desligado nas configurações do aplicativo."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Mantenha o histórico de comandos desta instância separado do histórico de comandos sincronizado."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Dessincronizar barras de atalho do criativo salvas"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "A sincronização da barra de atalhos do criativo salva está desativada nas configurações do aplicativo."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Mantenha as barras de atalhos do criativo salvas desta instância separadas das barras de atalhos sincronizadas."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Dessincronizar configurações de jogo"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Mantenha o arquivo options.txt desta instância separado da cópia sincronizada."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "A sincronização das configurações do jogo está desativada nas configurações do aplicativo."
   },
   "instance.settings.tabs.synced-options.heading": {
-    "message": "Configurações sincronizadas"
+    "message": "Sincronizando configurações"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "A versão que está sendo substituída será salva em uma cópia de segurança antes de qualquer alteração."
@@ -4466,20 +4436,116 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Usar sincronizado"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Dessincronizar servidores multijogador"
+  "instance.settings.tabs.synced-options.list.command-history": {
+    "message": "histórico de comandos"
+  },
+  "instance.settings.tabs.synced-options.list.creative-hotbars": {
+    "message": "barras rápidas criativas salvas"
+  },
+  "instance.settings.tabs.synced-options.list.data-packs": {
+    "message": "pacotes de dados"
+  },
+  "instance.settings.tabs.synced-options.list.game-settings": {
+    "message": "configurações de jogo"
+  },
+  "instance.settings.tabs.synced-options.list.multiplayer-servers": {
+    "message": "servidores multijogador"
+  },
+  "instance.settings.tabs.synced-options.list.resource-packs": {
+    "message": "pacotes de recursos"
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "A sincronização do servidor multijogador está desligada nas configurações do app."
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Mantém os servidores multijogador dessa instância separados dos servidores sincronizados."
+  "instance.settings.tabs.synced-options.resync.button": {
+    "message": "Ressincronizar"
   },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Habilite uma opção para parar a sincronização para esta instância."
+  "instance.settings.tabs.synced-options.resync.title": {
+    "message": "Ressincronizar esta instância?"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-body": {
+    "message": "Ela voltará a usar sua {list} sincronizada, e todas as alterações feitas nesta instância desde que a sincronização foi interrompida serão substituídas."
+  },
+  "instance.settings.tabs.synced-options.resync.warning-header": {
+    "message": "Os dados sincronizados desta instância serão substituídos"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history": {
+    "message": "Sincronizar histórico de comandos"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history.description": {
+    "message": "Use seu histórico de comandos sincronizado nesta instância."
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars": {
+    "message": "Sincronizar barras rápidas do criativo salvas"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+    "message": "Use suas barras rápidas criativas sincronizadas nesta instância."
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs": {
+    "message": "Sincronizar pacotes de dados"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs.description": {
+    "message": "Use seus pacotes de dados sincronizados nesta instância."
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings": {
+    "message": "Sincronizar configurações do jogo"
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings.description": {
+    "message": "Use o arquivo options.txt sincronizado para esta instância."
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers": {
+    "message": "Sincronizar servidores multijogador"
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers.description": {
+    "message": "Use sua lista de servidores sincronizados nesta instância."
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs": {
+    "message": "Sincronizar pacotes de recursos"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs.description": {
+    "message": "Use seus pacotes de recursos sincronizados nesta instância."
+  },
+  "instance.settings.tabs.synced-options.syncing-off-in-app": {
+    "message": "A sincronização está desativada nas configurações do seu aplicativo."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronização"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.copy": {
+    "message": "Copiar lista de conteúdo"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.description": {
+    "message": "Copie um link listando tudo o que está instalado nesta instância; isso será útil ao pedir ajuda."
+  },
+  "instance.settings.tabs.troubleshooting.content-list.file-names": {
+    "message": "Nomes dos arquivos"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.link-copied.title": {
+    "message": "Link para a lista de conteúdo copiado"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.markdown-links": {
+    "message": "Links em Markdown"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.more-options": {
+    "message": "Mais formatos de lista"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-links": {
+    "message": "Links do projeto"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-names": {
+    "message": "Nomes do projeto"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.text": {
+    "message": "Não foi possível criar um link, então a lista foi copiada como texto."
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.title": {
+    "message": "Lista de conteúdo copiada"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.title": {
+    "message": "Lista de conteúdo"
+  },
+  "instance.settings.tabs.troubleshooting.debug-info.description": {
+    "message": "Exportar os registros e dados de diagnóstico desta instância para um arquivo ZIP para compartilhar."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Tela cheia"
@@ -4589,11 +4655,11 @@
   "instance.worlds.desync-server.description": {
     "message": "Deseja manter esse servidor em outra instância sincronizada ou removê-lo delas?"
   },
-  "instance.worlds.desync-server.keep": {
-    "message": "Manter"
+  "instance.worlds.desync-server.keep-elsewhere": {
+    "message": "Manter em outras instâncias"
   },
-  "instance.worlds.desync-server.remove": {
-    "message": "Remover"
+  "instance.worlds.desync-server.remove-elsewhere": {
+    "message": "Remover de outras instâncias"
   },
   "instance.worlds.desync-server.title": {
     "message": "Dessincronizar servidor"
@@ -4736,6 +4802,15 @@
   "onboarding-checklist.title": {
     "message": "Começando"
   },
+  "project.creators.card.organization": {
+    "message": "Organização"
+  },
+  "project.creators.card.organization-label": {
+    "message": "Organização {name}"
+  },
+  "project.creators.card.view-organization": {
+    "message": "Ver organização"
+  },
   "project.server.status.offline": {
     "message": "Inativo"
   },
@@ -4754,20 +4829,8 @@
   "search.filter.locked.instance.sync": {
     "message": "Sincronizar com a instância"
   },
-  "search.filter.locked.server": {
-    "message": "Fornecido pelo servidor"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "Somente mods do cliente podem ser adicionados à instância do servidor"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "A versão do jogo é fornecida pelo servidor"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "O carregador é fornecido pelo servidor"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sincronizar com o servidor"
   },
   "settings.sidebar.label.account": {
     "message": "Conta"

@@ -32,6 +32,7 @@ export const stageConfig: StageConfigInput<CreationFlowContextValue> = {
 		label: ctx.formatMessage(commonMessages.continueButton),
 		icon: ChevronRightIcon,
 		iconPosition: 'after' as const,
+		color: 'brand' as const,
 		disabled: isForwardBlocked(ctx),
 		tooltip: ctx.finishDisabled.value ? ctx.finishDisabledTooltip.value : undefined,
 		onClick: () => {

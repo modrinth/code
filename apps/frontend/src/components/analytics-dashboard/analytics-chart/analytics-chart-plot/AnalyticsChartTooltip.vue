@@ -32,24 +32,9 @@
 				:aria-label="formatMessage(analyticsChartMessages.pinned)"
 			/>
 		</div>
-		<Transition
-			enter-active-class="transition-all duration-200 ease-out"
-			enter-from-class="opacity-0 max-h-0"
-			enter-to-class="opacity-100 max-h-6"
-			leave-active-class="transition-all duration-200 ease-in"
-			leave-from-class="opacity-100 max-h-6"
-			leave-to-class="opacity-0 max-h-0"
-		>
-			<div
-				v-if="showEntriesTopFade"
-				class="analytics-chart-tooltip-entries-fade-top pointer-events-none absolute left-0 right-0 z-10 -mt-1 h-6 bg-gradient-to-b from-surface-3 to-transparent"
-			/>
-		</Transition>
-
-		<div
+		<ScrollFade
 			ref="entriesElement"
-			class="analytics-chart-tooltip-entries flex min-h-0 flex-col overflow-y-auto overscroll-contain px-3"
-			@scroll="checkEntriesScrollState"
+			class="analytics-chart-tooltip-entries flex min-h-0 flex-col overscroll-contain px-3"
 			@touchstart="onEntriesTouchStart"
 			@touchmove="onEntriesTouchMove"
 			@touchend="clearEntriesTouchScroll"
@@ -123,27 +108,13 @@
 					{{ entry.formattedValue }}
 				</span>
 			</div>
-		</div>
-
-		<Transition
-			enter-active-class="transition-all duration-200 ease-out"
-			enter-from-class="opacity-0 max-h-0"
-			enter-to-class="opacity-100 max-h-6"
-			leave-active-class="transition-all duration-200 ease-in"
-			leave-from-class="opacity-100 max-h-6"
-			leave-to-class="opacity-0 max-h-0"
-		>
-			<div
-				v-if="showEntriesBottomFade"
-				class="analytics-chart-tooltip-entries-fade-bottom pointer-events-none absolute left-0 right-0 z-10 -mb-1 h-6 bg-gradient-to-t from-surface-3 to-transparent"
-			/>
-		</Transition>
+		</ScrollFade>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { PinIcon } from '@modrinth/assets'
-import { useScrollIndicator, useVIntl } from '@modrinth/ui'
+import { durationMessages, ScrollFade, useVIntl } from '@modrinth/ui'
 
 import { analyticsChartMessages } from '../../analytics-messages'
 
@@ -270,14 +241,14 @@ function formatDurationLabel(start: Date, end: Date): string {
 
 	if (durationMs >= ONE_DAY_MS) {
 		const days = Math.round(durationMs / ONE_DAY_MS)
-		return formatMessage(analyticsChartMessages.durationDays, { count: days })
+		return formatMessage(durationMessages.days, { count: days })
 	}
 	if (durationMs >= ONE_HOUR_MS) {
 		const hours = Math.round(durationMs / ONE_HOUR_MS)
-		return formatMessage(analyticsChartMessages.durationHours, { count: hours })
+		return formatMessage(durationMessages.hours, { count: hours })
 	}
 	const minutes = Math.max(1, Math.round(durationMs / ONE_MINUTE_MS))
-	return formatMessage(analyticsChartMessages.durationMinutes, { count: minutes })
+	return formatMessage(durationMessages.minutes, { count: minutes })
 }
 
 const rangeLabel = computed(() =>
@@ -296,17 +267,9 @@ const previousRangeLabel = computed(() =>
 )
 
 const tooltipElement = ref<HTMLDivElement | null>(null)
-const entriesElement = ref<HTMLDivElement | null>(null)
-const {
-	showTopFade: showEntriesTopFade,
-	showBottomFade: showEntriesBottomFade,
-	checkScrollState: checkEntriesScrollState,
-	forceCheck: forceCheckEntriesScrollState,
-} = useScrollIndicator(entriesElement)
+const entriesElement = ref<{ $el: HTMLElement } | null>(null)
 const tooltipWidth = ref(0)
 const tooltipHeight = ref(0)
-const entriesTopOffset = ref(0)
-const entriesBottomOffset = ref(0)
 const tooltipOffsetParentLeft = ref(0)
 const viewportWidth = ref(0)
 let entriesTouchStartY = 0
@@ -333,21 +296,11 @@ function updateTooltipMeasurements() {
 		tooltipWidth.value = element.offsetWidth
 		tooltipHeight.value = element.offsetHeight
 
-		const entries = entriesElement.value
-		if (entries) {
-			entriesTopOffset.value = entries.offsetTop
-			entriesBottomOffset.value = Math.max(
-				0,
-				element.offsetHeight - entries.offsetTop - entries.offsetHeight,
-			)
-		}
-
 		const offsetParent =
 			element.offsetParent instanceof HTMLElement ? element.offsetParent : element.parentElement
 		tooltipOffsetParentLeft.value = offsetParent?.getBoundingClientRect().left ?? 0
 		viewportWidth.value =
 			document.documentElement.clientWidth || window.innerWidth || props.containerWidth
-		forceCheckEntriesScrollState()
 	})
 }
 
@@ -386,7 +339,7 @@ function getMaxScrollTop(element: HTMLElement) {
 }
 
 function consumeWheel(event: WheelEvent): boolean {
-	const element = entriesElement.value
+	const element = entriesElement.value?.$el
 	if (!props.visible || !element) return false
 
 	const maxScrollTop = getMaxScrollTop(element)
@@ -402,7 +355,7 @@ function consumeWheel(event: WheelEvent): boolean {
 }
 
 function onEntriesTouchStart(event: TouchEvent) {
-	const element = entriesElement.value
+	const element = entriesElement.value?.$el
 	const touch = event.touches[0]
 	if (!element || !touch) return
 
@@ -411,7 +364,7 @@ function onEntriesTouchStart(event: TouchEvent) {
 }
 
 function onEntriesTouchMove(event: TouchEvent) {
-	const element = entriesElement.value
+	const element = entriesElement.value?.$el
 	const touch = event.touches[0]
 	if (!props.visible || !element || !touch) return
 
@@ -460,8 +413,6 @@ const positionStyle = computed(() => {
 
 	return {
 		'--analytics-chart-tooltip-max-width': `${tooltipMaxWidth}px`,
-		'--analytics-chart-tooltip-entries-top': `${entriesTopOffset.value}px`,
-		'--analytics-chart-tooltip-entries-bottom': `${entriesBottomOffset.value}px`,
 		transform: `translate3d(${clampedLeft}px, ${clampedTop}px, 0)`,
 	}
 })
@@ -478,14 +429,6 @@ const positionStyle = computed(() => {
 	-webkit-overflow-scrolling: touch;
 	overscroll-behavior: contain;
 	touch-action: pan-y;
-}
-
-.analytics-chart-tooltip-entries-fade-top {
-	top: var(--analytics-chart-tooltip-entries-top, 0rem);
-}
-
-.analytics-chart-tooltip-entries-fade-bottom {
-	bottom: var(--analytics-chart-tooltip-entries-bottom, 0rem);
 }
 
 @media (pointer: coarse) {

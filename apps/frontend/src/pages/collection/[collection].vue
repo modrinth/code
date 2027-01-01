@@ -80,7 +80,7 @@
 					<label for="collection-visibility" class="text-md font-semibold text-contrast">
 						{{ formatMessage(commonMessages.visibilityLabel) }}
 					</label>
-					<Chips
+					<SegmentedControl
 						id="collection-visibility"
 						v-model="current.status"
 						:aria-label="formatMessage(commonMessages.visibilityLabel)"
@@ -91,7 +91,6 @@
 									? formatMessage(commonMessages.publicLabel)
 									: formatMessage(commonMessages[`${item}Label`])
 						"
-						:capitalize="false"
 					/>
 				</div>
 				<div class="flex justify-end gap-2.5">
@@ -111,7 +110,13 @@
 				</div>
 			</div>
 		</NewModal>
-		<NormalPage :sidebar="cosmetics.leftContentLayout ? 'left' : 'right'">
+		<NormalPage
+			:sidebar="cosmetics.leftContentLayout ? 'left' : 'right'"
+			:class="{
+				'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
+					!auth.user,
+			}"
+		>
 			<template #header>
 				<div class="flex flex-col gap-4">
 					<ClientOnly>
@@ -320,7 +325,7 @@
 					</Button>
 				</template>
 			</ProjectList>
-			<EmptyState v-else type="empty-inbox" :heading="formatMessage(messages.noProjectsLabel)">
+			<EmptyState v-else :icon="PackageOpenIcon" :heading="formatMessage(messages.noProjectsLabel)">
 				<template #actions>
 					<ButtonLink
 						v-if="auth.user && auth.user.id === creator.id"
@@ -349,6 +354,7 @@ import {
 	LinkIcon,
 	LockIcon,
 	MoreVerticalIcon,
+	PackageOpenIcon,
 	SaveIcon,
 	SpinnerIcon,
 	TrashIcon,
@@ -361,7 +367,6 @@ import {
 	Button,
 	ButtonLink,
 	catalogProjectTypes,
-	Chips,
 	commonMessages,
 	commonProjectTypeCategoryMessages,
 	commonProjectTypeSentenceMessages,
@@ -382,6 +387,7 @@ import {
 	NormalPage,
 	parseProjectTypeRouteParam,
 	ProjectList,
+	SegmentedControl,
 	SidebarCard,
 	TeleportOverflowMenu,
 	Textarea,

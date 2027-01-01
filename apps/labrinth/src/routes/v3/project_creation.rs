@@ -254,6 +254,9 @@ pub struct ProjectCreateData {
     pub license_url: Option<String>,
     /// An optional list of all donation links the project has
     #[serde(default)]
+    #[validate(custom(
+        function = "crate::util::validate::validate_url_hashmap_values"
+    ))]
     pub link_urls: HashMap<String, String>,
 
     /// Projects are always created as drafts; explicitly setting false is rejected.
@@ -1057,7 +1060,14 @@ async fn project_create_inner(
 
         let id = project_builder_actual
             .insert(&mut *transaction, redis, file_host, delphi_scan_files)
-            .await?;
+            .await
+            .map_err(|err| {
+                if models::project_item::is_slug_collision(&err) {
+                    CreateError::SlugCollision
+                } else {
+                    err.into()
+                }
+            })?;
         DBProject::record_history(
             id,
             Some(current_user.user.id.into()),

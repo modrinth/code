@@ -20,9 +20,6 @@
   "app.action-bar.install.dismiss": {
     "message": "Hylkää"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Avaa instanssi"
-  },
   "app.action-bar.install.retry": {
     "message": "Yritä uudelleen"
   },
@@ -293,9 +290,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "Sisällön lisääminen voi estää yhdistämästä tähän palvelimeen. Kaikki lisäämäsi sisältö poistetaan, kun palvelimen sisältö päivittyy."
   },
-  "app.browse.server.installing": {
-    "message": "Asennetaan"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Yhtään versiota ei ole saatavilla yhteensopivuudella {compatibilityLabel}. Valitse asennettava versio siitä huolimatta. Riippuvuuksia ei asenneta automaattisesti."
   },
@@ -341,9 +335,6 @@
   "app.download-manager.canceling": {
     "message": "Perutaan asennusta..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Tyhjennä kaikki"
-  },
   "app.download-manager.clear-completed": {
     "message": "Tyhjennä kaikki suoritetut tehtävät"
   },
@@ -371,8 +362,8 @@
   "app.download-manager.modpack-installation": {
     "message": "Modipaketin asennus"
   },
-  "app.download-manager.new-instance": {
-    "message": "Uusi instanssi"
+  "app.download-manager.no-tasks": {
+    "message": "Ei tehtävät"
   },
   "app.download-manager.pause": {
     "message": "Pysäytä asennus"
@@ -422,9 +413,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Modipaketin nimi"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Versio numero"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -464,9 +452,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "Näytä ulkoasumuokkaaja sivupaneelissa"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Näytä Maailmat -välilehti instansseissa"
-  },
   "app.features-settings.sidebar.title": {
     "message": "Sivupaneeli"
   },
@@ -502,9 +487,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Ei kirjattua peliaikaa"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Uusi instanssi"
   },
   "app.home.jump-back-in.resize": {
     "message": "Muuta kokoa raahaamalla"
@@ -707,9 +689,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Instanssi"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "projekti"
-  },
   "app.instance.mods.freeze-content": {
     "message": "Lukitse versio"
   },
@@ -719,15 +698,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" lisättiin"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projektia lisättiin"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Katso mitä projekteja käytän modipaketissani!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Jaetaan modipaketin sisältö"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Ladattu onnistuneesti"
   },
@@ -736,6 +706,15 @@
   },
   "app.instance.navigation.back-to-instance": {
     "message": "Takaisin instanssiin"
+  },
+  "app.instance.server.offline.description": {
+    "message": "Tämä palvelin ei käytömään. Sinä voit edelleen käynnistää Minecraftin, mutta et voi yhdistää palvelimeen."
+  },
+  "app.instance.server.offline.launch-anyway": {
+    "message": "Aloittaa siitä huolimatta"
+  },
+  "app.instance.server.offline.title": {
+    "message": "Palvelin ei käytömään"
   },
   "app.instance.share.empty.description": {
     "message": "Voit jakaa tämän instanssin kavereidesi kanssa!"
@@ -763,9 +742,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "Kirjaudu sisään"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Vaihda tiliä"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Väärä tili"
@@ -806,17 +782,20 @@
   "app.instance.shared-instance-wrong-account.sign-in-as-label": {
     "message": "Kirjaudu sisään nimellä"
   },
+  "app.instance.shared-instance-wrong-account.signed-out-header": {
+    "message": "Tarvitset kirjautua Modrinthiin"
+  },
   "app.instance.tab.content": {
     "message": "Sisältö"
   },
   "app.instance.tab.files": {
     "message": "Tiedostot"
   },
+  "app.instance.tab.logs": {
+    "message": "Lokit"
+  },
   "app.instance.tab.share": {
     "message": "Jaa"
-  },
-  "app.instance.tab.worlds": {
-    "message": "Maailmat"
   },
   "app.instance.worlds.add-server": {
     "message": "Lisää palvelin"
@@ -848,15 +827,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Lisää palvelin tai selaa aloittaaksesi"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Ei palvelimia tai maailmoja lisättynä"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Päivitetään..."
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Poista palvelin"
   },
@@ -875,9 +845,6 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Poistetaan {name}"
   },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Hae {count} maailmasta..."
-  },
   "app.java-detection.cancel": {
     "message": "Peruuta"
   },
@@ -893,8 +860,8 @@
   "app.java-selector.installing": {
     "message": "Asennetaan..."
   },
-  "app.library.filter.add": {
-    "message": "Lisää suodatin"
+  "app.java-selector.invalid": {
+    "message": "Epäkelpo"
   },
   "app.library.filter.game-version": {
     "message": "Peliversio"
@@ -1000,12 +967,6 @@
   },
   "app.settings.tabs.privacy": {
     "message": "Yksityisyys"
-  },
-  "app.skins.add-button": {
-    "message": "Lisää ulkoasu"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Raahaa ja pudota"
   },
   "app.skins.apply-button": {
     "message": "Käytä"
@@ -1175,9 +1136,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "Valitse vaihtoehto"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "Yhteensopimaton versio {version}"
   },
@@ -1189,24 +1147,6 @@
   },
   "friends.action.add-friend": {
     "message": "Lisää ystävä"
-  },
-  "friends.action.view-friend-requests": {
-    "message": "{count} ystävä{count, plural, one {pyyntö} other {pyyntöä}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "Lähetä kaveripyyntö"
-  },
-  "friends.add-friend.title": {
-    "message": "Lisätään kaveria"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Se ei voi olla eri kuin heidän Minecraft-käyttäjänimi!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Syötä Modrinth-käyttäjätunnus..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Mikä on ystäväsi Modrinth-käyttäjänimi?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Lisää kavereita</link> nähdäksesi mitä he pelaavat!"
@@ -1226,26 +1166,17 @@
   "friends.heading": {
     "message": "Ystävät"
   },
-  "friends.heading.active": {
-    "message": "Aktiiviset"
-  },
   "friends.heading.offline": {
     "message": "Offline-tilassa"
   },
   "friends.heading.online": {
     "message": "Online-tilassa"
   },
-  "friends.heading.pending": {
-    "message": "Odotetaan"
-  },
   "friends.no-friends-match": {
     "message": "Ei ystäviä, jotka vastaavat ''{query}''"
   },
   "friends.search-friends-placeholder": {
     "message": "Hae ystäviä..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Kirjaudu Modrinth-tilille</link> lisätäksesi ystäviä ja nähdäksesi mitä he pelaavat!"
@@ -1330,9 +1261,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Ei pystytä monistamaan asennettaessa."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Monista asennus"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Luo kopion tästä instanssista sekä kaikista sen maailmoista, asetuksista, modeista yms."

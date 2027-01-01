@@ -45,3 +45,13 @@ export const Empty: Story = {
 		},
 	},
 }
+
+export const BrowseVariant: Story = {
+	args: {
+		project: {
+			categories: ['adventure', 'technology', 'magic'],
+			additional_categories: ['decoration', 'storage'],
+		},
+		variant: 'browse',
+	},
+}

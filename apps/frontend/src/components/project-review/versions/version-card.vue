@@ -220,7 +220,11 @@
 										<p v-if="!version.dependencies.length" class="m-0 text-secondary">
 											No dependencies
 										</p>
-										<p v-else-if="dependenciesQuery.isPending.value" role="status" class="m-0">
+										<p
+											v-else-if="!expanded || dependenciesQuery.isPending.value"
+											role="status"
+											class="m-0"
+										>
 											Loading...
 										</p>
 										<div v-else-if="dependenciesQuery.isError.value" role="alert">
@@ -522,18 +526,24 @@ function dependencyName(context: DependencyContext) {
 		''
 	)
 }
-const dependencies = computed<DependencyContext[]>(() =>
-	props.version.dependencies
+const dependencyLookup = computed(() => {
+	const data = dependenciesQuery.data.value
+	return {
+		versions: new Map(data?.versions.map((version) => [version.id, version])),
+		projects: new Map(data?.projects.map((project) => [project.id, project])),
+	}
+})
+const dependencies = computed<DependencyContext[]>(() => {
+	if (!props.expanded) return []
+	const { versions, projects } = dependencyLookup.value
+	return props.version.dependencies
 		.map((dependency) => {
-			const version = dependenciesQuery.data.value?.versions.find(
-				(version) => version.id === dependency.version_id,
-			)
+			const version = dependency.version_id ? versions.get(dependency.version_id) : undefined
+			const projectId = dependency.project_id ?? version?.project_id
 			return {
 				dependency,
 				version,
-				project: dependenciesQuery.data.value?.projects.find(
-					(project) => project.id === (dependency.project_id ?? version?.project_id),
-				),
+				project: projectId ? projects.get(projectId) : undefined,
 			}
 		})
 		.sort((a, b) => {
@@ -541,8 +551,8 @@ const dependencies = computed<DependencyContext[]>(() =>
 				dependencyTypeOrder[a.dependency.dependency_type] -
 				dependencyTypeOrder[b.dependency.dependency_type]
 			return typeDifference || dependencyName(a).localeCompare(dependencyName(b))
-		}),
-)
+		})
+})
 const filteredDependencies = computed(() => {
 	const search = dependencySearch.value.trim().toLocaleLowerCase()
 	if (props.version.dependencies.length <= 8 || !search) return dependencies.value
@@ -611,6 +621,15 @@ function fileActions(file: VersionFile): ButtonMenuOption[] {
 						'noopener,noreferrer',
 					)
 				},
+			},
+		},
+		{
+			id: 'copy-file-id',
+			label: 'Copy file ID',
+			icon: ClipboardCopyIcon,
+			disabled: !file.id,
+			action: () => {
+				if (file.id) navigator.clipboard.writeText(file.id)
 			},
 		},
 	]

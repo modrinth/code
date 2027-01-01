@@ -4,7 +4,8 @@ use crate::util::error::ApiContext as _;
 use crate::util::error::Context as _;
 use anyhow::anyhow;
 
-use crate::auth::{get_user_from_headers, validate::require_privileged_token};
+use crate::auth::get_user_from_headers;
+use crate::auth::validate::{require_privileged_token, revoke_bearer_token};
 use crate::routes::ApiError;
 
 use actix_web::web::{self, Data};
@@ -25,6 +26,7 @@ use serde::Deserialize;
 use validator::Validate;
 
 pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
+    cfg.service(self_revoke_pat);
     cfg.service(get_pats);
     cfg.service(create_pat);
     cfg.service(edit_pat);
@@ -420,4 +422,27 @@ pub async fn delete_pat(
     }
 
     Ok(HttpResponse::NoContent().finish())
+}
+
+#[utoipa::path(
+	tag = "personal access tokens",
+    post,
+    operation_id = "selfRevokeToken",
+    responses(
+        (status = 204, description = "Token revoked"),
+        (status = 401, description = "Unauthorized")
+    ),
+    security(("bearer_auth" = []))
+)]
+#[post("/pat/self-revoke")]
+pub async fn self_revoke_pat(
+    req: HttpRequest,
+    pool: Data<PgPool>,
+    redis: Data<RedisPool>,
+) -> Result<(), ApiError> {
+    revoke_bearer_token(&req, &pool, &redis)
+        .await
+        .auth_context("revoking bearer token")?;
+
+    Ok(())
 }

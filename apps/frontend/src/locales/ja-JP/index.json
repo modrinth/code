@@ -111,7 +111,7 @@
     "message": "ディスプレイ"
   },
   "analytics.chart.controls.modrinth-events": {
-    "message": "Modrinth"
+    "message": "Modrinthのイベント"
   },
   "analytics.chart.controls.no-modrinth-events": {
     "message": "Modrinthのイベントがありません。"
@@ -175,15 +175,6 @@
   },
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} は {dependencyProject} の {version} に依存しています"
-  },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {# 日}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, other {# 時間}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, other {# 分}}"
   },
   "analytics.chart.tooltip.hide-entry": {
     "message": "グラフから {name} を非表示にする"
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "あなたのプロジェクト"
   },
-  "analytics.query.filter.add": {
-    "message": "条件を追加"
-  },
   "analytics.query.label.breakdown": {
     "message": "分析："
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "選択範囲"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, other {#日}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, other {#時間}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, =1 {#分} other {#分}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "該当するアナリティクスデータがありません"
@@ -1259,9 +1238,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "バージョン履歴"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "バージョン番号"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "​バージョン番号は、このバージョンを他のバージョンと区別するためのものです。"
   },
@@ -1851,7 +1827,7 @@
     "message": "出金限度額の <b>{withdrawLimit}</b> に達しました。これ以上の額を出金するには、納税申告書類を記入する必要があります。"
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "あなたは {roles}の資格を持っています。Modrinth 経由であなたのDiscordアカウントをリンクすると、自動的に同期されます。"
+    "message": "Discord で {roles} {count, plural, one {ロール} other {ロール}} を受け取る資格があります。Modrinth から Discord アカウントを連携すると、{count, plural, one {それ} other {それら}} が自動的に同期されます。"
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discordをリンクする"
@@ -2027,9 +2003,6 @@
   "dashboard.revenue.available-now": {
     "message": "現在出金可能"
   },
-  "dashboard.revenue.balance": {
-    "message": "残高"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "推定収益額は、利用可能になるまで変更される場合があります。"
   },
@@ -2053,6 +2026,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "出金済み"
+  },
+  "dashboard.revenue.title": {
+    "message": "収益"
   },
   "dashboard.revenue.tos": {
     "message": "Modrinthへのプロジェクトのアップロード、およびアカウントからの出金を行うことで、当サイトの<terms-link>報酬プログラム利用規約</terms-link>に同意したものとみなされます。詳細は<info-link>報酬プログラム</info-link>についてをご覧ください。"
@@ -2225,23 +2201,14 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "納税申告書に記入して下さい"
   },
-  "discover.install.back-to-server": {
-    "message": "サーバーに戻る"
+  "discover.filters.show-results": {
+    "message": "{count, plural, other {#件の結果}}"
   },
-  "discover.install.back-to-setup": {
-    "message": "セットアップに戻る"
-  },
-  "discover.install.cancel-reset": {
-    "message": "リセットを取り消す"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "インストール可能なサーバーのワールドがありません。"
+  "discover.filters.show-results-uncounted": {
+    "message": "結果を表示"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "このコンテンツタイプは、Discoverからサーバーにインストールできません。"
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "リセット後にインストールするコンテンツを選択"
   },
   "discover.seo.description": {
     "message": "Modrinth で何千ものMinecraft {projectType} を検索し、正確な検索結果を表示します。私たちのフィルターは最高のMinecraft {projectType}をすばやく見つけるのに役立ちます。"
@@ -2999,9 +2966,6 @@
   "layout.nav.search": {
     "message": "検索"
   },
-  "layout.nav.switch-account": {
-    "message": "アカウント切り替え"
-  },
   "layout.nav.switch-account-failed": {
     "message": "アカウントの切り替えに失敗しました。 再度お試しください。"
   },
@@ -3088,9 +3052,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "AIによって生成されたファイルが見つかりません。"
-  },
-  "moderation.exclude-technical-review": {
-    "message": "TRを除外"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}。有効にするには割り当てを変更します。"
@@ -3200,9 +3161,6 @@
   "moderation.keybinds.transfer.too-large": {
     "message": "これらのキー割り当ては、保存したモデレーション設定で使用可能なスペースを超過しています。カスタムの割り当ての数を減らして、もう一度試してください。"
   },
-  "moderation.moderate": {
-    "message": "適度"
-  },
   "moderation.page.delphi-rules": {
     "message": "Delphiルール"
   },
@@ -3302,11 +3260,17 @@
   "moderation.settings.search": {
     "message": "設定を検索…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "技術レビュー"
+  },
   "moderation.settings.theme-border": {
     "message": "テーマオレンジ (25%不透明度)"
   },
   "moderation.settings.theme-default": {
     "message": "テーマオレンジ"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "テーマ 紫"
   },
   "modpack-scan-modal.batch.label": {
     "message": "一括処理ごとに{amount}"
@@ -3686,6 +3650,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "この組織にはプロジェクトがまだありません。プロジェクトを<create-link>作成しますか</create-link>？"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "組織ページに戻る"
+  },
+  "organization.settings.editing-organization": {
+    "message": "組織を編集中"
+  },
+  "organization.settings.organization-page": {
+    "message": "組織ページ"
+  },
   "project-member-header.error-decline": {
     "message": "チームへの招待の辞退に失敗しました"
   },
@@ -3721,6 +3694,9 @@
   },
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "あなたのプロジェクトはModrinthのスタッフにより{status, select, rejected {却下} withheld {保留} other {{status}}}されました。ほとんどの場合、スタッフからのメッセージに対応した後、再審査を申請することができます。"
+  },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "あなたの提出物は撤回されました。"
   },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "公開チェックリストに記載されている必須手順を踏んでいる必要があります！"
@@ -4136,6 +4112,15 @@
   "project.moderation.title": {
     "message": "管理"
   },
+  "project.moderation.withdraw.button": {
+    "message": "レビューから引き出します"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "プロジェクトの準備ができていない場合、または審査を受けたくない場合は、審査キューから削除することができます。 プロジェクトを再度送信すると、モデレーションキューに現在のポジションは保持されません。"
+  },
+  "project.moderation.withdraw.title": {
+    "message": "このプロジェクトをレビューから撤回しますか？"
+  },
   "project.modpack-archive-warning.description": {
     "message": "この.mrpackのインポートが壊れている可能性があります。"
   },
@@ -4509,7 +4494,7 @@
     "message": "ユーザーから直接支援を受け取れるよう、寄付先のリンクを追加してください。"
   },
   "project.settings.links.issues": {
-    "message": "課題トラッカー"
+    "message": "問題の報告と追跡"
   },
   "project.settings.links.issues-description": {
     "message": "ユーザーがプロジェクトに関するバグ、問題、懸念事項を報告できる場所。"
@@ -5210,18 +5195,6 @@
   "search.filter.game-version-shader-message": {
     "message": "古いバージョンのシェーダーパックでも、新しいバージョンでおおむね問題なく動作し、ちょっとした不具合が起きる程度でしょう。"
   },
-  "search.filter.locked.server": {
-    "message": "サーバーによる条件"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "ゲームバージョンはサーバによる条件です"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "ローダーはサーバーによる条件です"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "サーバーと同期"
-  },
   "servers.manage.content.title": {
     "message": "コンテンツ - {serverName} - Modrinth"
   },
@@ -5323,6 +5296,12 @@
   },
   "settings.account.email.action.save": {
     "message": "メールアドレスを保存"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "{email} に確認リンクを送信しました。リンクを開くとアカウントのメールアドレスが変更されます。"
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "受信トレイを確認してください"
   },
   "settings.account.email.field.label": {
     "message": "メールアドレス"
@@ -5681,8 +5660,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "このアプリは、その名前に反して、Modrinthとは一切関係ありません。"
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "請求設定に戻る"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "請求履歴を読み込めませんでした。"
+  },
+  "settings.billing.charges.loading": {
+    "message": "請求履歴を読み込み中…"
+  },
+  "settings.billing.charges.none": {
+    "message": "請求履歴はありません"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "選択した年の請求履歴がここに表示されます。"
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "先月"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "今月"
+  },
+  "settings.billing.charges.retry": {
+    "message": "再試行"
+  },
   "settings.billing.charges.title": {
-    "message": "過去の請求"
+    "message": "請求履歴"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "すべての請求履歴を表示"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "すべての年"
   },
   "settings.billing.expires": {
     "message": "有効期限: {date}"
@@ -5695,6 +5704,9 @@
   },
   "settings.billing.interval.year": {
     "message": "年"
+  },
+  "settings.billing.load-error": {
+    "message": "一部の請求情報を読み込めませんでした。"
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "ウェブ版のmodrinth.comとModrinthアプリで広告なしで閲覧"
@@ -5780,6 +5792,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared}個の共有されたCPU ({bursts}個のCPUに増加)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "無効"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "このサブスクリプションに紐づくサーバーが見つかりませんでした。いくつかの理由が考えられます。サーバーを購入したばかりなら、セットアップに最大一時間かかることがあります。購入から時間が経っている場合は、サーバーの利用が停止された可能性があります。お心当たりがない場合は、以下の情報を添えてModrinthサポートにお問い合わせください："
   },
@@ -5831,6 +5846,9 @@
   "settings.billing.resubscribe": {
     "message": "再加入"
   },
+  "settings.billing.retry": {
+    "message": "再試行"
+  },
   "settings.billing.since": {
     "message": "加入日: {date}"
   },
@@ -5845,6 +5863,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "{date}に{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替わります"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "今後の請求予定はありません。"
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "今後の請求予定"
   },
   "settings.billing.update-method": {
     "message": "支払い方法を更新"
@@ -6199,6 +6223,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "スレッドを再開しました。"
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "プロジェクトを審査から撤退させました。"
   },
   "ui.latest-news-row.latest-news": {
     "message": "Modrinthの最新ニュース"

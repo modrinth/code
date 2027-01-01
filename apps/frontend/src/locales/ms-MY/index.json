@@ -146,15 +146,6 @@
   "analytics.chart.table-selection.top": {
     "message": "Menunjukkan {count} {itemType, select, project {{count, plural, other {projek}}} country {{count, plural, other {negara}}} monetization {{count, plural, other {pengewangan}}} downloadSource {{count, plural, other {sumber muat turun}}} downloadReason {{count, plural, other {sebab muat turun}}} member {{count, plural, other {ahli}}} projectVersion {{count, plural, other {versi projek}}} loader {{count, plural, other {pemuat}}} gameVersion {{count, plural, other {versi permainan}}} other {{count, plural, other {item}}}} teratas daripada jadual"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {# hari}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, other {# jam}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, other {# minit}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Sembunyikan {name} dalam graf"
   },
@@ -335,9 +326,6 @@
   "analytics.project.select": {
     "message": "Pilih projek"
   },
-  "analytics.query.filter.add": {
-    "message": "Tambah tapisan"
-  },
   "analytics.query.label.breakdown": {
     "message": "Pecahan:"
   },
@@ -385,15 +373,6 @@
   },
   "analytics.stat.views": {
     "message": "Tontonan"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, other {# hari}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, other {# jam}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, other {# minit}}"
   },
   "analytics.table.export-csv": {
     "message": "Eksport CSV"
@@ -1493,9 +1472,6 @@
   "dashboard.revenue.available-now": {
     "message": "Tersedia sekarang"
   },
-  "dashboard.revenue.balance": {
-    "message": "Baki"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Anggaran hasil pendapatan mungkin tertakluk kepada perubahan sehingga ia tersedia."
   },
@@ -1684,15 +1660,6 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Sila lengkapkan borang cukai"
-  },
-  "discover.install.back-to-server": {
-    "message": "Kembali ke pelayan"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Kembali ke persediaan"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Batalkan penetapan semula"
   },
   "discover.seo.description": {
     "message": "Cari dan layari beribu-ribu {projectType} Minecraft di Modrinth dengan hasil carian yang segera dan tepat. Penapis kami membantu anda mencari {projectType} Minecraft terbaik dengan cepat."
@@ -2389,12 +2356,6 @@
   },
   "modal.shared-instance.open-in-app.managed-by": {
     "message": "Diurus oleh"
-  },
-  "moderation.exclude-technical-review": {
-    "message": "Kecualikan penilaian teknikal"
-  },
-  "moderation.moderate": {
-    "message": "Sederhanakan"
   },
   "moderation.page.external-projects": {
     "message": "Projek luaran"
@@ -3407,18 +3368,6 @@
   "search.filter.game-version-shader-message": {
     "message": "Pek pembayang untuk versi lama kemungkinan besar berfungsi pada versi yang lebih baharu hanya dengan masalah kecil."
   },
-  "search.filter.locked.server": {
-    "message": "Disediakan oleh pelayan ini"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Versi permainan adalah disediakan oleh pelayan ini"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Pemuat adalah disediakan oleh pelayan ini"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Selaraskan dengan pelayan"
-  },
   "servers.manage.content.title": {
     "message": "Kandungan - {serverName} - Modrinth"
   },
@@ -3769,9 +3718,6 @@
   },
   "settings.authorizations.revoke.confirm.title": {
     "message": "Adakah anda pasti mahu membatalkan aplikasi ini?"
-  },
-  "settings.billing.charges.title": {
-    "message": "Caj sebelum ini"
   },
   "settings.billing.expires": {
     "message": "Akan tamat tempoh {date}"

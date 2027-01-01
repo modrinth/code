@@ -176,8 +176,7 @@ pub struct SandboxCommand {
     pub allow_network: bool,
     /// Whether the program to run is a Java virtual machine.
     ///
-    /// If set, performs some extra platform-specific setup to get the JVM to
-    /// work.
+    /// If set, adds some additional Java system properties
     pub is_jvm: bool,
     /// Whether the spawned child should terminate when the parent process
     /// terminates.
@@ -188,19 +187,15 @@ pub struct SandboxCommand {
     pub stdout: SandboxStdio,
     /// Default io behaviour for stderr.
     pub stderr: SandboxStdio,
-    /// (Windows only) Stable, machine-facing identifier for the [AppContainer]
-    /// which this process runs in.
+    /// Stable identifier for the sandbox. Currently used on Windows for the
+    /// AppContainer name and on macOS for the user cache directory suffix.
+    /// May be used elsewhere in the future.
     ///
-    /// Must remain stable and unique, and may be displayed to users, but don't
-    /// treat it as a localized string.
-    ///
-    /// [AppContainer]: https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation
-    pub app_container_name: SandboxArg,
-    /// (Windows only) Human-friendly description of the [AppContainer] which
-    /// this process runs in.
-    ///
-    /// [AppContainer]: https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation
-    pub app_container_description: SandboxArg,
+    /// Must not be empty, contain `/`, start with a number, equal `.` or equal `..`
+    pub sandbox_name: SandboxArg,
+    /// Human-friendly description of the sandbox. Currently used as the
+    /// description for the AppContainer on Windows.
+    pub sandbox_description: SandboxArg,
     /// Vec of callbacks to be run when the process starts
     pub on_start: Vec<Box<dyn FnOnce(&mut SandboxChild) + Send + Sync>>,
     /// Vec of callbacks to be run when the process terminates or is dropped
@@ -226,8 +221,8 @@ impl Default for SandboxCommand {
             stdin: SandboxStdio::Null,
             stdout: SandboxStdio::Inherit,
             stderr: SandboxStdio::Inherit,
-            app_container_name: SandboxArg::default(),
-            app_container_description: SandboxArg::default(),
+            sandbox_name: SandboxArg::default(),
+            sandbox_description: SandboxArg::default(),
             on_start: Vec::new(),
             on_finish: Vec::new(),
         }

@@ -1,0 +1,712 @@
+<script setup lang="ts">
+import {
+	ClipboardCopyIcon,
+	EditIcon,
+	ExternalIcon,
+	EyeIcon,
+	FolderOpenIcon,
+	IssuesIcon,
+	Link2Icon,
+	LockIcon,
+	MoreVerticalIcon,
+	NoSignalIcon,
+	PlayIcon,
+	SignalIcon,
+	SkullIcon,
+	SpinnerIcon,
+	StopCircleIcon,
+	TrashIcon,
+	UpdatedIcon,
+	UserIcon,
+	XIcon,
+} from '@modrinth/assets'
+import {
+	Avatar,
+	BulletDivider,
+	Button,
+	type ButtonMenuOption,
+	commonMessages,
+	ContextMenu,
+	defineMessages,
+	injectNotificationManager,
+	type MessageDescriptor,
+	SmartClickable,
+	TagItem,
+	TeleportOverflowMenu,
+	Tooltip,
+	useFormatDateTime,
+	useFormatNumber,
+	useRelativeTime,
+	useVIntl,
+} from '@modrinth/ui'
+import { getPingLevel } from '@modrinth/utils/utils'
+import { autoToHTML } from '@sfirew/minecraft-motd-parser'
+import dayjs from 'dayjs'
+import type { Component } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { getInstanceIconUrl } from '@/helpers/instance'
+import { copyToClipboard, createInstanceShortcut } from '@/helpers/utils'
+import type {
+	ProtocolVersion,
+	ServerStatus,
+	ServerWorld,
+	SingleplayerWorld,
+	World,
+} from '@/platform/app-lib/worlds/types'
+
+import { getWorldDisplayName, getWorldIdentifier } from './world-utils'
+
+const { formatMessage } = useVIntl()
+const formatRelativeTime = useRelativeTime()
+const formatNumber = useFormatNumber()
+const formatDateTime = useFormatDateTime({
+	timeStyle: 'short',
+	dateStyle: 'long',
+})
+
+const router = useRouter()
+const { addNotification } = injectNotificationManager()
+
+const emit = defineEmits<{
+	(
+		e:
+			| 'play'
+			| 'play-instance'
+			| 'hide-from-home'
+			| 'stop'
+			| 'refresh'
+			| 'edit'
+			| 'delete'
+			| 'desync',
+	): void
+	(e: 'open-folder', world: SingleplayerWorld): void
+}>()
+
+const props = withDefaults(
+	defineProps<{
+		world: World
+		playingInstance?: boolean
+		playingWorld?: boolean
+		startingInstance?: boolean
+		supportsServerQuickPlay?: boolean
+		supportsWorldQuickPlay?: boolean
+		launchBlocked?: boolean
+		currentProtocol?: ProtocolVersion | null
+		highlighted?: boolean
+		refreshing?: boolean
+		serverStatus?: ServerStatus
+		renderedMotd?: string
+		gameMode?: {
+			icon: Component
+			message: MessageDescriptor
+		}
+		managed?: boolean
+		showPlayButton?: boolean
+		instanceId?: string
+		instanceName?: string
+		instanceIcon?: string
+		shortcutInstanceId?: string
+	}>(),
+	{
+		playingInstance: false,
+		playingWorld: false,
+		startingInstance: false,
+		supportsServerQuickPlay: true,
+		supportsWorldQuickPlay: false,
+		launchBlocked: false,
+		currentProtocol: null,
+
+		refreshing: false,
+		serverStatus: undefined,
+		renderedMotd: undefined,
+
+		gameMode: undefined,
+		managed: false,
+		showPlayButton: true,
+
+		instanceId: undefined,
+		instanceName: undefined,
+		instanceIcon: undefined,
+		shortcutInstanceId: undefined,
+	},
+)
+
+const playingOtherWorld = computed(() => props.playingInstance && !props.playingWorld)
+const hasPlayersTooltip = computed(
+	() => !!props.serverStatus?.players?.sample && props.serverStatus.players.sample.length > 0,
+)
+const serverIncompatible = computed(
+	() =>
+		!!props.serverStatus &&
+		!!props.serverStatus.version?.protocol &&
+		!!props.currentProtocol &&
+		(props.serverStatus.version.protocol !== props.currentProtocol.version ||
+			props.serverStatus.version.legacy !== props.currentProtocol.legacy),
+)
+
+const locked = computed(() => props.world.type === 'singleplayer' && props.world.locked)
+const managed = computed(() => props.managed)
+const shortcutInstanceId = computed(() => props.shortcutInstanceId ?? props.instanceId)
+
+async function createShortcut() {
+	if (!shortcutInstanceId.value || props.launchBlocked) return
+
+	try {
+		const shortcutPath = await createInstanceShortcut(
+			getWorldDisplayName(props.world),
+			shortcutInstanceId.value,
+			props.world.type === 'server'
+				? { server: (props.world as ServerWorld).address }
+				: { singleplayerWorld: (props.world as SingleplayerWorld).path },
+		)
+		if (!shortcutPath) return
+
+		addNotification({
+			type: 'success',
+			title: formatMessage(messages.shortcutCreated),
+		})
+	} catch (error) {
+		addNotification({
+			type: 'error',
+			title: formatMessage(messages.shortcutCreationFailed),
+			text: error instanceof Error ? error.message : '',
+		})
+	}
+}
+
+const messages = defineMessages({
+	shortcutCreated: {
+		id: 'instance.worlds.shortcut-created',
+		defaultMessage: 'Shortcut created',
+	},
+	shortcutCreationFailed: {
+		id: 'instance.worlds.shortcut-creation-failed',
+		defaultMessage: 'Failed to create shortcut',
+	},
+	moreOptions: { id: 'instance.worlds.more-options', defaultMessage: 'More options' },
+	instanceLocked: {
+		id: 'instance.worlds.instance-locked',
+		defaultMessage: 'This instance has been locked',
+	},
+	hardcore: {
+		id: 'instance.worlds.hardcore',
+		defaultMessage: 'Hardcore mode',
+	},
+	cantConnect: {
+		id: 'instance.worlds.cant_connect',
+		defaultMessage: "Can't connect to server",
+	},
+	aMinecraftServer: {
+		id: 'instance.worlds.a_minecraft_server',
+		defaultMessage: 'A Minecraft Server',
+	},
+	noServerQuickPlay: {
+		id: 'instance.worlds.no_server_quick_play',
+		defaultMessage: 'You can only jump straight into servers on Minecraft Alpha 1.0.5+',
+	},
+	noSingleplayerQuickPlay: {
+		id: 'instance.worlds.no_singleplayer_quick_play',
+		defaultMessage: 'You can only jump straight into singleplayer worlds on Minecraft 1.20+',
+	},
+	gameAlreadyOpen: {
+		id: 'instance.worlds.game_already_open',
+		defaultMessage: 'Instance is already open',
+	},
+	noContact: {
+		id: 'instance.worlds.no_contact',
+		defaultMessage: "Server couldn't be contacted",
+	},
+	incompatibleServer: {
+		id: 'instance.worlds.incompatible_server',
+		defaultMessage: 'Server is incompatible',
+	},
+	copyAddress: {
+		id: 'instance.worlds.copy_address',
+		defaultMessage: 'Copy address',
+	},
+	desync: {
+		id: 'instance.worlds.desync_server',
+		defaultMessage: 'Desync',
+	},
+	viewInstance: {
+		id: 'instance.worlds.view_instance',
+		defaultMessage: 'View instance',
+	},
+	playInstance: {
+		id: 'instance.worlds.play_instance',
+		defaultMessage: 'Play instance',
+	},
+	playWorld: {
+		id: 'instance.worlds.play_world',
+		defaultMessage: 'Play world',
+	},
+	worldInUse: {
+		id: 'instance.worlds.world_in_use',
+		defaultMessage: 'World is in use',
+	},
+	dontShowOnHome: {
+		id: 'instance.worlds.dont_show_on_home',
+		defaultMessage: `Don't show on Home`,
+	},
+	createShortcut: {
+		id: 'instance.worlds.create_shortcut',
+		defaultMessage: 'Create shortcut',
+	},
+	syncedServer: {
+		id: 'instance.worlds.synced_server',
+		defaultMessage: 'Synced across instances',
+	},
+	linkedServer: {
+		id: 'instance.worlds.linked_server',
+		defaultMessage: 'Managed by server project',
+	},
+	incompatibleVersion: {
+		id: 'app.world.world-item.incompatible-version',
+		defaultMessage: 'Incompatible version {version}',
+	},
+	playersOnline: {
+		id: 'app.world.world-item.players-online',
+		defaultMessage: '{count} online',
+	},
+	offline: {
+		id: 'app.world.world-item.offline',
+		defaultMessage: 'Offline',
+	},
+	notPlayedYet: {
+		id: 'app.world.world-item.not-played-yet',
+		defaultMessage: 'Not played yet',
+	},
+	worldActions: {
+		id: 'instance.worlds.actions.label',
+		defaultMessage: 'World actions',
+	},
+})
+
+const incompatibleVersionHtml = computed(() =>
+	autoToHTML(
+		formatMessage(messages.incompatibleVersion, {
+			version: props.serverStatus?.version?.name ?? '',
+		}),
+	),
+)
+
+const cardOptions = useTemplateRef('cardOptions')
+const showStop = computed(
+	() =>
+		props.showPlayButton &&
+		(props.playingWorld || (locked.value && props.playingInstance)) &&
+		!props.startingInstance,
+)
+const playDisabled = computed(
+	() =>
+		props.launchBlocked ||
+		playingOtherWorld.value ||
+		props.startingInstance ||
+		(props.world.type === 'server' && !props.supportsServerQuickPlay) ||
+		(props.world.type === 'singleplayer' && !props.supportsWorldQuickPlay),
+)
+const playTooltip = computed(() => {
+	if (props.launchBlocked) return formatMessage(messages.instanceLocked)
+	if (props.world.type === 'server') {
+		if (!props.supportsServerQuickPlay) return formatMessage(messages.noServerQuickPlay)
+		if (playingOtherWorld.value) return formatMessage(messages.gameAlreadyOpen)
+		if (!props.serverStatus) return formatMessage(messages.noContact)
+		if (serverIncompatible.value) return formatMessage(messages.incompatibleServer)
+		return null
+	}
+	if (!props.supportsWorldQuickPlay) return formatMessage(messages.noSingleplayerQuickPlay)
+	if (playingOtherWorld.value || locked.value) return formatMessage(messages.gameAlreadyOpen)
+	return null
+})
+
+const overflowOptions = computed((): ButtonMenuOption[] => [
+	{
+		id: 'play-instance',
+		label: formatMessage(messages.playInstance),
+		icon: PlayIcon,
+		shown: !!props.instanceId,
+		disabled: props.playingInstance || props.launchBlocked,
+		action: () => emit('play-instance'),
+	},
+	{
+		id: 'open-instance',
+		label: formatMessage(messages.viewInstance),
+		icon: EyeIcon,
+		shown: !!props.instanceId,
+		action: () => {
+			if (!props.instanceId) return
+			void router.push(`/instance/${encodeURIComponent(props.instanceId)}`)
+		},
+	},
+	{
+		id: 'refresh',
+		label: formatMessage(commonMessages.refreshButton),
+		icon: UpdatedIcon,
+		shown: props.world.type === 'server',
+		action: () => emit('refresh'),
+	},
+	{
+		id: 'copy-address',
+		label: formatMessage(messages.copyAddress),
+		icon: ClipboardCopyIcon,
+		shown: props.world.type === 'server',
+		action: () => copyToClipboard((props.world as ServerWorld).address),
+	},
+	{
+		id: 'desync',
+		label: formatMessage(messages.desync),
+		icon: XIcon,
+		action: () => emit('desync'),
+		shown:
+			!props.instanceId &&
+			props.world.type === 'server' &&
+			(props.world as ServerWorld).source === 'user_synced' &&
+			!!(props.world as ServerWorld).server_id,
+	},
+	{
+		id: 'edit',
+		label: formatMessage(commonMessages.editButton),
+		icon: EditIcon,
+		action: () => emit('edit'),
+		shown: !props.instanceId,
+		disabled: locked.value || managed.value,
+		tooltip: locked.value
+			? formatMessage(messages.worldInUse)
+			: managed.value
+				? formatMessage(messages.linkedServer)
+				: undefined,
+	},
+	{
+		id: 'open-folder',
+		label: formatMessage(commonMessages.openFolderButton),
+		icon: FolderOpenIcon,
+		shown: props.world.type === 'singleplayer',
+		action: () => (props.world.type === 'singleplayer' ? emit('open-folder', props.world) : {}),
+	},
+	{
+		type: 'divider',
+		shown: !!props.instanceId,
+	},
+	{
+		id: 'dont-show-on-home',
+		label: formatMessage(messages.dontShowOnHome),
+		icon: XIcon,
+		shown: !!props.instanceId,
+		action: () => emit('hide-from-home'),
+	},
+	{
+		id: 'create-shortcut',
+		label: formatMessage(messages.createShortcut),
+		icon: ExternalIcon,
+		shown: !!shortcutInstanceId.value && !props.launchBlocked,
+		action: () => createShortcut(),
+	},
+	{
+		type: 'divider',
+		shown: !props.instanceId,
+	},
+	{
+		id: 'delete',
+		label: formatMessage(
+			props.world.type === 'server' ? commonMessages.removeButton : commonMessages.deleteLabel,
+		),
+		icon: TrashIcon,
+		tone: 'red',
+		action: () => emit('delete'),
+		shown: !props.instanceId,
+		disabled: locked.value || managed.value,
+		tooltip: locked.value
+			? formatMessage(messages.worldInUse)
+			: managed.value
+				? formatMessage(messages.linkedServer)
+				: undefined,
+	},
+])
+
+const contextMenuOptions = computed((): ButtonMenuOption[] => [
+	showStop.value
+		? {
+				id: 'stop',
+				label: formatMessage(commonMessages.stopButton),
+				icon: StopCircleIcon,
+				tone: 'red',
+				shown: props.showPlayButton,
+				action: () => emit('stop'),
+			}
+		: {
+				id: 'play',
+				label: formatMessage(messages.playWorld),
+				icon: PlayIcon,
+				tone: 'brand',
+				shown: props.showPlayButton,
+				disabled: playDisabled.value,
+				tooltip: playTooltip.value ?? undefined,
+				action: () => emit('play'),
+			},
+	{ type: 'divider', shown: props.showPlayButton },
+	...overflowOptions.value,
+])
+
+function openContextMenu(event: MouseEvent) {
+	cardOptions.value?.open(event, contextMenuOptions.value)
+}
+</script>
+<template>
+	<div @contextmenu.prevent.stop="openContextMenu">
+		<SmartClickable class="[--active-scale:0.985]">
+			<template v-if="instanceId" #clickable>
+				<router-link
+					class="no-click-animation"
+					:to="`/instance/${encodeURIComponent(instanceId)}/worlds?highlight=${encodeURIComponent(getWorldIdentifier(world))}`"
+				/>
+			</template>
+			<div
+				class="card-surface clickable-card grid grid-cols-[auto_minmax(0,3fr)_minmax(0,4fr)_auto] items-center gap-2 p-3 smart-clickable:highlight-on-hover rounded-[20px] transition-[filter] ease-out [--hover-brightness:1.25] min-h-20"
+				:class="{
+					'world-item-highlighted': highlighted,
+				}"
+			>
+				<Avatar
+					:src="
+						world.type === 'server' && serverStatus
+							? (serverStatus.favicon ?? world.icon)
+							: world.icon
+					"
+					size="56px"
+					no-shadow
+					class="!rounded-[14px]"
+				/>
+				<div class="flex flex-col justify-center gap-0.5 h-full">
+					<div class="flex items-center gap-1.5">
+						<div class="text-lg text-contrast font-semibold truncate">
+							{{ getWorldDisplayName(world) }}
+						</div>
+						<TagItem
+							v-if="managed"
+							v-tooltip="formatMessage(messages.linkedServer)"
+							class="border border-blue bg-highlight-blue text-xs"
+							:style="`--_color: var(--color-blue)`"
+						>
+							<LockIcon aria-hidden="true" class="h-5 w-5" />
+						</TagItem>
+						<span
+							v-if="world.type === 'server' && world.source === 'user_synced'"
+							v-tooltip="formatMessage(messages.syncedServer)"
+							:aria-label="formatMessage(messages.syncedServer)"
+							role="img"
+							tabindex="0"
+							class="inline-flex shrink-0 cursor-help items-center justify-center rounded-full border border-brand-blue bg-highlight-blue px-2.5 py-1 text-brand-blue smart-clickable:allow-pointer-events focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
+						>
+							<Link2Icon class="size-5" aria-hidden="true" />
+						</span>
+						<div
+							v-if="world.type === 'singleplayer'"
+							class="text-base text-secondary flex items-center gap-1 font-semibold flex-nowrap whitespace-nowrap"
+						>
+							<UserIcon
+								aria-hidden="true"
+								class="h-4 w-4 text-secondary shrink-0"
+								stroke-width="3px"
+							/>
+							{{ formatMessage(commonMessages.singleplayerLabel) }}
+						</div>
+						<div
+							v-else-if="world.type === 'server'"
+							class="text-base text-secondary flex items-center gap-1 font-semibold flex-nowrap whitespace-nowrap"
+						>
+							<template v-if="refreshing">
+								<SpinnerIcon aria-hidden="true" class="animate-spin shrink-0" />
+								{{ formatMessage(commonMessages.loadingLabel) }}
+							</template>
+							<template v-else-if="serverStatus">
+								<Tooltip
+									v-if="serverIncompatible"
+									class="flex shrink-0 cursor-help smart-clickable:allow-pointer-events"
+								>
+									<IssuesIcon class="text-orange" aria-hidden="true" />
+									<template #popper>
+										<span
+											class="font-minecraft font-normal leading-5"
+											v-html="incompatibleVersionHtml"
+										/>
+									</template>
+								</Tooltip>
+								<template v-else>
+									<SignalIcon
+										v-tooltip="`${serverStatus.ping}ms`"
+										aria-hidden="true"
+										:style="`--_signal-${getPingLevel(serverStatus.ping ?? 0)}: var(--color-green)`"
+										stroke-width="3px"
+										class="shrink-0 smart-clickable:allow-pointer-events"
+									/>
+									<Tooltip :disabled="!hasPlayersTooltip">
+										<span
+											class="smart-clickable:allow-pointer-events"
+											:class="{ 'cursor-help': hasPlayersTooltip }"
+										>
+											{{
+												formatMessage(messages.playersOnline, {
+													count: formatNumber(serverStatus.players?.online ?? 0),
+												})
+											}}
+										</span>
+										<template #popper>
+											<div class="flex flex-col gap-1">
+												<span v-for="player in serverStatus.players?.sample" :key="player.id">
+													{{ player.name }}
+												</span>
+											</div>
+										</template>
+									</Tooltip>
+								</template>
+							</template>
+							<template v-else>
+								<NoSignalIcon aria-hidden="true" stroke-width="3px" class="shrink-0" />
+								{{ formatMessage(messages.offline) }}
+							</template>
+						</div>
+					</div>
+					<div class="flex items-center gap-1.5 text-base text-secondary">
+						<template v-if="instanceId">
+							<router-link
+								data-no-card-click
+								class="flex items-center gap-1 truncate hover:underline text-secondary smart-clickable:allow-pointer-events"
+								:to="`/instance/${instanceId}`"
+							>
+								<Avatar
+									:src="getInstanceIconUrl(instanceIcon)"
+									size="16px"
+									:tint-by="instanceId"
+									class="shrink-0"
+									no-shadow
+									pad-transparent-corners
+								/>
+								<span class="truncate">{{ instanceName }}</span>
+							</router-link>
+							<BulletDivider class="shrink-0" />
+						</template>
+						<div
+							v-tooltip="world.last_played ? formatDateTime(world.last_played) : null"
+							class="w-fit shrink-0"
+							:class="{
+								'cursor-help smart-clickable:allow-pointer-events': world.last_played,
+							}"
+						>
+							<template v-if="world.last_played">
+								{{ formatRelativeTime(dayjs(world.last_played).toISOString()) }}
+							</template>
+							<template v-else> {{ formatMessage(messages.notPlayedYet) }} </template>
+						</div>
+					</div>
+				</div>
+				<div
+					class="font-semibold flex items-center gap-1 justify-center text-center"
+					:class="world.type === 'singleplayer' && world.hardcore ? `text-red` : 'text-secondary'"
+				>
+					<template v-if="world.type === 'server'">
+						<template v-if="refreshing">
+							<SpinnerIcon aria-hidden="true" class="animate-spin" />
+							{{ formatMessage(commonMessages.loadingLabel) }}
+						</template>
+						<div
+							v-else-if="renderedMotd"
+							class="motd-renderer font-normal font-minecraft line-clamp-2 text-secondary leading-5"
+							v-html="renderedMotd"
+						/>
+						<div v-else-if="!serverStatus" class="font-normal font-minecraft text-red leading-5">
+							{{ formatMessage(messages.cantConnect) }}
+						</div>
+						<div v-else class="font-normal font-minecraft text-secondary leading-5">
+							{{ formatMessage(messages.aMinecraftServer) }}
+						</div>
+					</template>
+					<template v-else-if="world.type === 'singleplayer' && gameMode">
+						<template v-if="world.hardcore">
+							<SkullIcon aria-hidden="true" class="h-4 w-4 shrink-0" />
+							{{ formatMessage(messages.hardcore) }}
+						</template>
+						<template v-else>
+							<component :is="gameMode.icon" aria-hidden="true" class="h-4 w-4 shrink-0" />
+							{{ formatMessage(gameMode.message) }}
+						</template>
+					</template>
+				</div>
+				<div class="flex gap-1 justify-end smart-clickable:allow-pointer-events">
+					<Button
+						v-if="showPlayButton && showStop"
+						type="colored"
+						color="red"
+						size="lg"
+						@click="emit('stop')"
+					>
+						<StopCircleIcon aria-hidden="true" />
+						{{ formatMessage(commonMessages.stopButton) }}
+					</Button>
+					<Button
+						v-else-if="showPlayButton"
+						v-tooltip="playTooltip"
+						:disabled="playDisabled"
+						:loading="startingInstance && playingWorld"
+						type="colored"
+						color="brand"
+						size="lg"
+						@click="emit('play')"
+					>
+						<SpinnerIcon
+							v-if="startingInstance && playingWorld"
+							aria-hidden="true"
+							class="animate-spin"
+						/>
+						<PlayIcon v-else aria-hidden="true" />
+						{{ formatMessage(commonMessages.playButton) }}
+					</Button>
+					<TeleportOverflowMenu
+						type="quiet"
+						size="lg"
+						:label="formatMessage(messages.moreOptions)"
+						:options="overflowOptions"
+					>
+						<MoreVerticalIcon aria-hidden="true" />
+					</TeleportOverflowMenu>
+				</div>
+			</div>
+		</SmartClickable>
+		<ContextMenu ref="cardOptions" :label="formatMessage(messages.worldActions)" />
+	</div>
+</template>
+<style scoped>
+.clickable-card:has([data-no-card-click]:hover) {
+	--hover-brightness: 1;
+}
+
+.world-item-highlighted {
+	position: relative;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -1px;
+		border: 2px solid var(--color-brand);
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+		animation: world-item-highlight 4s ease-out;
+	}
+}
+
+@keyframes world-item-highlight {
+	0%,
+	75% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+.light-mode .motd-renderer {
+	filter: brightness(0.75);
+}
+</style>

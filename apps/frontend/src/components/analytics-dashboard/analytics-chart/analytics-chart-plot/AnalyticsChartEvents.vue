@@ -78,86 +78,52 @@
 				@focusout="onTooltipMouseLeave"
 				@click.stop
 			>
-				<div class="relative flex min-h-0 flex-1 flex-col">
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-6"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-6"
-						leave-to-class="opacity-0 max-h-0"
-					>
+				<ScrollFade ref="tooltipScrollElement" class="min-h-0 flex-1 overscroll-contain py-2">
+					<div class="flex flex-col gap-2.5">
 						<div
-							v-if="showTooltipTopFade"
-							class="pointer-events-none absolute left-0 right-0 top-0 -mt-1 h-6 bg-gradient-to-b from-bg-raised to-transparent"
-						/>
-					</Transition>
-
-					<div
-						ref="tooltipScrollElement"
-						class="overflow-y-auto overscroll-contain py-2"
-						@scroll="checkTooltipScrollState"
-					>
-						<div class="flex flex-col gap-2.5">
+							v-for="event in activeGroup.events"
+							:key="getEventKey(event)"
+							class="border-0 border-b border-surface-4 px-3 pb-2.5 last:border-b-0 last:pb-0"
+						>
 							<div
-								v-for="event in activeGroup.events"
-								:key="getEventKey(event)"
-								class="border-0 border-b border-surface-4 px-3 pb-2.5 last:border-b-0 last:pb-0"
+								:class="
+									event.projectName
+										? 'font-medium leading-snug text-primary'
+										: 'font-medium leading-snug text-contrast'
+								"
 							>
-								<div
-									:class="
-										event.projectName
-											? 'font-medium leading-snug text-primary'
-											: 'font-medium leading-snug text-contrast'
-									"
-								>
-									<template v-if="event.projectName">
-										<IntlFormatted
-											:message-id="analyticsChartMessages.projectEventTitle"
-											:values="{ projectName: event.projectName ?? '', title: event.title }"
-										>
-											<template #project="{ children }">
-												<span class="text-contrast">
-													<component :is="() => children" />
-												</span>
-											</template>
-										</IntlFormatted>
-									</template>
-									<template v-else>
-										{{ event.title }}
-									</template>
-								</div>
-								<a
-									v-if="event.announcement_url"
-									:href="event.announcement_url"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="my-0.5 inline-flex items-center gap-1 text-xs font-medium text-primary underline !transition-all hover:text-contrast"
-								>
-									{{ formatMessage(analyticsChartMessages.seeAnnouncement) }}
-									<ExternalIcon class="size-3.5" aria-hidden="true" />
-								</a>
-								<div class="mt-1 text-xs font-medium text-primary">
-									{{ event.subtitle ?? formatEventRange(event) }}
-								</div>
+								<template v-if="event.projectName">
+									<IntlFormatted
+										:message-id="analyticsChartMessages.projectEventTitle"
+										:values="{ projectName: event.projectName ?? '', title: event.title }"
+									>
+										<template #project="{ children }">
+											<span class="text-contrast">
+												<component :is="() => children" />
+											</span>
+										</template>
+									</IntlFormatted>
+								</template>
+								<template v-else>
+									{{ event.title }}
+								</template>
+							</div>
+							<a
+								v-if="event.announcement_url"
+								:href="event.announcement_url"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="my-0.5 inline-flex items-center gap-1 text-xs font-medium text-primary underline !transition-all hover:text-contrast"
+							>
+								{{ formatMessage(analyticsChartMessages.seeAnnouncement) }}
+								<ExternalIcon class="size-3.5" aria-hidden="true" />
+							</a>
+							<div class="mt-1 text-xs font-medium text-primary">
+								{{ event.subtitle ?? formatEventRange(event) }}
 							</div>
 						</div>
 					</div>
-
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-8"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-8"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showTooltipBottomFade"
-							class="pointer-events-none absolute bottom-0 left-0 right-0 -mb-1 h-8 bg-gradient-to-t from-bg-raised to-transparent"
-						/>
-					</Transition>
-				</div>
+				</ScrollFade>
 			</div>
 		</Transition>
 	</Teleport>
@@ -166,7 +132,7 @@
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
 import { ExternalIcon, InfoIcon, TagCategoryFlagIcon } from '@modrinth/assets'
-import { IntlFormatted, useScrollIndicator, useVIntl } from '@modrinth/ui'
+import { IntlFormatted, ScrollFade, useVIntl } from '@modrinth/ui'
 
 import type {
 	AnalyticsDashboardStat,
@@ -279,7 +245,7 @@ const hoveredGroupId = ref<string | null>(null)
 const isTooltipHovered = ref(false)
 const chartElement = ref<HTMLDivElement | null>(null)
 const tooltipElement = ref<HTMLDivElement | null>(null)
-const tooltipScrollElement = ref<HTMLDivElement | null>(null)
+const tooltipScrollElement = ref<{ $el: HTMLElement } | null>(null)
 const tooltipWidth = ref(0)
 const tooltipHeight = ref(0)
 const chartRect = reactive({
@@ -290,12 +256,6 @@ let closeTimeout: ReturnType<typeof setTimeout> | null = null
 let openTimeout: ReturnType<typeof setTimeout> | null = null
 let pointerDownGroupId: string | null = null
 let wasPointerDownGroupActive = false
-const {
-	showTopFade: showTooltipTopFade,
-	showBottomFade: showTooltipBottomFade,
-	checkScrollState: checkTooltipScrollState,
-	forceCheck: forceCheckTooltipScrollState,
-} = useScrollIndicator(tooltipScrollElement)
 
 const chartStartMs = computed(() => props.chartStart?.getTime() ?? null)
 const chartEndMs = computed(() => props.chartEnd?.getTime() ?? null)
@@ -982,7 +942,7 @@ function getNormalizedWheelDeltaY(event: WheelEvent, element: HTMLElement) {
 }
 
 function scrollTooltipByWheel(event: WheelEvent) {
-	const element = tooltipScrollElement.value
+	const element = tooltipScrollElement.value?.$el
 	if (!element) return
 
 	const maxScrollTop = Math.max(0, element.scrollHeight - element.clientHeight)
@@ -992,7 +952,6 @@ function scrollTooltipByWheel(event: WheelEvent) {
 	if (deltaY === 0) return
 
 	element.scrollTop = clamp(element.scrollTop + deltaY, 0, maxScrollTop)
-	checkTooltipScrollState()
 }
 
 function scheduleHoveredGroupOpen(groupId: string) {
@@ -1094,7 +1053,6 @@ watch(
 			if (!tooltipElement.value) return
 			tooltipWidth.value = tooltipElement.value.offsetWidth
 			tooltipHeight.value = tooltipElement.value.offsetHeight
-			forceCheckTooltipScrollState()
 		})
 	},
 	{ deep: true, immediate: true },

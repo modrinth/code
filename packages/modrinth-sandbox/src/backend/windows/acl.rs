@@ -48,12 +48,12 @@
 //! identify the process, since Windows can reuse PIDs).
 
 use std::collections::{BTreeMap, HashSet};
+use std::ffi::OsStr;
 use std::io;
 use std::os::windows::io::{AsRawHandle, OwnedHandle};
 use std::path::Path;
-use std::{ffi::OsStr, os::windows::ffi::OsStrExt};
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use windows::{
@@ -74,6 +74,7 @@ use windows::{
 use winreg::{RegKey, enums::HKEY_CURRENT_USER};
 
 use crate::path_access::PathPermission;
+use crate::util::to_wide;
 
 use super::appcontainer::is_access_denied;
 
@@ -90,6 +91,12 @@ pub enum PermissionType {
     Traverse,
     Read,
     Write,
+}
+
+impl PermissionType {
+    pub fn inherit(self) -> bool {
+        self != PermissionType::Traverse
+    }
 }
 
 impl From<PathPermission> for PermissionType {
@@ -134,9 +141,18 @@ impl Grant {
         path: &Path,
         permission: PermissionType,
     ) -> Result<Option<Self>> {
-        let Ok(path) = path.canonicalize() else {
+        let path = if is_named_pipe_path(path) {
+            path.to_path_buf()
+        } else if let Ok(path) = path.canonicalize() {
+            path
+        } else {
+            tracing::warn!(
+                "Path doesn't exist or couldn't be canonicalized so ACL grant couldn't be created: {:?}",
+                path
+            );
             return Ok(None);
         };
+
         let path = path.to_str().ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -148,6 +164,21 @@ impl Grant {
             path: path.to_owned(),
             permission,
         }))
+    }
+}
+
+pub fn is_named_pipe_path(path: &Path) -> bool {
+    if let Some(std::path::Component::Prefix(prefix)) = path.components().next()
+    {
+        match prefix.kind() {
+            std::path::Prefix::Verbatim(os_str)
+            | std::path::Prefix::DeviceNS(os_str) => {
+                os_str.eq_ignore_ascii_case("pipe")
+            }
+            _ => false,
+        }
+    } else {
+        false
     }
 }
 
@@ -201,20 +232,19 @@ impl AppliedAclLedger {
             )
         })?;
         let key_path = format!(r"{REGISTRY_BASE}\{sid}");
-        let (key, _) =
-            RegKey::predef(HKEY_CURRENT_USER).create_subkey(key_path)?;
+        let (key, _) = RegKey::predef(HKEY_CURRENT_USER)
+            .create_subkey(key_path)
+            .context("creating ledger registry key")?;
         let mutex_name =
-            OsStr::new(&format!(r"Global\MinecraftSandboxAclLedger-{sid}"))
-                .encode_wide()
-                .chain([0])
-                .collect();
+            to_wide(format!(r"Global\MinecraftSandboxAclLedger-{sid}"));
         Ok(Self { key, mutex_name })
     }
 
     /// Locks the global Windows mutex, allowing safe access to the sandbox ACL
     /// ledger.
     pub fn lock(&self) -> Result<LockedAclLedger<'_>> {
-        let mutex = LedgerMutexGuard::acquire(&self.mutex_name)?;
+        let mutex = LedgerMutexGuard::acquire(&self.mutex_name)
+            .context("acquiring mutex")?;
         LockedAclLedger::open(&self.key, mutex)
     }
 
@@ -233,7 +263,7 @@ impl AppliedAclLedger {
         apply: impl Fn(&Grant) -> Result<()>,
         revoke: impl Fn(&Grant) -> Result<()>,
     ) -> Result<()> {
-        let mut ledger = self.lock()?;
+        let mut ledger = self.lock().context("locking ledger")?;
         let old_effective = effective_union(&ledger.state, |_| true);
         let old_grants = ledger.instance_mut(instance_id)?.grants.clone();
         ledger.instance_mut(instance_id)?.grants =
@@ -259,8 +289,7 @@ impl AppliedAclLedger {
             };
 
             let mut applied = &pending[..index];
-            // Traverse isn't inherited, so it can't be partially applied
-            if grant.permission != PermissionType::Traverse {
+            if grant.permission.inherit() {
                 // Revoke first in order to ensure any partially applied permissions
                 // are cleaned up before applying the old grant
                 let reverted = revoke(grant)
@@ -278,8 +307,8 @@ impl AppliedAclLedger {
 
             ledger.instance_mut(instance_id)?.grants =
                 normalize_grants(old_grants.iter().chain(applied));
-            ledger.persist()?;
-            return Err(err);
+            ledger.persist().context("persisting ledger")?;
+            return Err(err).context("applying acl grant");
         }
         Ok(())
     }
@@ -480,18 +509,18 @@ fn process_creation_time(handle: HANDLE) -> Result<u64> {
     unsafe {
         GetProcessTimes(
             handle,
-            &mut creation,
-            &mut exit,
-            &mut kernel,
-            &mut user,
+            &raw mut creation,
+            &raw mut exit,
+            &raw mut kernel,
+            &raw mut user,
         )?;
     }
     Ok((u64::from(creation.dwHighDateTime) << 32)
         | u64::from(creation.dwLowDateTime))
 }
 
-fn effective_union<'a>(
-    state: &'a RegistryState,
+fn effective_union(
+    state: &RegistryState,
     include_instance: impl Fn(&Instance) -> bool,
 ) -> Vec<Grant> {
     normalize_grants(
@@ -558,9 +587,10 @@ struct LedgerMutexGuard {
 impl LedgerMutexGuard {
     fn acquire(name: &[u16]) -> Result<Self> {
         let handle =
-            unsafe { CreateMutexW(None, false, PCWSTR(name.as_ptr())) }?;
-        let handle = super::to_owned_handle(handle)
-            .map_err(|error| io::Error::other(error.to_string()))?;
+            unsafe { CreateMutexW(None, false, PCWSTR(name.as_ptr())) }
+                .context("creating mutex")?;
+        let handle =
+            super::to_owned_handle(handle).context("creating owned handle")?;
         let wait = unsafe {
             WaitForSingleObject(HANDLE(handle.as_raw_handle()), INFINITE)
         };

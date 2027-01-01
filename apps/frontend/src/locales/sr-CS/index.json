@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} je zavisan od {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# dan} other {# dana}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# sat} other {# sati}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minut} other {# minuta}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Sakrij {name} u grafikonu"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Tvoji projekati"
   },
-  "analytics.query.filter.add": {
-    "message": "Dodaj filter"
-  },
   "analytics.query.label.breakdown": {
     "message": "Raščlanjivanje:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Izabran okvir"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# dan} other {# dana}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# sat} few {# sata} other {# sati}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minut} other {# minuta}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Nema odgovarajućih redova za analitiku"
@@ -899,12 +878,6 @@
   "dashboard.withdraw.error.paypal-country-mismatch.title": {
     "message": "Nepoklapanje regiona PayPala"
   },
-  "discover.install.back-to-server": {
-    "message": "Nazad na server"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Nijedan svet servera nije dostupan za instalaciju."
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "Ovaj tip sadržaja se ne može instalirati na server putem usluge pretrage."
   },
@@ -1264,9 +1237,6 @@
   },
   "layout.nav.search": {
     "message": "Pretraga"
-  },
-  "moderation.moderate": {
-    "message": "Moderiraj"
   },
   "moderation.page.projects": {
     "message": "Projekti"
@@ -1726,18 +1696,6 @@
   },
   "scopes.versionWrite.label": {
     "message": "Izmene verzija"
-  },
-  "search.filter.locked.server": {
-    "message": "Obezbeđeno od strane servera"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Verzija igre obezbeđena od strane servera"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader obezbeđen od strane servera"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sinhronizuj sa serverom"
   },
   "servers.manage.content.title": {
     "message": "Sadržaj - {serverName} - Modrinth"

@@ -312,15 +312,20 @@ pub struct UserFriend {
     pub friend_id: UserId,
     pub accepted: bool,
     pub created: DateTime<Utc>,
+    pub last_seen: Option<DateTime<Utc>>,
 }
 
 impl UserFriend {
-    pub fn from(data: crate::database::models::friend_item::DBFriend) -> Self {
+    pub fn from(
+        data: crate::database::models::friend_item::DBFriend,
+        last_seen: Option<DateTime<Utc>>,
+    ) -> Self {
         Self {
             id: data.friend_id.into(),
             friend_id: data.user_id.into(),
             accepted: data.accepted,
             created: data.created,
+            last_seen,
         }
     }
 }

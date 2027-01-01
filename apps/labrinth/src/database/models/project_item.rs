@@ -189,7 +189,11 @@ impl DBModCategory {
         sqlx::query!(
             "
             INSERT INTO mods_categories (joining_mod_id, joining_category_id, is_additional)
-            SELECT * FROM UNNEST ($1::bigint[], $2::int[], $3::bool[])
+            SELECT DISTINCT ON (mod_id, category_id) mod_id, category_id, is_additional
+            FROM UNNEST ($1::bigint[], $2::int[], $3::bool[]) AS t(mod_id, category_id, is_additional)
+            ORDER BY mod_id, category_id, is_additional
+            ON CONFLICT (joining_mod_id, joining_category_id)
+            DO UPDATE SET is_additional = EXCLUDED.is_additional
             ",
             &project_ids[..],
             &category_ids[..],
@@ -201,6 +205,15 @@ impl DBModCategory {
 
         Ok(())
     }
+}
+
+/// Detects a slug claimed by a concurrent request, since the existence checks
+/// before the write can't see uncommitted rows.
+pub fn is_slug_collision(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<sqlx::Error>()
+        .and_then(sqlx::Error::as_database_error)
+        .is_some_and(|error| error.constraint() == Some("mods_slug_key"))
 }
 
 #[derive(Clone)]
@@ -699,7 +712,7 @@ impl DBProject {
         )
         .await
         .context("fetching project by id")
-        .map(|x| x.into_iter().next())
+        .map(|x| x.into_iter().find(|project| project.inner.id == id))
     }
 
     pub async fn get_many_ids<'a, E>(
@@ -714,9 +727,13 @@ impl DBProject {
             .iter()
             .map(|x| crate::models::ids::ProjectId::from(*x))
             .collect::<Vec<_>>();
-        DBProject::get_many(&ids, exec, redis)
+        let projects = DBProject::get_many(&ids, exec, redis)
             .await
-            .context("fetching projects by id")
+            .context("fetching projects by id")?;
+        Ok(projects
+            .into_iter()
+            .filter(|project| project_ids.contains(&project.inner.id))
+            .collect())
     }
 
     pub async fn get_many<

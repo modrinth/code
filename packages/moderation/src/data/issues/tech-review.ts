@@ -1,5 +1,6 @@
 import { CodeIcon } from '@modrinth/assets'
 
+import { projectHasCustomServerModpack } from '../../utils'
 import misusedObfuscation from '../messages/checklist/messages/tech-review/misused-obfuscation.md'
 import requestSource from '../messages/checklist/messages/tech-review/request-source.md'
 import requestSourceBin from '../messages/checklist/messages/tech-review/request-source-bin.md'
@@ -54,7 +55,8 @@ export const techReviewRequestSourceIssue = issue({
 	title: 'Source code requested',
 	category: 'Tech review',
 	message: ({ projectV3, selected, getMarkdownValue, getSelectValues }) => {
-		const isModpack = projectV3.project_types.includes('modpack')
+		const isModpack =
+			projectV3.project_types.includes('modpack') || projectHasCustomServerModpack(projectV3)
 		let message = requestSource
 		if (selected.toggleIds.includes('tech-review-source-obfuscated')) {
 			message = isModpack ? requestSourceObfModpack : requestSourceObf
@@ -144,7 +146,7 @@ export const techReviewPanel = panel({
 		}),
 		section({
 			shown: ({ projectV3, selected }) =>
-				projectV3.project_types.includes('modpack') &&
+				(projectV3.project_types.includes('modpack') || projectHasCustomServerModpack(projectV3)) &&
 				(selected.toggleIds.includes('tech-review-source-obfuscated') ||
 					selected.toggleIds.includes('tech-review-source-binaries')),
 		}).content(

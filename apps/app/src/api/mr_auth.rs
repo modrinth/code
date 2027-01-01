@@ -9,7 +9,10 @@ use tauri::Runtime;
 use tauri::plugin::TauriPlugin;
 use tauri_plugin_opener::OpenerExt;
 use theseus::ErrorKind;
-use theseus::analytics::{self, AppEventType, ModrinthSignInFailureReason};
+use theseus::analytics::{
+    self, AppEventType, ModrinthSessionValidationResult,
+    ModrinthSignInFailureReason,
+};
 use theseus::prelude::*;
 use url::Url;
 
@@ -25,6 +28,7 @@ pub fn init<R: tauri::Runtime>() -> TauriPlugin<R> {
             set_active,
             remove_account,
             cancel_modrinth_login,
+            report_session_validation,
         ])
         .build()
 }
@@ -169,6 +173,14 @@ pub async fn remove_account(
 #[tauri::command]
 pub fn cancel_modrinth_login() {
     oauth_utils::auth_code_reply::cancel_pending_auth();
+}
+
+#[tauri::command]
+pub fn report_session_validation(result: ModrinthSessionValidationResult) {
+    analytics::add_event(
+        "Generic",
+        AppEventType::ModrinthSessionValidated { result },
+    );
 }
 
 fn auth_request_url(

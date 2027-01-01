@@ -11,18 +11,16 @@
 			<span class="font-semibold text-contrast">
 				{{ formatMessage(messages.versionType) }} <span class="text-red">*</span>
 			</span>
-			<Chips
+			<SegmentedControl
 				v-model="draftVersion.version_type"
 				:items="['release', 'beta', 'alpha']"
-				:never-empty="true"
-				:capitalize="true"
+				:format-label="capitalizeString"
 				:disabled="isUploading"
-				hide-checkmark-icon
 			/>
 		</div>
 		<div class="flex flex-col gap-2">
 			<span class="font-semibold text-contrast">
-				{{ formatMessage(messages.versionNumber) }} <span class="text-red">*</span>
+				{{ formatMessage(commonMessages.versionNumberLabel) }} <span class="text-red">*</span>
 			</span>
 			<Input
 				id="version-number"
@@ -64,14 +62,16 @@
 
 <script lang="ts" setup>
 import {
-	Chips,
+	commonMessages,
 	defineMessages,
 	Input,
 	MarkdownEditor,
+	SegmentedControl,
 	Tabs,
 	type TabsTab,
 	useVIntl,
 } from '@modrinth/ui'
+import { capitalizeString } from '@modrinth/utils'
 
 import { useImageUpload } from '~/composables/image-upload.ts'
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
@@ -83,10 +83,6 @@ const messages = defineMessages({
 	versionType: {
 		id: 'create-project-version.create-modal.stage.details.version-type',
 		defaultMessage: 'Version type',
-	},
-	versionNumber: {
-		id: 'create-project-version.create-modal.stage.details.version-number',
-		defaultMessage: 'Version number',
 	},
 	versionNumberPlaceholder: {
 		id: 'create-project-version.create-modal.stage.details.version-number-placeholder',

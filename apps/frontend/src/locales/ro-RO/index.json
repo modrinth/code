@@ -56,6 +56,9 @@
   "analytics.breakdown.generic": {
     "message": "Detaliere"
   },
+  "analytics.breakdown.loader": {
+    "message": "Loader"
+  },
   "analytics.breakdown.members": {
     "message": "Membru"
   },
@@ -86,14 +89,56 @@
   "analytics.chart.axis.playtime-hours": {
     "message": "{hours} ore"
   },
+  "analytics.chart.controls.active-count": {
+    "message": "{count} activ"
+  },
+  "analytics.chart.controls.annotations": {
+    "message": "Adnotări"
+  },
+  "analytics.chart.controls.aria": {
+    "message": "Analize grafice, {activeCount}"
+  },
+  "analytics.chart.controls.button": {
+    "message": "Controale"
+  },
+  "analytics.chart.controls.dialog-aria": {
+    "message": "Analize grafice"
+  },
   "analytics.chart.controls.display": {
     "message": "Afișează"
   },
   "analytics.chart.controls.modrinth-events": {
     "message": "Evenimente Modrinth"
   },
+  "analytics.chart.controls.no-modrinth-events": {
+    "message": "Niciun eveniment Modrinth în grafic."
+  },
+  "analytics.chart.controls.no-project-events": {
+    "message": "Nici un proiect în grafic."
+  },
+  "analytics.chart.controls.previous-period": {
+    "message": "Perioada anterioară"
+  },
+  "analytics.chart.controls.project-events": {
+    "message": "Evenimente proiect"
+  },
+  "analytics.chart.controls.ratio": {
+    "message": "Rație"
+  },
+  "analytics.chart.empty.select-table-items": {
+    "message": "Selectați elemente din tabelul de mai jos pentru a vizualiza datele."
+  },
+  "analytics.chart.events.count-aria": {
+    "message": "{count, plural, one {# eveniment analitic} other {# evenimente analitice}}"
+  },
+  "analytics.chart.events.project-title": {
+    "message": "<project>{projectName}</project>: {title}"
+  },
   "analytics.chart.events.see-announcement": {
     "message": "Vezi anunțul"
+  },
+  "analytics.chart.legend.monetization-details.aria": {
+    "message": "Vizualizează detaliile analitice ale monetizării"
   },
   "analytics.chart.legend.previous-period-suffix": {
     "message": "{name} (Precedent)"
@@ -226,9 +271,6 @@
   },
   "analytics.project.your": {
     "message": "Proiectele tale"
-  },
-  "analytics.query.filter.add": {
-    "message": "Adaugă filtru"
   },
   "analytics.value.none": {
     "message": "Niciunul"
@@ -587,9 +629,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Jurnal modificări versiune"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Numărul versiunii"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Numărul versiunii diferențiază această versiune specifică de altele."
   },
@@ -850,9 +889,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Disponibil acum"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Balanta"
   },
   "dashboard.revenue.estimated-with-date": {
     "message": "Estimat {date}"
@@ -1387,9 +1423,6 @@
   },
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Treci la Modrinth+"
-  },
-  "moderation.moderate": {
-    "message": "Moderare"
   },
   "moderation.page.projects": {
     "message": "Proiecte"
@@ -1945,18 +1978,6 @@
   },
   "scopes.versionWrite.label": {
     "message": "Modificare versiuni"
-  },
-  "search.filter.locked.server": {
-    "message": "Oferit de server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Versiunea jocului este oferit de server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader-ul este oferit de server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sincronizează cu serverul"
   },
   "servers.notice.actions": {
     "message": "Acțiuni"

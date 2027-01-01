@@ -50,7 +50,7 @@ defineExpose({ show })
 		ref="modal"
 		header="Bulk import copyright archives"
 		width="720px"
-		max-width="calc(100vw - 2rem)"
+		max-width="720px"
 		:close-on-click-outside="false"
 		:disable-close="saving"
 	>

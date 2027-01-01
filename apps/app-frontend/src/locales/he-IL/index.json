@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "בדוק פרטים"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "הצג התקנה"
-  },
   "app.action-bar.install.retry": {
     "message": "נסה שוב"
   },
@@ -221,6 +218,9 @@
   "app.behavior-settings.hidden-instances.title": {
     "message": "התקנים מוסתרים"
   },
+  "app.behavior-settings.refocus-on-game-close.title": {
+    "message": "התמקד באפלקצייה מחדש כMinecraft נסגר"
+  },
   "app.behavior-settings.startup-and-navigation.title": {
     "message": "הפעלה וניווט"
   },
@@ -253,6 +253,9 @@
   },
   "app.browse.back-to-instance": {
     "message": "חזרה לאקסמפלר"
+  },
+  "app.browse.breadcrumb.hosting": {
+    "message": "אירוח"
   },
   "app.browse.discover-project-type": {
     "message": "גלה {projectType}"
@@ -292,9 +295,6 @@
   },
   "app.browse.server-instance-content-warning": {
     "message": "הוספת תוכן עשויה למנוע ממך להצטרף לשרת זה. כל תוכן שתוסיף יוסר בעת עדכון התוכן המנוהל של השרת."
-  },
-  "app.browse.server.installing": {
-    "message": "מוריד"
   },
   "app.content-install.no-compatible-versions": {
     "message": "אין גרסאות זמינות התואמות ל-{compatibilityLabel}. בחר גרסה להתקנה בכל זאת. תלויות לא יותקנו באופן אוטומטי."
@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "מבטל התקנה…"
   },
-  "app.download-manager.clear-all": {
-    "message": "ניקוי הכל"
-  },
   "app.download-manager.clear-completed": {
     "message": "נקה משימות שהושלמו"
   },
@@ -374,11 +371,11 @@
   "app.download-manager.modpack-installation": {
     "message": "הורדת חבילת מודים"
   },
-  "app.download-manager.new-instance": {
-    "message": "התקן חדש"
-  },
   "app.download-manager.no-tasks": {
     "message": "אין משימות"
+  },
+  "app.download-manager.open-in-folder-label": {
+    "message": "פתח תיקייה {title}"
   },
   "app.download-manager.pause": {
     "message": "השהה את ההתקנה"
@@ -434,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "שם חבילת המודים"
   },
-  "app.export-modal.version-number-label": {
-    "message": "מספר גרסה"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -476,9 +470,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "הראה בחירת סקין בסרגל צד"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "הראה כפתור עולמות בהתקנים"
-  },
   "app.features-settings.sidebar.title": {
     "message": "סרגל צד"
   },
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "לא שוחק מעולם"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "אקסמפלר חדש"
   },
   "app.home.jump-back-in.resize": {
     "message": "גרור כדי לשנות גודל"
@@ -719,6 +707,18 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "תוכן משותף"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "שכפל"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "שכפל"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "העלה"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "שם"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "חבילת המודים הזו כבר מותקנת בתוך ההתקנה <bold>{instanceName}</bold>. האם אתה בטוח שברצונך לשכפל אותה?"
   },
@@ -731,9 +731,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "התקנה"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "פרויקט"
-  },
   "app.instance.mods.freeze-content": {
     "message": "הקפאת גרסה"
   },
@@ -743,15 +740,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" נוסף"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} פרויקטים נוספו"
-  },
-  "app.instance.mods.share-text": {
-    "message": "בדוק את הפרויקטים שאני משתמש בהם בחבילת המודים שלי!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "משתף את התוכן של חבילת המודים"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "הועלה בהצלחה"
   },
@@ -760,6 +748,12 @@
   },
   "app.instance.navigation.back-to-instance": {
     "message": "חזרה להעתק"
+  },
+  "app.instance.server.offline.title": {
+    "message": "השרת באופליין - לא זמין"
+  },
+  "app.instance.server.status.unknown": {
+    "message": "הסטטוס לא ידוע"
   },
   "app.instance.share.empty.description": {
     "message": "אתם יכולים לשתף את ההעתק עם חברכם!"
@@ -790,9 +784,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "לא מחובר"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "החלפת משתמש"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "משתמש לא נכון"
@@ -890,9 +881,6 @@
   "app.instance.tab.share": {
     "message": "שיתוף"
   },
-  "app.instance.tab.worlds": {
-    "message": "עולמות"
-  },
   "app.instance.worlds.add-server": {
     "message": "הוסף שרת"
   },
@@ -923,14 +911,14 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "ונילה"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "הוספת שרת או עיון כדי להתחיל"
+  "app.instance.worlds.no-servers-description": {
+    "message": "הוסף שרת באמצעות הכתובת אתר שלו או עיין ברשימת השרתים כדי להתחיל."
+  },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "שום שרת הוסף"
   },
   "app.instance.worlds.no-worlds-heading": {
-    "message": "אין שרתים אן עולמות שנוספו"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "מרענן..."
+    "message": "אין עולמות עדיין"
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "הסר שרת"
@@ -956,8 +944,14 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "מסיר את {name}"
   },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "חיפוש ב-{count} עולמות..."
+  "app.instance.worlds.search-servers-label": {
+    "message": "חיפוש שרתים"
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "חיפוש עולמות"
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "עולמות"
   },
   "app.java-detection.cancel": {
     "message": "ביטול"
@@ -986,6 +980,9 @@
   "app.java-selector.browse": {
     "message": "עיון"
   },
+  "app.java-selector.copy-failed-title": {
+    "message": "העתקה נכשלה"
+  },
   "app.java-selector.copy-path": {
     "message": "העתק מיקום"
   },
@@ -995,11 +992,17 @@
   "app.java-selector.edit-path": {
     "message": "עריכת נתיב"
   },
+  "app.java-selector.install-java": {
+    "message": "הורדה ג'ווה {version}"
+  },
   "app.java-selector.installing": {
     "message": "מתקין..."
   },
   "app.java-selector.invalid": {
     "message": "לא תקין"
+  },
+  "app.java-selector.path-copied-title": {
+    "message": "העתק מיקום"
   },
   "app.java-selector.path.placeholder": {
     "message": "/path/to/java"
@@ -1010,17 +1013,14 @@
   "app.library.actions.label": {
     "message": "פעולות ספרייה"
   },
-  "app.library.filter.add": {
-    "message": "הוספת מסנן"
+  "app.library.drag.already-in-group": {
+    "message": "כבר בקבוצה הזאת"
   },
-  "app.library.filter.clear": {
-    "message": "נקה מסננים"
+  "app.library.drag.duplicate-to-group": {
+    "message": "שכפל לקבוצה"
   },
   "app.library.filter.game-version": {
     "message": "גרסת משחק"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "מותקן"
   },
   "app.library.filter.instance-type": {
     "message": "סוג העתק"
@@ -1033,9 +1033,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "שרת"
-  },
-  "app.library.filter.label": {
-    "message": "סנן לפי"
   },
   "app.library.filter.loader": {
     "message": "מפעיל"
@@ -1067,20 +1064,11 @@
   "app.library.group-by.instance-type": {
     "message": "סוג העתק"
   },
-  "app.library.group-by.label": {
-    "message": "קבץ לפי"
-  },
   "app.library.group-by.loader": {
     "message": "מפעיל"
   },
-  "app.library.group-by.none": {
-    "message": "אין קיבוץ"
-  },
   "app.library.group.actions.label": {
     "message": "פעולות קבוצתיות"
-  },
-  "app.library.group.collapse": {
-    "message": "צמצום קבוצה"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "הוסף לקבוצה"
@@ -1091,9 +1079,6 @@
   "app.library.group.create.cancel": {
     "message": "ביטול"
   },
-  "app.library.group.delete": {
-    "message": "מחיקת הקבוצה"
-  },
   "app.library.group.delete-description": {
     "message": "ההעתקים בקבוצה הזאת יוצאו מהקבוצה."
   },
@@ -1103,14 +1088,14 @@
   "app.library.group.empty": {
     "message": "גרור וזרוק את העכבר כדי להוסיף העתקים."
   },
-  "app.library.group.expand": {
-    "message": "הרחבת הקבוצה"
-  },
   "app.library.group.favorites": {
     "message": "מועדפים"
   },
   "app.library.group.instance.add": {
     "message": "הוספה"
+  },
+  "app.library.group.instance.add-with-name": {
+    "message": "להוסיף {name}"
   },
   "app.library.group.instance.added": {
     "message": "נוסף"
@@ -1130,12 +1115,6 @@
   "app.library.group.instances-modal.title": {
     "message": "הוספת התקנות ל־\"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "העברת הקבוצה למטה"
-  },
-  "app.library.group.move-up": {
-    "message": "העברת הקבוצה למעלה"
-  },
   "app.library.group.name": {
     "message": "שם הקבוצה"
   },
@@ -1151,9 +1130,6 @@
   "app.library.group.name-too-long": {
     "message": "שם קבוצה לא יכול להיות גדול יותר מ{maxLength} אותיות."
   },
-  "app.library.group.new": {
-    "message": "קבוצה חדשה"
-  },
   "app.library.group.no-instances-found": {
     "message": "לא נמצאו התקנים"
   },
@@ -1162,9 +1138,6 @@
   },
   "app.library.group.search-instance": {
     "message": "חפש התקן"
-  },
-  "app.library.group.ungrouped": {
-    "message": "לא מקובץ"
   },
   "app.library.group.unknown": {
     "message": "קבוצה לא ידועה"
@@ -1185,7 +1158,7 @@
     "message": "מחק"
   },
   "app.library.instance.action.duplicate": {
-    "message": "שכפל התקן"
+    "message": "לשכפל"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "הסתר מהספרייה"
@@ -1204,6 +1177,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "מחק מהקבוצה"
+  },
+  "app.library.instance.action.settings": {
+    "message": "הגדרות"
   },
   "app.library.instance.action.show-in-library": {
     "message": "הצג בספריה"
@@ -1238,9 +1214,6 @@
   "app.library.instance.loading": {
     "message": "התקן נטען..."
   },
-  "app.library.instance.new": {
-    "message": "התקן חדש"
-  },
   "app.library.instance.open-with-name": {
     "message": "פתח {name}"
   },
@@ -1274,23 +1247,11 @@
   "app.library.search.no-results.title": {
     "message": "שום התקן מתאים לחיפוש שלך."
   },
-  "app.library.search.placeholder": {
-    "message": "חפש"
-  },
   "app.library.selection.aria-label": {
     "message": "התקנים בחורים"
   },
   "app.library.selection.deleting": {
     "message": "מחק כל ההתקנים שבחרת"
-  },
-  "app.library.selection.new-group": {
-    "message": "קבוצה חדשה"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "מחק מקבוצה"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} נבחרו"
   },
   "app.library.sort.date-created": {
     "message": "תאריך יצירה"
@@ -1304,9 +1265,6 @@
   "app.library.sort.hours-played": {
     "message": "שעות משחק"
   },
-  "app.library.sort.label": {
-    "message": "סדר לפי"
-  },
   "app.library.sort.last-played": {
     "message": "אחרון ששוחק"
   },
@@ -1315,6 +1273,9 @@
   },
   "app.library.sort.name": {
     "message": "שם"
+  },
+  "app.library.tabs.cloud": {
+    "message": "ענן"
   },
   "app.library.title": {
     "message": "ספרייה"
@@ -1466,9 +1427,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "התחבר לModrinth"
   },
-  "app.nav.switch-account": {
-    "message": "החלף חשבון"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "שדרג לModrinth+"
   },
@@ -1586,35 +1544,29 @@
   "app.screenshots.go-to-instance": {
     "message": "חזור"
   },
-  "app.screenshots.group-by": {
-    "message": "קבץ לפי"
-  },
   "app.screenshots.group.date": {
     "message": "תאריך"
   },
   "app.screenshots.group.instance": {
     "message": "התקנה"
   },
-  "app.screenshots.group.new": {
-    "message": "קבוצה חדשה"
-  },
   "app.screenshots.group.this-month": {
     "message": "חודש זה"
+  },
+  "app.screenshots.group.this-week": {
+    "message": "השבוע"
   },
   "app.screenshots.group.today": {
     "message": "היום"
   },
-  "app.screenshots.group.ungrouped": {
-    "message": "לא מקובץ"
-  },
   "app.screenshots.group.yesterday": {
     "message": "אתמול"
   },
+  "app.screenshots.heading": {
+    "message": "צילומי מסך"
+  },
   "app.screenshots.more-actions": {
     "message": "פעולות נוספות"
-  },
-  "app.screenshots.search": {
-    "message": "חיפוש"
   },
   "app.screenshots.selection.export-zip": {
     "message": "ייצוא ZIP"
@@ -1622,17 +1574,8 @@
   "app.screenshots.selection.global-export-filename": {
     "message": "צילומי_מסך.zip"
   },
-  "app.screenshots.sort-by": {
-    "message": "מיין לפי"
-  },
   "app.screenshots.sort.name": {
     "message": "שם"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "החדש ביותר"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "ישן ביותר"
   },
   "app.server-sharing-update.notification.dismiss": {
     "message": "התעלם"
@@ -1697,6 +1640,9 @@
   "app.settings.game-options.category.language.label": {
     "message": "שפה"
   },
+  "app.settings.game-options.category.music-and-sound.label": {
+    "message": "מוזיקה ושמע"
+  },
   "app.settings.game-options.category.online.label": {
     "message": "מקוון"
   },
@@ -1711,6 +1657,9 @@
   },
   "app.settings.game-options.choice.chat": {
     "message": "צ'אט"
+  },
+  "app.settings.game-options.choice.commands-only": {
+    "message": "פקודות בלבד"
   },
   "app.settings.game-options.choice.constant": {
     "message": "קבוע"
@@ -1789,6 +1738,9 @@
   },
   "app.settings.game-options.choice.pause": {
     "message": "תפריט עצירה"
+  },
+  "app.settings.game-options.choice.power-saver": {
+    "message": "חוסך בחשמל"
   },
   "app.settings.game-options.choice.right": {
     "message": "ימין"
@@ -2159,9 +2111,6 @@
   "app.shared-instance.lock-notice.reason": {
     "message": "סיבה"
   },
-  "app.skins.add-button": {
-    "message": "הוסף סקין"
-  },
   "app.skins.apply-button": {
     "message": "החל"
   },
@@ -2249,14 +2198,8 @@
   "app.update.complete-toast.title": {
     "message": "גרסה {version} הותקנה בהצלחה!"
   },
-  "app.welcome-screen.skip": {
-    "message": "דלג"
-  },
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
-  },
-  "app.world.server-modal.select-an-option": {
-    "message": "בחר אופציה"
   },
   "app.world.world-item.incompatible-version": {
     "message": "גרסה לא תואמת: {version}"
@@ -2276,24 +2219,6 @@
   "friends.action.add-friend": {
     "message": "הוספת חבר"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count, plural, one {בקשת חברות אחת} other {# בקשות חברות}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "שליחת בקשת חברות"
-  },
-  "friends.add-friend.title": {
-    "message": "הוספת חבר"
-  },
-  "friends.add-friend.username.description": {
-    "message": "זה יכול להיות שונה מהמשתמש Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "שם משתמש Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "מה השם משתמש של החבר שלך בModrinth?"
-  },
   "friends.add-friends-to-share": {
     "message": "ניתן <link>להוסיף חברים</link> כדי לראות במה הם משחקים!"
   },
@@ -2312,17 +2237,11 @@
   "friends.heading": {
     "message": "חברים"
   },
-  "friends.heading.active": {
-    "message": "פעיל"
-  },
   "friends.heading.offline": {
     "message": "לא מקוון"
   },
   "friends.heading.online": {
     "message": "מחובר"
-  },
-  "friends.heading.pending": {
-    "message": "ממתין"
   },
   "friends.no-friends-match": {
     "message": "אין חברים התואמים ל \"{query}\""
@@ -2330,14 +2249,8 @@
   "friends.search-friends-placeholder": {
     "message": "חיפוש חברים..."
   },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
-  },
   "friends.sign-in-to-add-friends": {
     "message": "אפשר <link>להתחבר לחשבון Modrinth</link> כדי להוסיף חברים ולראות במה הם משחקים!"
-  },
-  "installation-settings.advanced.title": {
-    "message": "הגדרות מתקדמות"
   },
   "installation-settings.relink-shared-instance.modal.mismatch-body": {
     "message": "מופע זה משתמש ב-{localLoader} {localGameVersion}, אך המופע המשותף משתמש ב-{loader} {gameVersion}. הפרסום הבא שלך ישנה את המופע המשותף כך שיתאים למופע זה."
@@ -2426,9 +2339,6 @@
   "instance.settings.source.using-custom": {
     "message": "שימוש בהגדרות מותאמות אישית עבור מופע זה"
   },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "הצג את תפריט העולמות"
-  },
   "instance.settings.tabs.general": {
     "message": "כללי"
   },
@@ -2450,9 +2360,6 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "לא ניתן לשכפל בזמן התקנה."
   },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "שכפל התקנה"
-  },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "יוצר עותק של התקנה זו, כולל עולמות, הגדרות, מודים, וכדומה."
   },
@@ -2467,9 +2374,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "בחירת סמל"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "סמל"
   },
   "instance.settings.tabs.general.name": {
     "message": "שם"
@@ -2522,9 +2426,6 @@
   "instance.settings.tabs.sharing": {
     "message": "שיתוף"
   },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "הפעל עקיפה כדי להפסיק את הסנכרון עבור מופע זה."
-  },
   "instance.settings.tabs.syncing": {
     "message": "מסנכרן"
   },
@@ -2569,12 +2470,6 @@
   },
   "instance.worlds.copy_address": {
     "message": "העתק כתובת"
-  },
-  "instance.worlds.desync-server.keep": {
-    "message": "שמור"
-  },
-  "instance.worlds.desync-server.remove": {
-    "message": "מחק"
   },
   "instance.worlds.desync_server": {
     "message": "בטל סנכרון"
@@ -2662,9 +2557,6 @@
   },
   "search.filter.locked.server-environment.title": {
     "message": "ניתן להוסיף רק מודים בצד הלקוח לשרת"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "סנכרון מול השרת"
   },
   "settings.sidebar.label.account": {
     "message": "חשבון"

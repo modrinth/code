@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SandboxApi {
 
-	private static SandboxApi sandboxApi = null;
+    private static SandboxApi sandboxApi = null;
 
     private final String sandboxApiAuthorization;
     private final String baseUrl;
@@ -23,21 +23,21 @@ public class SandboxApi {
     }
 
     public static SandboxApi getOrInit() {
-		if (sandboxApi != null) {
-			return sandboxApi;
-		}
-		String secret = System.getProperty("modrinth.sandboxagent.secret", "");
-		if (secret.isEmpty()) {
-			throw new RuntimeException("Missing -Dmodrinth.sandboxagent.secret argument");
-		}
-		String portStr = System.getProperty("modrinth.sandboxagent.port", "");
-		if (portStr.isEmpty()) {
-			throw new RuntimeException("Missing -Dmodrinth.sandboxagent.port argument");
-		}
-		int port = Integer.parseInt(portStr);
+        if (sandboxApi != null) {
+            return sandboxApi;
+        }
+        String secret = System.getProperty("modrinth.sandboxagent.secret", "");
+        if (secret.isEmpty()) {
+            throw new RuntimeException("Missing -Dmodrinth.sandboxagent.secret argument");
+        }
+        String portStr = System.getProperty("modrinth.sandboxagent.port", "");
+        if (portStr.isEmpty()) {
+            throw new RuntimeException("Missing -Dmodrinth.sandboxagent.port argument");
+        }
+        int port = Integer.parseInt(portStr);
 
-		sandboxApi = new SandboxApi(secret, port);
-		return sandboxApi;
+        sandboxApi = new SandboxApi(secret, port);
+        return sandboxApi;
     }
 
     public String getBaseUrl() {
@@ -45,10 +45,18 @@ public class SandboxApi {
     }
 
     public void openUri(URI uri) {
+        openUri(uri, false);
+    }
+
+    public void openUri(URI uri, boolean selectFileInFolder) {
         HttpURLConnection conn = null;
         try {
             String encodedUri = URLEncoder.encode(uri.toString(), StandardCharsets.UTF_8.toString());
-            conn = (HttpURLConnection) new URL(this.baseUrl + "/sandboxapi/open-uri?uri="+encodedUri).openConnection();
+            String url = this.baseUrl + "/sandboxapi/open-uri?uri="+encodedUri;
+            if (selectFileInFolder) {
+                url += "&select=1";
+            }
+            conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setRequestProperty("Authorization", this.sandboxApiAuthorization);
             conn.setRequestMethod("POST");
             int responseCode = conn.getResponseCode();

@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use crate::env::{DecisionsConfig, ENV, ProjectFlags};
 use crate::file_hosting::{FileHost, FileHostPublicity};
 use crate::routes::internal::globals::GLOBALS;
-use crate::util::http::AI_HTTP_CLIENT;
+use crate::util::http::{AI_HTTP_CLIENT, ResponseExt as _};
 use xredis::RedisPool;
 
 use super::image_scan::{
@@ -218,7 +218,8 @@ impl ModelScanner {
             .execute(request)
             .await
             .context("sending AiDetect inference request")?
-            .error_for_status()
+            .error_for_status_ext()
+            .await
             .context("AiDetect inference request failed")?
             .json::<AiDetectResponse>()
             .await
@@ -321,7 +322,8 @@ impl ModelScanner {
             .execute(request)
             .await
             .context("sending decisions inference request")?
-            .error_for_status()
+            .error_for_status_ext()
+            .await
             .context("decisions inference request failed")?
             .json::<DecisionsResponse>()
             .await

@@ -50,6 +50,17 @@ pub(crate) async fn init(
         })
     };
 
+    let has_modrinth_session =
+        match crate::state::ModrinthCredentials::get_active(pool).await {
+            Ok(credentials) => credentials.is_some(),
+            Err(error) => {
+                tracing::warn!(
+                    "Failed to read Modrinth session for analytics: {error}"
+                );
+                false
+            }
+        };
+
     match params.await {
         Ok(params) => {
             let a = AppAnalytics::new(params).await;
@@ -60,6 +71,7 @@ pub(crate) async fn init(
                     arch,
                     os,
                     app_version: env!("CARGO_PKG_VERSION").into(),
+                    has_modrinth_session,
                 },
             ));
             Some(a)

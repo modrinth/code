@@ -255,6 +255,16 @@ pub async fn run_migrations_on_database(
     client
         .query(&format!(
             "
+            ALTER TABLE {database}.views {cluster_line}
+            ADD COLUMN IF NOT EXISTS is_bot Bool DEFAULT False AFTER monetized
+            "
+        ))
+        .execute()
+        .await?;
+
+    client
+        .query(&format!(
+            "
             ALTER TABLE {database}.{MINECRAFT_SERVER_PLAYS} {cluster_line}
             ADD COLUMN IF NOT EXISTS minecraft_uuid UUID
             "

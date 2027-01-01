@@ -20,15 +20,13 @@
 				</Admonition>
 			</div>
 			<div class="max-h-[50vh] overflow-y-auto border-0 border-t border-surface-5">
-				<ContentCardTable
+				<ContentTable
 					v-model:selected-ids="selectedIds"
-					:items="tableItems"
+					:sections="[{ id: 'files', items: tableItems }]"
+					:columns="{ selection: true, enabledFor: true }"
 					:virtualized="false"
-					show-selection
-					show-enabled-for-column
-					hide-delete
 					flat
-					@update:enabled-for="onEnabledForChange"
+					@enabled-for="onEnabledForChange"
 				/>
 			</div>
 		</div>
@@ -66,8 +64,8 @@ import IntlFormatted from '#ui/components/base/IntlFormatted.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { addonToggleKey } from '#ui/composables/server-content-toggle-state'
-import ContentCardTable from '#ui/layouts/shared/content-tab/components/ContentCardTable.vue'
-import type { ContentCardTableItem, ContentSide } from '#ui/layouts/shared/content-tab/types'
+import ContentTable from '#ui/layouts/shared/content-tab/components/content-table/index.vue'
+import type { ContentSide, ContentTableItem } from '#ui/layouts/shared/content-tab/types'
 import {
 	injectModrinthClient,
 	injectModrinthServerContext,
@@ -124,7 +122,7 @@ function addonTitle(addon: Archon.Content.v1.Addon) {
 	return extension === -1 ? addon.filename : addon.filename.substring(0, extension)
 }
 
-const tableItems = computed<ContentCardTableItem[]>(() =>
+const tableItems = computed<ContentTableItem[]>(() =>
 	addons.value.map((addon) => {
 		const id = addonToggleKey(addon)
 		const sides = draft.value.get(id) ?? currentSides(addon)

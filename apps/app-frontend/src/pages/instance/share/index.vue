@@ -47,8 +47,9 @@
 			@state-change="publishState = $event"
 		/>
 
-		<SharedInstanceShareEmptyState
+		<EmptyState
 			v-if="unableToConnect"
+			:icon="UnplugIcon"
 			:heading="formatMessage(messages.unableToConnectHeading)"
 			:description="formatMessage(messages.unableToConnectDescription)"
 		/>
@@ -57,8 +58,9 @@
 
 		<SharedInstanceMembersTable v-else-if="showMembersTable" />
 
-		<SharedInstanceShareEmptyState
+		<EmptyState
 			v-else-if="sharedInstanceActionsLocked"
+			:icon="UserLockIcon"
 			:heading="formatMessage(lockedEmptyHeading)"
 		>
 			<template #description>
@@ -89,10 +91,11 @@
 					<LogInIcon aria-hidden="true" />{{ formatMessage(lockedActionButton) }}
 				</Button>
 			</template>
-		</SharedInstanceShareEmptyState>
+		</EmptyState>
 
-		<SharedInstanceShareEmptyState
+		<EmptyState
 			v-else-if="sharedInstanceLimitReached && !instance.shared_instance"
+			:icon="CircleSlashIcon"
 			:heading="formatMessage(messages.limitReachedHeading)"
 			:description="
 				ownedSharedInstanceLimit.max.value === null
@@ -109,11 +112,12 @@
 					}}
 				</Button>
 			</template>
-		</SharedInstanceShareEmptyState>
+		</EmptyState>
 
-		<SharedInstanceShareEmptyState
+		<EmptyState
 			v-else
 			:heading="formatMessage(messages.noFriendsInvitedHeading)"
+			:icon="UsersIcon"
 			:description="formatMessage(messages.noFriendsInvitedDescription)"
 		>
 			<template #actions>
@@ -133,17 +137,28 @@
 					}}
 				</Button>
 			</template>
-		</SharedInstanceShareEmptyState>
+		</EmptyState>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { LibraryIcon, LogInIcon, SpinnerIcon, UserPlusIcon } from '@modrinth/assets'
+import {
+	CircleSlashIcon,
+	LibraryIcon,
+	LogInIcon,
+	SpinnerIcon,
+	UnplugIcon,
+	UserLockIcon,
+	UserPlusIcon,
+	UsersIcon,
+} from '@modrinth/assets'
 import {
 	Avatar,
 	Button,
+	commonMessages,
 	ConfirmUnlinkModal,
 	defineMessages,
+	EmptyState,
 	injectAuth,
 	type InvitePlayersInvitePayload,
 	InvitePlayersModal,
@@ -156,8 +171,10 @@ import { useRouter } from 'vue-router'
 
 import ModrinthAccountRequiredModal from '@/components/ui/modal/ModrinthAccountRequiredModal.vue'
 import SharedInstancePublishModal from '@/components/ui/shared-instances/SharedInstancePublishModal.vue'
+import { injectInstancePage } from '@/features/instances/instance-context'
+import { injectSharedInstance } from '@/features/instances/shared-instance-context'
+import { useOwnedSharedInstanceLimit } from '@/features/instances/use-owned-shared-instance-limit'
 import { OWNED_SHARED_INSTANCES_FILTER } from '@/features/library/library-instance'
-import { useOwnedSharedInstanceLimit } from '@/features/library/shared-instances/use-owned-shared-instance-limit'
 import {
 	getSharedInstanceUnavailableReason,
 	isSharedInstanceLimitReachedError,
@@ -168,12 +185,9 @@ import { edit } from '@/helpers/instance'
 import type { ModrinthAuthFlow } from '@/helpers/mr_auth.ts'
 import { useSharedInstanceErrors } from '@/helpers/shared-instance-errors'
 
-import { injectInstancePage } from '../instance-context'
-import { injectSharedInstance } from '../shared-instance-context'
 import { provideSharedInstanceManagement } from './shared-instance-management-context'
 import SharedInstanceMembersTable from './shared-instance-members-table.vue'
 import SharedInstanceRemoveMemberModal from './shared-instance-remove-member-modal.vue'
-import SharedInstanceShareEmptyState from './shared-instance-share-empty-state.vue'
 import { SHARED_INSTANCE_USER_LIMIT, type ShareRow } from './shared-instance-share-types'
 import { useSharedInstanceInviteCandidates } from './use-shared-instance-invite-candidates'
 import { useSharedInstanceInviteLink } from './use-shared-instance-invite-link'
@@ -262,7 +276,7 @@ const lockedEmptyHeading = computed(() =>
 	isSignedIn.value ? messages.lockedWrongAccountHeading : messages.lockedSignedOutHeading,
 )
 const lockedActionButton = computed(() =>
-	isSignedIn.value ? messages.switchAccountButton : messages.signInButton,
+	isSignedIn.value ? commonMessages.switchAccountButton : messages.signInButton,
 )
 const sharedInstanceUnavailable = computed(() => !!sharedInstanceState.unavailableReason.value)
 const unableToConnect = computed(
@@ -362,10 +376,6 @@ const messages = defineMessages({
 	linkedAccountFallback: {
 		id: 'app.instance.share.locked.linked-account-fallback',
 		defaultMessage: 'the linked account',
-	},
-	switchAccountButton: {
-		id: 'app.instance.share.locked.switch-account-button',
-		defaultMessage: 'Switch account',
 	},
 	unlinkForShareHeader: {
 		id: 'app.instance.share.unlink.header',

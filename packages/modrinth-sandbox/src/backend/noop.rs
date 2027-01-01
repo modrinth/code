@@ -13,6 +13,7 @@ use crate::{
         Backend, ExposedPath, SandboxChildOp, SandboxEnv, SandboxHandleOp,
     },
     path_access::PathPermission,
+    util::resolve_path,
 };
 
 use super::SandboxHandle;
@@ -40,14 +41,19 @@ impl SandboxEnv for NoSandbox {
 }
 
 async fn spawn(mut command: SandboxCommand) -> Result<crate::SandboxChild> {
+    let program =
+        resolve_path(&command.executable).context("resolving program path")?;
+
     for directory in &command.ensure_dirs_exist {
         tokio::fs::create_dir_all(directory)
             .await
             .with_context(|| anyhow!("creating directory {directory:?}"))?;
     }
 
-    let environment = command.take_environment();
-    let mut builder = tokio::process::Command::new(&command.executable);
+    let mut environment = command.take_environment();
+    environment.remove(&"INSIDE_MODRINTH_SANDBOX".into());
+
+    let mut builder = tokio::process::Command::new(program);
     builder.args(command.args.iter().map(|arg| arg.as_os_str()));
     builder.env_clear();
     builder.envs(
@@ -73,7 +79,9 @@ async fn spawn(mut command: SandboxCommand) -> Result<crate::SandboxChild> {
         stderr: stderr_reader,
         on_finish: command.on_finish,
         handle: SandboxHandle::Noop(NoopSandboxHandle),
-        imp: super::SandboxChild::Noop(StdChild { child }),
+        imp: super::SandboxChild::Noop(StdChild {
+            child: Box::new(child),
+        }),
     };
 
     for on_start in command.on_start {
@@ -109,7 +117,7 @@ fn output_stdio(mode: SandboxStdio) -> Result<(Stdio, Option<PipeReader>)> {
 
 #[derive(Debug)]
 pub struct StdChild {
-    child: tokio::process::Child,
+    child: Box<tokio::process::Child>,
 }
 
 #[async_trait]
@@ -215,8 +223,8 @@ mod tests {
             stdin: SandboxStdio::Pipe,
             stdout: SandboxStdio::Pipe,
             stderr: SandboxStdio::Pipe,
-            app_container_name: "test".into(),
-            app_container_description: "test".into(),
+            sandbox_name: "test".into(),
+            sandbox_description: "test".into(),
             on_start: Vec::new(),
             on_finish: Vec::new(),
         }

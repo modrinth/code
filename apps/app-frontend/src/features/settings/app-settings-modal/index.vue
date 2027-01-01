@@ -33,6 +33,7 @@ import { platform as getOsPlatform, version as getOsVersion } from '@tauri-apps/
 import { computed, ref } from 'vue'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { troubleshootingMessages } from '@/features/debug-info/messages'
 import PrivacySettings from '@/features/settings/account/privacy-settings.vue'
 import ProfileSettings from '@/features/settings/account/profile-settings.vue'
 import SocialSettings from '@/features/settings/account/social-settings.vue'
@@ -208,10 +209,7 @@ const tabs = [
 		content: ResourceManagementSettings,
 	},
 	{
-		name: defineMessage({
-			id: 'app.settings.tabs.troubleshooting',
-			defaultMessage: 'Troubleshooting',
-		}),
+		name: troubleshootingMessages.tabTitle,
 		category: tabCategories.system,
 		icon: WrenchIcon,
 		content: TroubleshootingSettings,

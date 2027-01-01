@@ -4,7 +4,7 @@
 		:header="formatMessage(analyticsChartMessages.renderLimitHeader, { count: tableProjectCount })"
 		fade="warning"
 		width="500px"
-		max-width="calc(100vw - 2rem)"
+		max-width="500px"
 	>
 		<p class="m-0 max-w-[32rem] text-primary">
 			{{ formatMessage(analyticsChartMessages.renderLimitDescription) }}

@@ -2,7 +2,7 @@ import type { Labrinth } from '@modrinth/api-client'
 import { ClientIcon, ServerIcon, UserIcon } from '@modrinth/assets'
 import type { Component } from 'vue'
 
-import { defineMessage, type MessageDescriptor } from '../../../../composables/i18n'
+import { defineMessage, defineMessages, type MessageDescriptor } from '../../../../composables/i18n'
 
 export const ENVIRONMENTS_COPY: Record<
 	Labrinth.Projects.v3.Environment,
@@ -212,6 +212,25 @@ export function getEnvironmentTags(
 }
 
 export type EnvironmentFilterValue = 'client' | 'server' | 'client_and_server' | 'singleplayer'
+
+export const environmentFilterMessages = defineMessages({
+	client: {
+		id: 'project.settings.environment.client_only.title',
+		defaultMessage: 'Client-side only',
+	},
+	server: {
+		id: 'project.settings.environment.server_only.title',
+		defaultMessage: 'Server-side only',
+	},
+	client_and_server: {
+		id: 'project.settings.environment.client_and_server.title',
+		defaultMessage: 'Client and server',
+	},
+	singleplayer: {
+		id: 'project.settings.environment.singleplayer.title',
+		defaultMessage: 'Singleplayer only',
+	},
+}) satisfies Record<EnvironmentFilterValue, MessageDescriptor>
 
 export const ENVIRONMENT_FILTER_VALUES: EnvironmentFilterValue[] = [
 	'client',

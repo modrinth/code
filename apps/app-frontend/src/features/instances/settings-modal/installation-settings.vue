@@ -17,6 +17,7 @@ import { computed, ref } from 'vue'
 
 import { useManagedContentPolicy } from '@/composables/instances/use-managed-content-policy'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { instanceKeys } from '@/features/instances/queries'
 import { get_project_versions, get_version } from '@/helpers/cache'
 import {
 	install_existing_instance,
@@ -33,12 +34,11 @@ import {
 import { get_loader_versions } from '@/helpers/metadata'
 import { get_game_versions, get_loaders } from '@/helpers/tags'
 import type { Manifest } from '@/helpers/types'
-import { instanceKeys } from '@/pages/instance/query-options'
 import { injectAppEvents } from '@/providers/app-events'
 import { provideInstanceBackup } from '@/providers/instance-backup'
 
-import AdvancedInstallationSettings from './advanced-installation-settings.vue'
 import { injectInstanceSettings } from './instance-settings-context.ts'
+import RelinkSharedInstanceSettings from './relink-shared-instance-settings.vue'
 import SharedInstanceInstallationSettingsControls from './shared-instance-installation-settings-controls.vue'
 
 const { handleError } = injectNotificationManager()
@@ -479,7 +479,7 @@ provideInstallationSettings({
 				:unlinking="unlinkingSharedInstance"
 				:unlink="unlinkSharedInstance"
 			/>
-			<AdvancedInstallationSettings />
+			<RelinkSharedInstanceSettings />
 		</template>
 	</InstallationSettingsLayout>
 </template>

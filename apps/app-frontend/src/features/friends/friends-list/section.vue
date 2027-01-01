@@ -1,19 +1,24 @@
 <script setup lang="ts">
-import { MoreVerticalIcon, TrashIcon, UserIcon, XIcon } from '@modrinth/assets'
+import { CheckIcon, ChevronRightIcon, UserIcon, UserMinusIcon, XIcon } from '@modrinth/assets'
 import type { ButtonMenuOption } from '@modrinth/ui'
 import {
 	Accordion,
+	commonMessages,
 	ContextMenu,
 	defineMessages,
 	IconButton,
-	TeleportOverflowMenu,
+	ScrollFade,
 	UserAvatar,
 	useVIntl,
 } from '@modrinth/ui'
 import { useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
-import type { FriendWithUserData } from '@/helpers/friends.ts'
+import { type FriendWithUserData, normalizeFriendKey } from '@/helpers/friends.ts'
+
+import FriendStatus from './friend-status.vue'
+import { friendActionMessages } from './messages'
+import { injectFriendProfileCard } from './profile-card-context'
 
 const { formatMessage } = useVIntl()
 const router = useRouter()
@@ -23,6 +28,7 @@ const props = withDefaults(
 		friends: FriendWithUserData[]
 		heading: string
 		removeFriend: (friend: FriendWithUserData) => Promise<void>
+		acceptFriend?: (friend: FriendWithUserData) => void
 		isSearching?: boolean
 		openByDefault?: boolean
 	}>(),
@@ -38,25 +44,45 @@ const emit = defineEmits<{
 }>()
 
 function createContextMenuOptions(friend: FriendWithUserData): ButtonMenuOption[] {
+	const viewProfile: ButtonMenuOption = {
+		id: 'view-profile',
+		label: formatMessage(friendActionMessages.viewProfile),
+		icon: UserIcon,
+		action: () => openProfile(friend.username),
+	}
+
+	if (props.acceptFriend) {
+		return [
+			viewProfile,
+			{
+				id: 'accept-request',
+				label: formatMessage(commonMessages.acceptButton),
+				icon: CheckIcon,
+				action: () => props.acceptFriend?.(friend),
+			},
+			{
+				id: 'ignore-request',
+				label: formatMessage(friendActionMessages.ignoreRequest),
+				icon: XIcon,
+				action: () => void props.removeFriend(friend),
+			},
+		]
+	}
+
 	return [
-		{
-			id: 'view-profile',
-			label: formatMessage(messages.viewProfile),
-			icon: UserIcon,
-			action: () => openProfile(friend.username),
-		},
+		viewProfile,
 		friend.accepted
 			? {
 					id: 'remove-friend',
-					label: formatMessage(messages.removeFriend),
-					icon: TrashIcon,
+					label: formatMessage(friendActionMessages.removeFriend),
+					icon: UserMinusIcon,
 					tone: 'red',
 					hoverFilledOnly: true,
 					action: () => void props.removeFriend(friend),
 				}
 			: {
 					id: 'cancel-request',
-					label: formatMessage(messages.cancelRequest),
+					label: formatMessage(friendActionMessages.cancelRequest),
 					icon: XIcon,
 					action: () => void props.removeFriend(friend),
 				},
@@ -68,28 +94,13 @@ function openProfile(username: string) {
 }
 
 const friendOptions = useTemplateRef('friendOptions')
+const profileCard = injectFriendProfileCard()
+
+function friendKey(friend: FriendWithUserData) {
+	return normalizeFriendKey(friend.username)
+}
 
 const messages = defineMessages({
-	removeFriend: {
-		id: 'friends.friend.remove-friend',
-		defaultMessage: 'Remove friend',
-	},
-	heading: {
-		id: 'friends.section.heading',
-		defaultMessage: '{title} - {count}',
-	},
-	friendRequestSent: {
-		id: 'friends.friend.request-sent',
-		defaultMessage: 'Friend request sent',
-	},
-	cancelRequest: {
-		id: 'friends.friend.cancel-request',
-		defaultMessage: 'Cancel request',
-	},
-	viewProfile: {
-		id: 'friends.friend.view-profile',
-		defaultMessage: 'View profile',
-	},
 	friendActionsLabel: {
 		id: 'friends.friend.actions.label',
 		defaultMessage: 'Friend actions',
@@ -102,84 +113,98 @@ const messages = defineMessages({
 	<Accordion
 		:open-by-default="openByDefault"
 		:force-open="isSearching"
+		overflow-visible
 		:button-class="
-			'flex w-full items-center bg-transparent border-0 p-0' +
-			(isSearching
-				? ''
-				: ' cursor-pointer hover:brightness-[--hover-brightness] active:scale-[0.98] transition-all')
+			'-mx-1 flex h-7 items-center gap-1 rounded border-0 bg-transparent px-1 text-sm font-semibold text-secondary transition-colors' +
+			(isSearching ? '' : ' cursor-pointer hover:text-contrast')
 		"
 		@on-open="emit('onOpen')"
 		@on-close="emit('onClose')"
 	>
-		<template #title>
-			<h3 class="text-base text-primary font-medium m-0">
-				{{ formatMessage(messages.heading, { title: heading, count: friends.length }) }}
-			</h3>
+		<template #button="{ open }">
+			<ChevronRightIcon
+				class="size-4 shrink-0 transition-transform duration-150"
+				:class="{ 'rotate-90': open }"
+				aria-hidden="true"
+			/>
+			{{ heading }}
+			<span class="font-medium tabular-nums opacity-70">– {{ friends.length }}</span>
 		</template>
 		<template #default>
-			<div class="pt-3 flex flex-col gap-1">
+			<ScrollFade class="-mx-4 max-h-[14.625rem]">
 				<div
 					v-for="friend in friends"
 					:key="friend.username"
-					class="group grid items-center grid-cols-[1fr_auto] gap-2 hover:bg-button-bg transition-colors rounded-full mr-1 select-none"
+					class="group/friend flex select-none items-center gap-2.5 px-4 py-1 transition-colors duration-100 hover:bg-surface-4"
+					:class="{ 'bg-surface-4': profileCard.activeKey.value === friendKey(friend) }"
 					@contextmenu.prevent.stop="
 						(event) => friendOptions?.open(event, createContextMenuOptions(friend))
 					"
 				>
 					<RouterLink
 						:to="`/user/${encodeURIComponent(friend.username)}`"
-						class="grid min-w-0 grid-cols-[auto_1fr] items-center gap-2 text-inherit no-underline group no-click-animation"
+						class="no-click-animation flex min-w-0 flex-1 items-center gap-2.5 text-inherit no-underline"
+						:data-friend-row="friendKey(friend)"
+						@mouseenter="profileCard.rowEnter(friendKey(friend))"
+						@mouseleave="profileCard.rowLeave()"
+						@click="profileCard.close()"
 					>
 						<UserAvatar
 							:src="friend.avatar"
-							size="32px"
+							size="28px"
 							:badge="friend.online"
 							:grayscale="!friend.online && friend.accepted"
+							:class="{ 'opacity-60': !friend.online && !acceptFriend }"
 						/>
-						<div class="flex flex-col">
+						<span class="flex min-w-0 flex-col">
 							<span
-								class="text-sm m-0 group-hover:underline"
-								:class="friend.online || !friend.accepted ? 'text-contrast' : 'text-primary'"
+								class="truncate text-sm font-medium"
+								:class="friend.online || acceptFriend ? 'text-contrast' : 'text-secondary'"
 							>
 								{{ friend.username }}
 							</span>
-							<span v-if="!friend.accepted" class="m-0 text-xs">
-								{{ formatMessage(messages.friendRequestSent) }}
-							</span>
-							<span v-else-if="friend.status" class="m-0 text-xs">{{ friend.status }}</span>
-						</div>
+							<FriendStatus
+								class="text-xs text-secondary"
+								:friend="friend"
+								:incoming="!!acceptFriend"
+							/>
+						</span>
 					</RouterLink>
-					<TeleportOverflowMenu
-						v-if="friend.accepted"
-						type="quiet"
-						label="More options"
-						class="opacity-0 group-hover:opacity-100 transition-opacity"
-						:options="[
-							{
-								id: 'remove-friend',
-								label: formatMessage(messages.removeFriend),
-								action: () => removeFriend(friend),
-								tone: 'red',
-							},
-						]"
-					>
-						<MoreVerticalIcon />
-						<template #remove-friend>
-							<TrashIcon />
-							{{ formatMessage(messages.removeFriend) }}
+					<div v-if="acceptFriend || !friend.accepted" class="-mr-1 flex shrink-0 items-center">
+						<template v-if="acceptFriend">
+							<IconButton
+								v-tooltip="formatMessage(commonMessages.acceptButton)"
+								type="quiet"
+								color="brand"
+								size="xs"
+								:label="formatMessage(commonMessages.acceptButton)"
+								@click="acceptFriend?.(friend)"
+							>
+								<CheckIcon />
+							</IconButton>
+							<IconButton
+								v-tooltip="formatMessage(friendActionMessages.ignoreRequest)"
+								type="quiet"
+								size="xs"
+								:label="formatMessage(friendActionMessages.ignoreRequest)"
+								@click="removeFriend(friend)"
+							>
+								<XIcon />
+							</IconButton>
 						</template>
-					</TeleportOverflowMenu>
-					<IconButton
-						v-else
-						v-tooltip="formatMessage(messages.cancelRequest)"
-						type="quiet"
-						:label="formatMessage(messages.cancelRequest)"
-						@click="removeFriend(friend)"
-					>
-						<XIcon />
-					</IconButton>
+						<IconButton
+							v-else
+							v-tooltip="formatMessage(friendActionMessages.cancelRequest)"
+							type="quiet"
+							size="xs"
+							:label="formatMessage(friendActionMessages.cancelRequest)"
+							@click="removeFriend(friend)"
+						>
+							<XIcon />
+						</IconButton>
+					</div>
 				</div>
-			</div>
+			</ScrollFade>
 		</template>
 	</Accordion>
 </template>

@@ -1,12 +1,5 @@
 <template>
-	<NewModal
-		ref="modal"
-		:header="header"
-		width="min(34rem, calc(100vw - 2rem))"
-		max-width="34rem"
-		no-padding
-		noblur
-	>
+	<NewModal ref="modal" :header="header" width="34rem" max-width="34rem" no-padding noblur>
 		<InvitePlayersContent
 			ref="content"
 			v-bind="props"

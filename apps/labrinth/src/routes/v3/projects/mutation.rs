@@ -1001,10 +1001,15 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
     }
     let mut flags = BTreeMap::new();
     for flag in result.rules.values().flat_map(|rule| &rule.flags) {
-        let what = serde_json::to_value(flag)
+        let comparable = ProjectFlag {
+            rule: None,
+            ..flag.clone()
+        };
+        let comparable = serde_json::to_value(&comparable)
             .internal_context("serializing reconciled project flag")?;
-        if let Some(previous) = flags.insert(flag.key.clone(), what.clone())
-            && previous != what
+        if let Some(previous) =
+            flags.insert(flag.key.clone(), comparable.clone())
+            && previous != comparable
         {
             return Err(ApiError::Internal(anyhow!(
                 "conflicting project flag key `{}`",
@@ -1809,7 +1814,7 @@ mod tests {
                     images: crate::queue::moderation::project_flag::FlagImages::default(),
                     project: state.project,
                     team: FlagTeam { id: state.data.inner.team_id.into(), members: vec![] },
-                    users: std::collections::HashMap::new(), organization: None, scanned_files: vec![], copyright_matches: vec![],
+                    users: std::collections::HashMap::new(), organization: None, archives: std::collections::BTreeMap::new(), scanned_files: vec![], copyright_matches: vec![],
                     versions: state.versions, disclosures: vec![], attributions: vec![],
                     moderation_thread: FlagModerationThread { id: state.data.thread_id.into(), messages: vec![] },
                 };

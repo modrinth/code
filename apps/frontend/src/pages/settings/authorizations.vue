@@ -43,7 +43,7 @@
 		</template>
 		<EmptyState
 			v-else-if="showEmptyState"
-			type="done"
+			:icon="PlugIcon"
 			:heading="formatMessage(messages.emptyStateHeading)"
 			:description="formatMessage(messages.emptyStateDescription)"
 		/>
@@ -59,6 +59,7 @@
 </template>
 <script setup>
 import { getApiErrorMessage } from '@modrinth/api-client'
+import { PlugIcon } from '@modrinth/assets'
 import {
 	commonMessages,
 	commonSettingsMessages,

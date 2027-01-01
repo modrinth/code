@@ -116,9 +116,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "המסננים בקישור זה שונים מההחרגות המתקדמות השמורות שלך"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "החרגות מתקדמות נשמרות בין הפעלות. פתיחת קישור משותף הכולל מסננים תדרוס אותן."
-  },
   "browse.filter-results": {
     "defaultMessage": "סנן תוצאות..."
   },
@@ -452,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "מחק {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "השבת {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "ייתכן שתוכן זה אינו תואם"
   },
@@ -611,9 +605,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} עודכנו"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "בחר היכן תוכן זה יהיה זמין. השתמש במתג הפעולות כדי להפעיל או להשבית אותו לחלוטין."
-  },
   "content.enabled-for.label": {
     "defaultMessage": "מופעל עבור"
   },
@@ -646,18 +637,6 @@
   },
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "התקן תוכן זה בשרת שלך."
-  },
-  "content.filter.disabled": {
-    "defaultMessage": "מושבת"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "מופעל"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "עדכונים"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "אזהרות"
   },
   "content.inline-backup.backing-up": {
     "defaultMessage": "יוצר גיבוי..."
@@ -734,9 +713,6 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "תוכן נוסף"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "עיון בתוכן"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "אין תוכן מותקן"
   },
@@ -746,17 +722,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "טעינת התוכן נכשלה"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "לא ניתן לטעון את יומן השינויים"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "טעינת העדכונים הזמינים נכשלה"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "מיין"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "טוען תוכן..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "לא נמצא תוכן."
@@ -767,41 +734,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "חיפוש {count, number} {contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "שמות קבצים"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "שתף"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "קישורי Markdown"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "קישורים לפרויקט"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "שמות פרויקטים"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "שם (Z-A)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "שם (Z-A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "החדש קודם"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "הישן קודם"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "מיין לפי {mode}"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "עדכון הכול"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "העלה קבצים"
   },
   "creation-flow.button.create-world": {
     "defaultMessage": "יצירת עולם"
@@ -848,9 +782,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "בחירת גרסת משחק"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "חיפוש גרסת משחק..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "התאם אישית"
   },
@@ -886,9 +817,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "הזן שם מופע"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "אין גרסאות זמינות"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "הגדרות נוספות"
@@ -988,9 +916,6 @@
   },
   "creation-flow.modal.import-instance.launcher-path.placeholder": {
     "defaultMessage": "נתיב למפעיל..."
-  },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "ניקוי הכל"
   },
   "creation-flow.modal.uploading.mrpack-file-label": {
     "defaultMessage": "קובץ .mrpack"
@@ -1342,9 +1267,6 @@
   },
   "files.layout.extraction-started-title": {
     "defaultMessage": "החילוץ התחיל"
-  },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} נבחרו"
   },
   "files.move-modal.current-location": {
     "defaultMessage": "מיקום נוכחי"
@@ -3260,12 +3182,6 @@
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "הראה את כל הגרסאות"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "רישיון"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "קוד פתוח"
-  },
   "search.filter_type.mod_loader": {
     "defaultMessage": "מנהל מודים"
   },
@@ -3332,9 +3248,6 @@
   "servers.access-page.activity-log-filter.action-types": {
     "defaultMessage": "פעולות"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "הוסף פילטר"
-  },
   "servers.access-page.activity-log-filter.instances": {
     "defaultMessage": "התקנים"
   },
@@ -3352,9 +3265,6 @@
   },
   "servers.access-page.notification.invite-sent.title": {
     "defaultMessage": "ההזמנה נשלחה"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "הכל"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "עורך"
@@ -3469,9 +3379,6 @@
   },
   "servers.backups.deleted.column.reason": {
     "defaultMessage": "סיבה"
-  },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "הוסף פילטר"
   },
   "servers.backups.deleted.filter.reason": {
     "defaultMessage": "סיבה"

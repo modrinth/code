@@ -20,9 +20,6 @@
   "app.action-bar.install.dismiss": {
     "message": "Annuller"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Åben instance"
-  },
   "app.action-bar.install.retry": {
     "message": "Prøv igen"
   },
@@ -278,9 +275,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "Tilføjelse af indhold kan forhindre dig i at deltage i denne server. Ethvert indhold du tilføjer, vil blive fjernet når det administrerede serverindhold opdateres."
   },
-  "app.browse.server.installing": {
-    "message": "Installere"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Ingen tilgængelige versioner passer til {compatibilityLabel}. Vælg en version for at installere. Afhængigheder bliver ikke installeret automatisk."
   },
@@ -326,9 +320,6 @@
   "app.download-manager.canceling": {
     "message": "Annullerer installation..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Ryd alt"
-  },
   "app.download-manager.clear-completed": {
     "message": "Ryd alle fuldførte opgaver"
   },
@@ -356,9 +347,6 @@
   "app.download-manager.modpack-installation": {
     "message": "Installation af modpack"
   },
-  "app.download-manager.new-instance": {
-    "message": "Ny instans"
-  },
   "app.download-manager.pause": {
     "message": "Sæt installation på pause"
   },
@@ -385,9 +373,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Modpack navn"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Versionsnummer"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -467,23 +452,11 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Instance"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "projekt"
-  },
   "app.instance.mods.locked-content": {
     "message": "Indhold i låste instances kan ikke blive ændret."
   },
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" blev tilføjet"
-  },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projekter blev tilføjet"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Tjek ud disse projekter jeg bruger i min modpack!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Deler modpack indhold"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "Uploadet"
@@ -505,9 +478,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "Ikke logget ind"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Skift konto"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Forkert konto"
@@ -563,12 +533,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Tilføj en server, eller søg efter en for at komme i gang"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Ingen servere eller verdener tilføjet"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Fjern server"
   },
@@ -577,9 +541,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Fjerner {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Søg {count} verdener..."
   },
   "app.modal.install-to-play.additional-context": {
     "message": "Yderligere kontekst"
@@ -658,12 +619,6 @@
   },
   "app.settings.tabs.privacy": {
     "message": "Privatliv"
-  },
-  "app.skins.add-button": {
-    "message": "Tilføj skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Træk og slip"
   },
   "app.skins.apply-button": {
     "message": "Brug"
@@ -824,9 +779,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "eksemple.modrinth.gg"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "Vælg en mulighed"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "Ikke kompatibel version {version}"
   },
@@ -841,24 +793,6 @@
   },
   "friends.action.add-friend": {
     "message": "Tilføj en ven"
-  },
-  "friends.action.view-friend-requests": {
-    "message": "{count} venne{count, plural, one {anmodning} other {anmodninger}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "Send en venneanmodning"
-  },
-  "friends.add-friend.title": {
-    "message": "Tilføjer en ven"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Det er muligvis anderledes end deres Minecraft brugernavn!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Indskriv Modrinth brugernavn..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Hvad er din vens Modrinth brugernavn?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Tilføj venner</link> for at se hvad de spiller!"
@@ -878,26 +812,17 @@
   "friends.heading": {
     "message": "Venner"
   },
-  "friends.heading.active": {
-    "message": "Aktiv"
-  },
   "friends.heading.offline": {
     "message": "Offline"
   },
   "friends.heading.online": {
     "message": "Online"
   },
-  "friends.heading.pending": {
-    "message": "Afventer"
-  },
   "friends.no-friends-match": {
     "message": "Ingen venner som matcher \"{query}\""
   },
   "friends.search-friends-placeholder": {
     "message": "Søg venner..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Log ind på en Modrinth konto</link> for at tilføje venner og se hvad de spiller!"
@@ -1003,9 +928,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Kan ikke kopiere under installation."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Kopiér instans"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Opret en kopi af denne instans, inkluderer verdener, konfigurationer, mods, osv."

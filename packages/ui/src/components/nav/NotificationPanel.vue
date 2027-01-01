@@ -161,7 +161,7 @@ async function handleButtonClick(item: WebNotification, button: WebNotificationB
 }
 
 function createNotifText(notif: WebNotification): string {
-	return [notif.title, notif.text, notif.errorCode].filter(Boolean).join('\n')
+	return notif.copyText ?? [notif.title, notif.text, notif.errorCode].filter(Boolean).join('\n')
 }
 
 function getCopyKey(notif: WebNotification): string {
@@ -232,7 +232,7 @@ withDefaults(
 		transition: right 0.25s ease-in-out;
 
 		&.has-sidebar {
-			right: 325px;
+			right: calc(var(--right-bar-width, 300px) + 1.5rem);
 		}
 	}
 

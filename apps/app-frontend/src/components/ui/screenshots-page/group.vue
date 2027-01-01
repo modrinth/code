@@ -202,7 +202,7 @@ function getSelectionKey(screenshot: InstanceScreenshot) {
 			:validate-title="validateTitle"
 			:on-title-change="onTitleChange"
 		>
-			<template #actions="{ startEditing }">
+			<template v-if="$slots.actions" #actions="{ startEditing }">
 				<slot name="actions" :start-editing="startEditing" />
 			</template>
 			<div v-if="renderGrid" class="relative min-h-[45px] w-full" :style="virtualGridStyle">

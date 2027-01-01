@@ -14,8 +14,8 @@ import Button from '#ui/components/base/buttons/Button.vue'
 import IconButton from '#ui/components/base/buttons/IconButton.vue'
 import SplitButton from '#ui/components/base/buttons/SplitButton.vue'
 import type { OverflowMenuOption } from '#ui/components/base/buttons/types'
-import Chips from '#ui/components/base/Chips.vue'
 import ColorPicker from '#ui/components/base/inputs/ColorPicker.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import { useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 
@@ -124,14 +124,12 @@ function formatEraserMode(value: ScreenshotEraserMode) {
 					{{ formatMessage(messages.resetCrop) }}
 				</Button>
 			</div>
-			<Chips
+			<SegmentedControl
 				v-if="showEraserMode"
 				v-model="eraserMode"
 				:items="eraserModes"
 				:format-label="formatEraserMode"
 				:aria-label="formatMessage(messages.eraserMode)"
-				size="small"
-				hide-checkmark-icon
 			/>
 			<ColorPicker
 				v-if="hasColorProperty"

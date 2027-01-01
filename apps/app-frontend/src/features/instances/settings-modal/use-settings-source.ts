@@ -3,9 +3,9 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useDebounceFn } from '@vueuse/core'
 import { computed, onBeforeUnmount, reactive, type Ref, ref, watch } from 'vue'
 
+import { instanceKeys } from '@/features/instances/queries'
 import { edit } from '@/helpers/instance'
 import type { GameInstance } from '@/helpers/types'
-import { instanceKeys } from '@/pages/instance/query-options'
 
 import { injectInstanceSettings } from './instance-settings-context'
 

@@ -126,14 +126,22 @@
 }
 @media screen and (min-width: 1024px) {
 	.new-page.sidebar {
-		grid-template: 'header header' auto 'content sidebar' auto 'content dummy' 1fr/1fr 18.75rem;
+		grid-template: 'header header' auto 'content sidebar' auto 'content dummy' 1fr/1fr var(
+				--page-sidebar-width,
+				18.75rem
+			);
 	}
 	.new-page.sidebar.alt-layout {
-		grid-template: 'header header' auto 'sidebar content' auto 'dummy content' 1fr/18.75rem 1fr;
+		grid-template:
+			'header header' auto 'sidebar content' auto 'dummy content' 1fr / var(
+				--page-sidebar-width,
+				18.75rem
+			)
+			1fr;
 	}
 	.new-page .normal-page__sidebar {
-		min-width: 18.75rem;
-		width: 18.75rem;
+		min-width: var(--page-sidebar-width, 18.75rem);
+		width: var(--page-sidebar-width, 18.75rem);
 		margin-top: 0;
 	}
 }

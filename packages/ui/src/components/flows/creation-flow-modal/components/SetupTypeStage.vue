@@ -16,7 +16,7 @@
 			:no-options-message="
 				searchLoading
 					? formatMessage(commonMessages.loadingLabel)
-					: formatMessage(messages.noResultsFound)
+					: formatMessage(commonMessages.noResultsFoundLabel)
 			"
 			:disable-search-filter="true"
 			@search-input="handleSearch"
@@ -96,13 +96,6 @@
 				/>
 				<BigOptionButton
 					:disabled="ctx.navigating.value"
-					:icon="UploadIcon"
-					:title="formatMessage(messages.uploadModpackTitle)"
-					:description="formatMessage(messages.uploadModpackDescription)"
-					@click="triggerFileInput"
-				/>
-				<BigOptionButton
-					:disabled="ctx.navigating.value"
 					:icon="BoxesIcon"
 					:title="formatMessage(messages.customSetupTitle)"
 					:description="formatMessage(messages.customSetupDescription)"
@@ -116,6 +109,13 @@
 					:title="formatMessage(curseforgeMessages.title)"
 					:description="formatMessage(curseforgeMessages.description)"
 					@click="ctx.setSetupType('curseforge')"
+				/>
+				<BigOptionButton
+					:disabled="ctx.navigating.value"
+					:icon="UploadIcon"
+					:title="formatMessage(messages.uploadModpackTitle)"
+					:description="formatMessage(messages.uploadModpackDescription)"
+					@click="triggerFileInput"
 				/>
 				<BigOptionButton
 					:disabled="ctx.navigating.value"
@@ -168,10 +168,6 @@ const messages = defineMessages({
 	searchProjectPlaceholder: {
 		id: 'creation-flow.modal.project.search.placeholder',
 		defaultMessage: 'Search mods, modpacks, and more...',
-	},
-	noResultsFound: {
-		id: 'creation-flow.modal.project.search.no-results',
-		defaultMessage: 'No results found',
 	},
 	installModpack: {
 		id: 'creation-flow.modal.project.search.install-modpack',

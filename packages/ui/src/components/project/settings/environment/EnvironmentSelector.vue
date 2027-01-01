@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { defineMessage, type MessageDescriptor, useVIntl } from '../../../../composables/i18n'
 import { commonProjectSettingsMessages } from '../../../../utils'
 import LargeRadioButton from '../../../base/LargeRadioButton.vue'
+import { environmentFilterMessages } from './environments'
 
 const { formatMessage } = useVIntl()
 
@@ -38,10 +39,7 @@ const OUTER_OPTIONS: Record<
 	EnvironmentRadioOption & { suboptions: Record<string, EnvironmentRadioOption> }
 > = {
 	client: {
-		title: defineMessage({
-			id: 'project.settings.environment.client_only.title',
-			defaultMessage: 'Client-side only',
-		}),
+		title: environmentFilterMessages.client,
 		description: defineMessage({
 			id: 'project.settings.environment.client_only.description',
 			defaultMessage:
@@ -50,10 +48,7 @@ const OUTER_OPTIONS: Record<
 		suboptions: {},
 	},
 	server: {
-		title: defineMessage({
-			id: 'project.settings.environment.server_only.title',
-			defaultMessage: 'Server-side only',
-		}),
+		title: environmentFilterMessages.server,
 		description: defineMessage({
 			id: 'project.settings.environment.server_only.description',
 			defaultMessage:
@@ -75,10 +70,7 @@ const OUTER_OPTIONS: Record<
 		},
 	},
 	client_and_server: {
-		title: defineMessage({
-			id: 'project.settings.environment.client_and_server.title',
-			defaultMessage: 'Client and server',
-		}),
+		title: environmentFilterMessages.client_and_server,
 		description: defineMessage({
 			id: 'project.settings.environment.client_and_server.description',
 			defaultMessage:
@@ -118,10 +110,7 @@ const OUTER_OPTIONS: Record<
 		},
 	},
 	singleplayer: {
-		title: defineMessage({
-			id: 'project.settings.environment.singleplayer.title',
-			defaultMessage: 'Singleplayer only',
-		}),
+		title: environmentFilterMessages.singleplayer,
 		description: defineMessage({
 			id: 'project.settings.environment.singleplayer.description',
 			defaultMessage: `Only functions in Singleplayer or when not connected to a Multiplayer server.`,

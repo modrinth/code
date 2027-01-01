@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Nie udało się zweryfikować Twojego linku {linkField, select, issues {do śledzenia problemów} source {do kodu źródłowego} wiki {do strony wiki} discord {do Discorda} site {do strony internetowej} store {do sklepu} license {do licencji} description {do opisu} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub} kofi {Ko-fi} other {do dotacji}}. Sprawdź, czy jest dostępny."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Nie udało się zweryfikować linku do śledzenia problemów. Sprawdź, czy jest dostępny i czy użytkownicy mogą zgłaszać na nim problemy."
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Sprawdź dostępność linku"
   },

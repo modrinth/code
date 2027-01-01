@@ -8,9 +8,9 @@ use xredis::RedisPool;
 
 use crate::auth::get_user_from_headers;
 use crate::database::models::project_flag_item::{
-    DBProjectFlagRunResult, ProjectFlagRunResultFilters,
-    ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectFlagRunRuleResult,
-    ProjectRuleParams,
+    DBProjectFlagRunResult, PersistedProjectFlag, ProjectFlagRuleRef,
+    ProjectFlagRunResultFilters, ProjectFlagRunResultSort,
+    ProjectFlagRunResults, ProjectFlagRunRuleResult, ProjectRuleParams,
 };
 use crate::database::models::{
     DBProject, DBProjectFlagRule, DBProjectFlagRunId,
@@ -27,7 +27,7 @@ use crate::routes::ApiError;
 use crate::util::error::Context as _;
 use crate::util::temporal::TemporalClient;
 use crate::util::validate::{validate_name, validation_errors_to_string};
-use crate::workflow::project_flag::{ai_scan, run};
+use crate::workflow::project_flag::{ai_scan, apply, run};
 
 use super::run_response::{ProjectFlagRunExport, ProjectFlagRunResponse};
 use super::schema_example;
@@ -369,7 +369,11 @@ pub async fn list_run_results(
         results.total_errors = Some(summary.total_errors);
     }
     for result in &mut results.results {
-        to_public_rule_ids(&mut result.rules, &mut result.error);
+        to_public_rule_ids(
+            &mut result.rules,
+            &mut result.effective_flags,
+            &mut result.error,
+        );
     }
     Ok(web::Json(results))
 }
@@ -377,6 +381,7 @@ pub async fn list_run_results(
 /// Rewrites internal rule IDs in rule errors and result keys to public rule IDs.
 fn to_public_rule_ids(
     rules: &mut BTreeMap<String, ProjectFlagRunRuleResult>,
+    effective_flags: &mut [PersistedProjectFlag],
     error: &mut Option<String>,
 ) {
     if let Some(message) = error.take() {
@@ -396,16 +401,41 @@ fn to_public_rule_ids(
                 .join("\n"),
         );
     }
+    let mut flag_rules = BTreeMap::new();
+    let mut rule_refs = HashMap::new();
     *rules = std::mem::take(rules)
         .into_iter()
-        .map(|(id, rule)| {
-            let public_id = id
-                .parse::<u64>()
+        .map(|(id, mut rule)| {
+            let parsed_id = id.parse::<u64>().ok();
+            let public_id = parsed_id
                 .map(|id| ProjectFlagRuleId(id).to_string())
                 .unwrap_or(id);
+            if let Some(rule_ref) =
+                rule.name.as_ref().zip(parsed_id).map(|(name, id)| {
+                    ProjectFlagRuleRef {
+                        id: ProjectFlagRuleId(id),
+                        name: name.clone(),
+                    }
+                })
+            {
+                rule_refs.insert(rule_ref.id, rule_ref.clone());
+                for flag in &mut rule.result.flags {
+                    flag.rule = Some(rule_ref.clone());
+                    flag_rules.insert(flag.key.clone(), rule_ref.clone());
+                }
+            }
             (public_id, rule)
         })
         .collect();
+    for flag in effective_flags {
+        if let Some(rule) = &mut flag.flag.rule {
+            if let Some(current) = rule_refs.get(&rule.id) {
+                *rule = current.clone();
+            }
+        } else if let Some(rule) = flag_rules.get(&flag.flag.key) {
+            flag.flag.rule = Some(rule.clone());
+        }
+    }
 }
 
 // utoipa's route macro cannot represent QUERY, so register its operation explicitly.
@@ -615,7 +645,11 @@ pub async fn get_run_json(
     let mut results =
         results.internal_context("exporting project flag run results")?;
     for result in &mut results {
-        to_public_rule_ids(&mut result.rules, &mut result.error);
+        to_public_rule_ids(
+            &mut result.rules,
+            &mut result.effective_flags,
+            &mut result.error,
+        );
     }
     Ok(web::Json(ProjectFlagRunExport {
         run: response,
@@ -850,6 +884,76 @@ pub async fn deploy_run(
 }
 
 #[derive(Serialize, utoipa::ToSchema)]
+pub struct ProjectFlagRunApply {
+    pub ruleset_id: uuid::Uuid,
+    pub total_projects: i64,
+}
+
+/// Dispatches reconciliation for the run's frozen projects.
+///
+/// The run's ruleset must already be deployed. Reconciliation schedules review
+/// outcomes with their normal delay and does not apply them immediately.
+#[utoipa::path(
+    context_path = "/moderation/project-flag", tag = "moderation",
+    security(("bearer_auth" = [])), params(("id" = ProjectFlagRunId, Path)),
+    responses(
+        (status = OK, body = ProjectFlagRunApply),
+        (status = BAD_REQUEST),
+        (status = CONFLICT),
+        (status = NOT_FOUND)
+    )
+)]
+#[post("/rules/run/{id}/apply")]
+pub async fn apply_run(
+    req: HttpRequest,
+    path: web::Path<ProjectFlagRunId>,
+    temporal: web::Data<TemporalClient>,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<web::Json<ProjectFlagRunApply>, ApiError> {
+    get_user_from_headers(
+        &req,
+        &**pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_WRITE,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+    let id: DBProjectFlagRunId = path.into_inner().into();
+    let run = run::describe(&ro_pool, id)
+        .await
+        .internal_context("fetching project flag run for application")?
+        .not_found_context("project flag run not found")?;
+    if run.completed_at.is_none() {
+        return Err(ApiError::Request(anyhow!(
+            "only completed runs can be applied"
+        )));
+    }
+    let deployed = sqlx::query_scalar!(
+        r#"SELECT ruleset_id FROM project_flags_deployed WHERE singleton"#
+    )
+    .fetch_optional(&**pool)
+    .await
+    .internal_context("loading deployed project flag ruleset")?;
+    if deployed != Some(run.ruleset_id) {
+        return Err(ApiError::Conflict(anyhow!(
+            "project flag run ruleset `{}` is not currently deployed",
+            run.ruleset_id
+        )));
+    }
+    apply::start(&temporal, id)
+        .await
+        .internal_context("starting project flag run apply workflow")?;
+    Ok(web::Json(ProjectFlagRunApply {
+        ruleset_id: run.ruleset_id,
+        total_projects: run.total_projects,
+    }))
+}
+
+#[derive(Serialize, utoipa::ToSchema)]
 pub struct ProjectFlagEvaluationResult {
     pub project_id: ProjectId,
     #[serde(flatten)]
@@ -875,6 +979,9 @@ pub struct EvalRule {
     pub project_ids: Vec<ProjectId>,
     #[validate(nested)]
     pub params: ProjectRuleParams,
+    /// Identity attributed to evaluated flags, when testing a saved rule.
+    #[serde(default)]
+    pub rule: Option<ProjectFlagRuleRef>,
 }
 
 #[utoipa::path(
@@ -911,21 +1018,23 @@ pub async fn eval_rule(
     body.params
         .validate_decision_questions()
         .map_err(ApiError::Request)?;
-    let body = body.into_inner();
+    let EvalRule {
+        project_ids,
+        params,
+        rule,
+    } = body.into_inner();
     let engine = engine
         .with_module_snapshot()
         .await
         .internal_context("loading project flag module snapshot")?;
     let compile_engine = engine.clone();
-    let call = tokio::task::spawn_blocking(move || {
-        compile_engine.make_call(&body.params)
-    })
-    .await
-    .internal_context("joining project flag compilation")?
-    .request_context("compiling project flag expression")?;
+    let call =
+        tokio::task::spawn_blocking(move || compile_engine.make_call(&params))
+            .await
+            .internal_context("joining project flag compilation")?
+            .request_context("compiling project flag expression")?;
     let mut seen = HashSet::new();
-    let project_ids = body
-        .project_ids
+    let project_ids = project_ids
         .into_iter()
         .filter(|id| seen.insert(*id))
         .collect::<Vec<_>>();
@@ -966,6 +1075,7 @@ pub async fn eval_rule(
             let engine = &engine;
             let ro_pool = &***ro_pool;
             let redis = &redis;
+            let rule = &rule;
             async move {
                 let evaluation = async {
                     DBProject::get_id(project_id.into(), ro_pool, redis)
@@ -981,12 +1091,19 @@ pub async fn eval_rule(
                 }
                 .await;
                 match evaluation {
-                    Ok(evaluation) => ProjectFlagEvaluationResult {
-                        project_id,
-                        evaluation,
-                        error: None,
-                        ai_scan_error,
-                    },
+                    Ok(mut evaluation) => {
+                        if let Some(rule) = rule {
+                            for flag in &mut evaluation.flags {
+                                flag.rule = Some(rule.clone());
+                            }
+                        }
+                        ProjectFlagEvaluationResult {
+                            project_id,
+                            evaluation,
+                            error: None,
+                            ai_scan_error,
+                        }
+                    }
                     Err(error) => ProjectFlagEvaluationResult {
                         project_id,
                         evaluation: ProjectFlagEvaluation {
@@ -1008,6 +1125,7 @@ pub async fn eval_rule(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::routes::internal::moderation::TechReviewFilter;
     use serde_json::json;
 
     #[test]
@@ -1021,6 +1139,10 @@ mod tests {
         assert!(defaults.filters.rule_id.is_none());
         assert!(defaults.filters.flag_key.is_none());
         assert!(defaults.filters.project_type.is_none());
+        assert!(matches!(
+            defaults.filters.tech_review,
+            TechReviewFilter::Including
+        ));
 
         let rule_id = ProjectFlagRuleId(123);
         let body: ListRunResults = serde_json::from_value(json!({
@@ -1030,6 +1152,7 @@ mod tests {
             "rule_id": rule_id,
             "flag_key": "test_flag",
             "project_type": "mod",
+            "tech_review": "only",
             "sort": "flag_count"
         }))
         .unwrap();
@@ -1040,10 +1163,12 @@ mod tests {
         assert_eq!(body.filters.rule_id, Some(rule_id));
         assert_eq!(body.filters.flag_key.as_deref(), Some("test_flag"));
         assert_eq!(body.filters.project_type.as_deref(), Some("mod"));
+        assert!(matches!(body.filters.tech_review, TechReviewFilter::Only));
         for body in [
             json!({"limit": -1}),
             json!({"offset": -1}),
             json!({"status": "invalid"}),
+            json!({"tech_review": "invalid"}),
             json!({"sort": "invalid"}),
         ] {
             assert!(serde_json::from_value::<ListRunResults>(body).is_err());

@@ -1,4 +1,4 @@
-import { defineMessages, useFormatNumber, useVIntl } from '@modrinth/ui'
+import { commonMessages, defineMessages, useFormatNumber, useVIntl } from '@modrinth/ui'
 import { computed } from 'vue'
 
 import type { InstallJobSnapshot, InstallProgress } from '@/helpers/install'
@@ -21,7 +21,6 @@ const kindMessages = defineMessages({
 		id: 'app.download-manager.bulk-update-content',
 		defaultMessage: 'Updating {count, plural, one {# item} other {# items}}',
 	},
-	create_instance: { id: 'app.download-manager.new-instance', defaultMessage: 'New instance' },
 	create_modpack_instance: { id: 'app.download-manager.modpack', defaultMessage: 'Modpack' },
 	create_shared_instance: {
 		id: 'app.download-manager.shared-instance',
@@ -291,7 +290,9 @@ export function useInstallJobDisplay() {
 	}
 
 	function getTaskType(job: InstallJobSnapshot): string {
-		return formatMessage(kindMessages[job.kind], { count: job.content_count ?? 0 })
+		const message =
+			job.kind === 'create_instance' ? commonMessages.newInstanceButton : kindMessages[job.kind]
+		return formatMessage(message, { count: job.content_count ?? 0 })
 	}
 
 	function getText(job: InstallJobSnapshot): string {

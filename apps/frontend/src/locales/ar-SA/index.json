@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} يعتمد على {dependencyProject}، {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# يوم} other {# أيام}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# ساعة} other {# ساعات}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# دقيقة} other {# دقائق}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "إخفاء {name} في الرسم البياني"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "مشاريعك"
   },
-  "analytics.query.filter.add": {
-    "message": "إضافة عامل تصفية"
-  },
   "analytics.query.label.breakdown": {
     "message": "التفصيل:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "النطاق المحدد"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "لا توجد بيانات مطابقة في التحليلات"
@@ -1142,9 +1121,6 @@
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "سجل تغييرات الإصدار"
   },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "رقم الإصدار"
-  },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "يميز رقم الإصدار هذا الإصدار المحدد عن الإصدارات الأخرى."
   },
@@ -1715,9 +1691,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "لقد استنفدت رصيدك <b>{withdrawLimit}</b> حد السحب. يجب عليك تعبئة نموذج ضريبي لسحب مبلغ أكبر."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "أنت مؤهل للحصول على {roles}. اربط حساب Discord الخاص بك عبر Modrinth وسنزامنها تلقائيًا."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "ربط Discord"
   },
@@ -1891,9 +1864,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "متاح الآن"
-  },
-  "dashboard.revenue.balance": {
-    "message": "الرصيد"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "قد تخضع الإيرادات المقدرة للتغيير حتى يتم توفيرها. "
@@ -2086,18 +2056,6 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "يرجى تعبئة نموذج الضريبة"
-  },
-  "discover.install.back-to-server": {
-    "message": "العودة إلى الخادم"
-  },
-  "discover.install.back-to-setup": {
-    "message": "العودة إلى الإعداد"
-  },
-  "discover.install.cancel-reset": {
-    "message": "إلغاء إعادة التعيين"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "لا يوجد عالم خادم متاح للتثبيت."
   },
   "discover.install.error.unsupported-content-type": {
     "message": "لا يمكن تثبيت هذا النوع من المحتوى على خادم من قسم الاستكشاف."
@@ -2840,9 +2798,6 @@
   "layout.nav.search": {
     "message": "البحث"
   },
-  "layout.nav.switch-account": {
-    "message": "تبديل الحساب"
-  },
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "الترقية إلى Modrinth+"
   },
@@ -2875,12 +2830,6 @@
   },
   "modal.shared-instance.open-in-app.why-use": {
     "message": "لماذا تستخدم Modrinth App"
-  },
-  "moderation.exclude-technical-review": {
-    "message": "استثناء TR"
-  },
-  "moderation.moderate": {
-    "message": "الإشراف"
   },
   "moderation.page.external-projects": {
     "message": "المشاريع الخارجية"

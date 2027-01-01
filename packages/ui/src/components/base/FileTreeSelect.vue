@@ -197,6 +197,8 @@ import {
 } from '@modrinth/assets'
 import { type Component, type ComponentPublicInstance, computed, ref, watch } from 'vue'
 
+import { commonMessages } from '#ui/utils/common-messages'
+
 import { useFormatBytes } from '../../composables/format-bytes'
 import { useFormatDateTime } from '../../composables/format-date-time'
 import { defineMessages, useVIntl } from '../../composables/i18n'
@@ -218,10 +220,6 @@ const messages = defineMessages({
 	modified: {
 		id: 'files.table-header.modified',
 		defaultMessage: 'Modified',
-	},
-	itemCount: {
-		id: 'files.row.item-count',
-		defaultMessage: '{count, plural, one {# item} other {# items}}',
 	},
 	parentFolder: {
 		id: 'files.row.parent-folder',
@@ -722,7 +720,7 @@ function toggleAllVisible(selected: boolean) {
 function formatSize(entry: FileTreeSelectEntry) {
 	if (entry.type === 'directory') {
 		if (entry.count === undefined) return ''
-		return formatMessage(messages.itemCount, { count: entry.count })
+		return formatMessage(commonMessages.itemCountLabel, { count: entry.count })
 	}
 
 	if (entry.size === undefined) return ''

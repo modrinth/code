@@ -124,12 +124,7 @@ function download() {
 			<Button size="sm" @click="show('import')">{{ formatMessage(messages.import) }}</Button>
 			<Button size="sm" @click="show('export')">{{ formatMessage(messages.export) }}</Button>
 		</div>
-		<NewModal
-			ref="modal"
-			:header="formatMessage(messages[mode])"
-			width="40rem"
-			max-width="calc(100vw - 2rem)"
-		>
+		<NewModal ref="modal" :header="formatMessage(messages[mode])" width="40rem" max-width="40rem">
 			<div class="flex flex-col gap-4">
 				<p class="m-0 text-secondary">
 					{{ formatMessage(mode === 'import' ? messages.importHelp : messages.exportHelp) }}

@@ -205,36 +205,3 @@ export async function enrichReportBatch(
 		}
 	})
 }
-
-// Doesn't need to be in @modrinth/moderation because it is specific to the frontend.
-export interface ModerationOwnershipUser {
-	kind: 'user'
-	id: string
-	name: string
-	icon_url: string | null
-}
-
-export interface ModerationOwnershipOrganization {
-	kind: 'organization'
-	id: string
-	name: string
-	icon_url: string | null
-}
-
-export type ModerationOwnership = ModerationOwnershipUser | ModerationOwnershipOrganization
-
-export type ProjectWithOwnership = Labrinth.Moderation.Internal.QueueProject
-
-export interface ModerationProject {
-	project: Omit<ProjectWithOwnership, 'ownership' | 'external_dependencies_count'>
-	ownership: ModerationOwnership | null
-	external_dependencies_count: number
-}
-
-export function toModerationProjects(projects: ProjectWithOwnership[]): ModerationProject[] {
-	return projects.map(({ ownership, external_dependencies_count, ...project }) => ({
-		project,
-		ownership: ownership ?? null,
-		external_dependencies_count: external_dependencies_count,
-	}))
-}
