@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                UPDATE users_subscriptions_credits\n                SET\n                    user_id = CASE WHEN user_id = $2 THEN $1 ELSE user_id END,\n                    creditor_id = CASE WHEN creditor_id = $2 THEN $1 ELSE creditor_id END\n                WHERE user_id = $2 OR creditor_id = $2\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c8f65c8c82cf96eec786f36c3125fe0607a2dd3a02c7f4ff24cdb081aab9bfec"
+}

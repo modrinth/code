@@ -45,7 +45,7 @@
 				<Button
 					type="colored"
 					color="brand"
-					:disabled="(currentMember?.permissions & MANAGE_INVITES) !== MANAGE_INVITES"
+					:disabled="isInviting || (currentMember?.permissions & MANAGE_INVITES) !== MANAGE_INVITES"
 					@click="inviteTeamMember()"
 				>
 					<UserPlusIcon />
@@ -543,6 +543,7 @@
 						type="colored"
 						color="brand"
 						:disabled="
+							isUpdatingOrgMember ||
 							(currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
 							(!allOrgMembers[index].oldOverride && !allOrgMembers[index].override)
 						"
@@ -643,6 +644,8 @@ watch([allMembers, organization, project, currentMember], initMembers)
 initMembers()
 
 const currentUsername = ref('')
+const isInviting = ref(false)
+const isUpdatingOrgMember = ref(false)
 const openTeamMembers = ref([])
 const selectedOrganizationId = ref('')
 const transferData = ref(null)
@@ -716,6 +719,8 @@ const leaveProject = async () => {
 }
 
 const inviteTeamMember = async () => {
+	if (isInviting.value) return
+	isInviting.value = true
 	startLoading()
 
 	try {
@@ -734,6 +739,7 @@ const inviteTeamMember = async () => {
 	}
 
 	stopLoading()
+	isInviting.value = false
 }
 
 const removeTeamMember = async (index) => {
@@ -851,6 +857,8 @@ const transferOwnership = async (index) => {
 }
 
 async function updateOrgMember(index) {
+	if (isUpdatingOrgMember.value) return
+	isUpdatingOrgMember.value = true
 	startLoading()
 
 	try {
@@ -892,6 +900,7 @@ async function updateOrgMember(index) {
 	}
 
 	stopLoading()
+	isUpdatingOrgMember.value = false
 }
 
 const updateMembers = async () => {

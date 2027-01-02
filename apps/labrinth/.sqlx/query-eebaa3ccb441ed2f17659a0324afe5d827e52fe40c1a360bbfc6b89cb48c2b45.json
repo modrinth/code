@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                DELETE FROM users_redeemals\n                WHERE user_id = $1 AND status IN ('pending', 'processing')\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eebaa3ccb441ed2f17659a0324afe5d827e52fe40c1a360bbfc6b89cb48c2b45"
+}

@@ -1,5 +1,5 @@
-use anyhow::{Result, ensure};
-use tracing::{info_span, warn};
+use anyhow::Result;
+use tracing::{error, info_span, warn};
 use tracing_anyhow::FutureContext;
 
 use crate::{AppState, upstream::Upstreams};
@@ -49,6 +49,11 @@ pub async fn run(app: AppState, upstreams: Upstreams) -> Result<()> {
             .ok();
     }
 
-    ensure!(failed.is_empty(), "import failed: {}", failed.join(", "));
+    // export only runs after a successful import, so one broken upstream
+    // must not fail the run and hold back every other upstream;
+    // failed upstreams keep their previously extracted metadata
+    if !failed.is_empty() {
+        error!("import partially failed: {}", failed.join(", "));
+    }
     Ok(())
 }
