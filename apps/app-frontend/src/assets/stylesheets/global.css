@@ -60,6 +60,11 @@ html.light-mode {
 	color-scheme: light;
 }
 
+html.cursor-hidden,
+html.cursor-hidden * {
+	cursor: none !important;
+}
+
 body {
 	position: fixed;
 	width: 100%;

@@ -16,7 +16,12 @@
 				:autocapitalize="searchAutocapitalize"
 				:spellcheck="searchSpellcheck"
 				:inputmode="searchInputmode"
-				:input-attrs="{ 'aria-labelledby': ariaLabelledby, ...searchInputAttrs }"
+				:input-attrs="{
+					role: 'combobox',
+					'aria-expanded': isOpen,
+					'aria-labelledby': ariaLabelledby,
+					...searchInputAttrs,
+				}"
 				:appearance="searchInputVariant"
 				:size="searchInputSize"
 				:wrapper-class="searchWrapperClass ? `w-full ${searchWrapperClass}` : 'w-full'"

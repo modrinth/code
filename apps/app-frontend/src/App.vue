@@ -72,6 +72,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import { getReusableStoredAccount } from '@/app/runtime/reusable-stored-account'
 import { useAppZoom } from '@/app/runtime/use-app-zoom'
+import { useGamepadNavigation } from '@/app/runtime/use-gamepad-navigation'
 import { useRouteLoading } from '@/app/runtime/use-route-loading'
 import { useSharedInstanceLockSync } from '@/app/runtime/use-shared-instance-lock-sync'
 import RouteScope from '@/app/shell/RouteScope.vue'
@@ -852,6 +853,7 @@ const {
 	onSuspenseResolve,
 } = useRouteLoading({ stateInitialized, stateFailed })
 useSharedInstanceLockSync()
+useGamepadNavigation(canNavigateBack)
 provideLoadingState(loading)
 
 traceStartupStep('Initialize backend state', () => initialize_state(appEventChannel))
