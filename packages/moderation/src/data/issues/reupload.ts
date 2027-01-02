@@ -4,7 +4,7 @@ import { projectHasCustomServerModpack } from '../../utils'
 import customPackProhibitedMessage from '../messages/checklist/messages/reupload/custom-pack-prohibited.md'
 import customPackVerificationMessage from '../messages/checklist/messages/reupload/custom-pack-verification.md'
 import customPackVerificationListMessage from '../messages/checklist/messages/reupload/custom-pack-verification/list.md'
-import identityVerificationMessage from '../messages/checklist/messages/reupload/identity-verification.md'
+import forkMonetizationMessage from '../messages/checklist/messages/reupload/fork-monetization.md'
 import identityVerificationServerMessage from '../messages/checklist/messages/reupload/identity-verification-server.md'
 import insufficientForkMessage from '../messages/checklist/messages/reupload/insufficient-fork.md'
 import missingAttributionMessage from '../messages/checklist/messages/reupload/missing-attribution.md'
@@ -127,6 +127,15 @@ export const reuploadMissingAttributionIssue = issue({
 	suggestedStatus: 'rejected',
 })
 
+export const reuploadForkMonetizationIssue = issue({
+	id: 'reupload-fork-monetization',
+	locations: [issueLocation('disclosures')],
+	title: 'Fork monetization',
+	category: 'Project wide',
+	message: forkMonetizationMessage,
+	suggestedStatus: 'rejected',
+})
+
 export const reuploadCustomPackVerificationIssue = issue({
 	id: 'reupload-custom-pack-verification',
 	title: 'Custom modpack verification',
@@ -156,7 +165,6 @@ export const reuploadReviewPanel = panel({
 		label: 'Re-upload',
 		shown: (ctx) => !ctx.projectV3.minecraft_server,
 	}),
-
 	toggle({
 		issue: reuploadUnclearForkIssue,
 		label: 'Unclear Fork',
@@ -194,6 +202,10 @@ export const reuploadReviewPanel = panel({
 	toggle({
 		issue: reuploadMissingAttributionIssue,
 		label: 'Missing Attribution',
+	}),
+	toggle({
+		issue: reuploadForkMonetizationIssue,
+		label: 'Fork Monetization',
 	}),
 	toggle({
 		issue: reuploadCustomPackVerificationIssue,

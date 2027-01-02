@@ -8,7 +8,7 @@ It has come to our attention that this project may be displaying or include a si
 - Remove AI-generated content from your project, or apply all appropriate disclosures.
 
 If you have verified this project complies with these requirements, or you believe none of these requirements apply to this project, please reply in this moderation thread with supporting evidence. \
-Note that our moderators will not be notified of messages sent here and cannot respond to questions unless your project is being reviewed for compliance with this notice. \
+Note that our moderators will not be notified of messages sent here and cannot respond to questions unless your project is being reviewed for compliance with this notice.
 
 If your project is entirely or near entirely AI-generated and you have uploaded a new version that complies with %RULES%, please remember to remove all prior versions.
 

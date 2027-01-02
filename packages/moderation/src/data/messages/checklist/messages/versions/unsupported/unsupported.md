@@ -1,4 +1,4 @@
-## Unsupported Project
+## Unsupported Content
 
 Unfortunately, Modrinth does not currently support the upload of %INVALID_TYPE%.
 

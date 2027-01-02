@@ -4,6 +4,7 @@ import { md } from '@modrinth/utils'
 
 import insufficientMessage from '../messages/checklist/messages/gallery/insufficient.md'
 import notRelevantMessage from '../messages/checklist/messages/gallery/not-relevant.md'
+import inappropriateMessage from '../messages/checklist/messages/gallery/inappropriate.md'
 import showcaseClarityMessage from '../messages/checklist/messages/gallery/showcase-clarity.md'
 import { issue, panel, toggle } from './component-builders/builders'
 import { selectedGalleryImages } from './component-builders/gallery-images'
@@ -47,6 +48,29 @@ export const galleryNotRelevantIssue = issue({
 	suggestedStatus: 'flagged',
 })
 
+export const galleryInappropriateIssue = issue({
+	id: 'gallery-inappropriate',
+	title: 'Inappropriate gallery images',
+	category: 'Gallery',
+	actions: ({ projectV3, selected, sendIssuesAsThreadMessage }) => {
+		if (sendIssuesAsThreadMessage) return []
+		const keys = new Set((selected.items['gallery-image'] ?? []).map(({ key }) => key))
+		const imageIds = projectV3.gallery.flatMap((image) =>
+			image.id !== undefined && keys.has(String(image.id)) ? [image.id] : [],
+		)
+		return imageIds.length ? [issueTargets.removeGalleryImages(imageIds)] : []
+	},
+	message: (context) => {
+		const entries = selectedGalleryImages(context).map(
+			(image) =>
+				`<image-viewer src="${escapeHtml(image.raw_url || image.url)}" alt="${escapeHtml(image.name ?? '')}" />`,
+		)
+		const list = entries.length ? `Please remove the following images:\n${entries.join('\n')}` : ''
+		return inappropriateMessage.replace('%GALLERY_IMAGES%', list).trimEnd()
+	},
+	suggestedStatus: 'rejected',
+})
+
 export const galleryShowcaseClarityIssue = issue({
 	id: 'gallery-showcase-clarity',
 	locations: [issueLocation('gallery')],
@@ -80,7 +104,6 @@ export function galleryImageReviewPanel(
 				dropdownSection: 'Gallery images',
 			},
 		}),
-
 		toggle({
 			issue: rulesAiImagesIssue,
 			label: 'AI Images',
@@ -88,6 +111,16 @@ export function galleryImageReviewPanel(
 				label: imageLabel,
 				icon: () => image.url,
 				group: 'AI images',
+				dropdownSection: 'Gallery images',
+			},
+		}),
+		toggle({
+			issue: galleryInappropriateIssue,
+			label: 'Inappropriate',
+			issueCardDisplay: {
+				label: imageLabel,
+				icon: () => image.url,
+				group: 'Inappropriate images',
 				dropdownSection: 'Gallery images',
 			},
 		}),
