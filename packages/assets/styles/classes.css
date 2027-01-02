@@ -174,17 +174,17 @@ a:not(.no-click-animation) {
 }
 
 .btn-dropdown-animation {
-	svg:last-child {
+	> svg:last-child {
 		transition: transform 0.125s ease-in-out;
 	}
 
-	&[aria-expanded='true'] svg:last-child,
-	&.popout-open svg:last-child {
+	&[aria-expanded='true'] > svg:last-child,
+	&.popout-open > svg:last-child {
 		transform: rotate(180deg);
 	}
 }
 
-.v-popper--shown .btn-dropdown-animation svg:last-child {
+.v-popper--shown .btn-dropdown-animation > svg:last-child {
 	transform: rotate(180deg);
 }
 
