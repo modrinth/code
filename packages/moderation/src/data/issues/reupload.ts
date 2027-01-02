@@ -5,6 +5,7 @@ import customPackProhibitedMessage from '../messages/checklist/messages/reupload
 import customPackVerificationMessage from '../messages/checklist/messages/reupload/custom-pack-verification.md'
 import customPackVerificationListMessage from '../messages/checklist/messages/reupload/custom-pack-verification/list.md'
 import forkMonetizationMessage from '../messages/checklist/messages/reupload/fork-monetization.md'
+import identityVerificationMessage from '../messages/checklist/messages/reupload/identity-verification.md'
 import identityVerificationServerMessage from '../messages/checklist/messages/reupload/identity-verification-server.md'
 import insufficientForkMessage from '../messages/checklist/messages/reupload/insufficient-fork.md'
 import missingAttributionMessage from '../messages/checklist/messages/reupload/missing-attribution.md'
@@ -12,6 +13,7 @@ import requestProofMessage from '../messages/checklist/messages/reupload/request
 import requestProofServerMessage from '../messages/checklist/messages/reupload/request-proof-server.md'
 import reuploadMessage from '../messages/checklist/messages/reupload/reupload.md'
 import unclearForkMessage from '../messages/checklist/messages/reupload/unclear-fork.md'
+import selfReuploadMessage from '../messages/checklist/messages/reupload/self-reupload.md'
 import { issue, markdown, panel, section, text, toggle } from './component-builders/builders'
 import { issueLocation } from './component-builders/locations'
 import { issueTargets } from './component-builders/targets'
@@ -153,6 +155,14 @@ export const reuploadCustomPackVerificationIssue = issue({
 	suggestedStatus: 'rejected',
 })
 
+export const reuploadSelfReuploadIssue = issue({
+	id: 'reupload-self-reupload',
+	title: 'Duplicate Content',
+	category: 'Project wide',
+	message: selfReuploadMessage,
+	suggestedStatus: 'rejected',
+})
+
 export const reuploadReviewPanel = panel({
 	title: 'Reupload',
 	hint: 'Does the author have proper permissions to post this project?',
@@ -211,6 +221,11 @@ export const reuploadReviewPanel = panel({
 		issue: reuploadCustomPackVerificationIssue,
 		label: 'Override verification',
 		shown: (ctx) => projectHasCustomServerModpack(ctx.projectV3),
+	}),
+	toggle({
+		issue: reuploadSelfReuploadIssue,
+		label: 'Duplicate Content',
+		shown: (ctx) => !ctx.projectV3.minecraft_server,
 	}),
 	section({
 		shown: (ctx) =>

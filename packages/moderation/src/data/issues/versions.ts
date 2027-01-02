@@ -9,6 +9,7 @@ import alternateVersionsServerAdditionalMessage from '../messages/checklist/mess
 import alternateVersionsZipMessage from '../messages/checklist/messages/versions/alternate-versions/zip.md'
 import incorrectAdditionalFilesMessage from '../messages/checklist/messages/versions/incorrect-additional-files.md'
 import incorrectProjectTypeDatapackMessage from '../messages/checklist/messages/versions/incorrect-project-type/datapack.md'
+import incorrectProjectTypeDatapackWithRpPrimaryMessage from '../messages/checklist/messages/versions/incorrect-project-type/datapack-with-rp-primary.md'
 import incorrectProjectTypeModpackMessage from '../messages/checklist/messages/versions/incorrect-project-type/modpack.md'
 import incorrectProjectTypeResourcepackMessage from '../messages/checklist/messages/versions/incorrect-project-type/resourcepack.md'
 import redistLibsMessage from '../messages/checklist/messages/versions/redist-libs.md'
@@ -52,6 +53,7 @@ const incorrectProjectTypeMessages: Record<string, string> = {
 	modpack: incorrectProjectTypeModpackMessage,
 	resourcepack: incorrectProjectTypeResourcepackMessage,
 	datapack: incorrectProjectTypeDatapackMessage,
+	'datapack-with-rp-primary': incorrectProjectTypeDatapackWithRpPrimaryMessage,
 }
 
 export const versionsIncorrectProjectTypeIssue = issue({
@@ -180,6 +182,7 @@ export const versionsReviewPanel = panel({
 				{ value: 'modpack', label: 'Modpack' },
 				{ value: 'resourcepack', label: 'Resource Pack' },
 				{ value: 'datapack', label: 'Data Pack' },
+				{ value: 'datapack-with-rp-primary', label: 'DP with RP Primary File' },
 			],
 		}),
 	),
