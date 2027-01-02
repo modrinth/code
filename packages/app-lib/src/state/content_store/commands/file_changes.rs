@@ -36,12 +36,6 @@ impl ContentStore {
             legacy_path,
             previous_content,
         } = request;
-        if !crate::state::content_store::is_managed_content_path(relative_path)
-        {
-            bail!(ErrorKind::ContentStoreError(
-                "unsupported managed content path".into()
-            ));
-        }
         let canonical_path = relative_path.trim_end_matches(".disabled");
         let requested_source = legacy_path.unwrap_or(canonical_path);
         let mut existing = content_rows::get_instance_file_by_relative_path(
@@ -58,6 +52,17 @@ impl ContentStore {
             )
             .await?
             .filter(|file| content_file_path(file) == requested_source);
+        }
+        // Older versions recorded files at paths that are no longer managed.
+        let removes_recorded_file = stored_file.is_none() && existing.is_some();
+        if !removes_recorded_file
+            && !crate::state::content_store::is_managed_content_path(
+                relative_path,
+            )
+        {
+            bail!(ErrorKind::ContentStoreError(
+                "unsupported managed content path".into()
+            ));
         }
         let source_relative = if previous_content.is_some() {
             requested_source.to_string()
