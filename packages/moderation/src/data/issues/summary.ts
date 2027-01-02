@@ -1,13 +1,13 @@
 import { AlignLeftIcon } from '@modrinth/assets'
 
 import { messageWithOptionalSuggestion } from '../../utils'
+import clarity from '../messages/checklist/messages/summary/clarity/clarity.md'
+import clarityPerformanceMessage from '../messages/checklist/messages/summary/clarity/clarity-performance.md'
 import formatting from '../messages/checklist/messages/summary/formatting.md'
 import insufficient from '../messages/checklist/messages/summary/insufficient.md'
 import insufficientUnfinishedMessage from '../messages/checklist/messages/summary/insufficient/unfinished.md'
 import nonEnglish from '../messages/checklist/messages/summary/non-english.md'
 import repeatIp from '../messages/checklist/messages/summary/repeat-ip.md'
-import clarity from '../messages/checklist/messages/summary/clarity/clarity.md'
-import clarityPerformanceMessage from '../messages/checklist/messages/summary/clarity/clarity-performance.md'
 import { issue, panel, section, textarea, toggle } from './component-builders/builders'
 import { issueTargets } from './component-builders/targets'
 

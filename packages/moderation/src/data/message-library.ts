@@ -13,13 +13,13 @@ import privateProject from './messages/checklist/messages/status-alerts/private-
 import privateServer from './messages/checklist/messages/status-alerts/private-use/server.md'
 import serverUse from './messages/checklist/messages/status-alerts/server-use.md'
 import suspensionMalicious from './messages/checklist/messages/tech-review/malware.md'
-import suspensionUnderage from './messages/library/suspension/underage.md'
-import suspensionMisconduct from './messages/library/suspension/severe-misconduct.md'
-import suspiciousDownloads from './messages/library/downloads.md'
-import multiplatformSupport from './messages/library/multiplatform-support.md'
 import aiAppealDenied from './messages/library/ai-denied.md'
 import aiOnModrinth from './messages/library/ai-on-modrinth.md'
+import suspiciousDownloads from './messages/library/downloads.md'
+import multiplatformSupport from './messages/library/multiplatform-support.md'
 import referencesToSelfHarm from './messages/library/references-to-self-harm.md'
+import suspensionMisconduct from './messages/library/suspension/severe-misconduct.md'
+import suspensionUnderage from './messages/library/suspension/underage.md'
 
 export interface MessageTemplate {
 	label: string

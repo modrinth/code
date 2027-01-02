@@ -1,9 +1,9 @@
 import { LibraryIcon } from '@modrinth/assets'
 
 import clarity from '../messages/checklist/messages/description/clarity/clarity.md'
-import clarityPerformance from '../messages/checklist/messages/description/clarity/clarity-performance.md'
 import clarityExternalContent from '../messages/checklist/messages/description/clarity/clarity-external-content.md'
 import clarityExternalContentPaid from '../messages/checklist/messages/description/clarity/clarity-external-content-paid.md'
+import clarityPerformance from '../messages/checklist/messages/description/clarity/clarity-performance.md'
 import clarityUpcoming from '../messages/checklist/messages/description/clarity/clarity-upcoming.md'
 import headersAsBody from '../messages/checklist/messages/description/headers-as-body.md'
 import imageOnly from '../messages/checklist/messages/description/image-only.md'

@@ -1,6 +1,7 @@
 import { VersionIcon } from '@modrinth/assets'
 
 import dependenciesMessage from '../messages/checklist/messages/metadata/dependencies.md'
+import unsupportedPaidMessage from '../messages/checklist/messages/rules/paid-access-project.md'
 import alternateVersionsAdditionalMessage from '../messages/checklist/messages/versions/alternate-versions/additional.md'
 import alternateVersionsMonoMessage from '../messages/checklist/messages/versions/alternate-versions/mono.md'
 import alternateVersionsPrimaryMessage from '../messages/checklist/messages/versions/alternate-versions/primary.md'
@@ -14,9 +15,8 @@ import incorrectProjectTypeModpackMessage from '../messages/checklist/messages/v
 import incorrectProjectTypeResourcepackMessage from '../messages/checklist/messages/versions/incorrect-project-type/resourcepack.md'
 import redistLibsMessage from '../messages/checklist/messages/versions/redist-libs.md'
 import unsupportedMessage from '../messages/checklist/messages/versions/unsupported/unsupported.md'
-import unsupportedPaidMessage from '../messages/checklist/messages/rules/paid-access-project.md'
-import unsupportedNonFunctionalMessage from '../messages/checklist/messages/versions/unsupported/unsupported-non-functional.md'
 import unsupportedFakeFpsMessage from '../messages/checklist/messages/versions/unsupported/unsupported-fake-fps.md'
+import unsupportedNonFunctionalMessage from '../messages/checklist/messages/versions/unsupported/unsupported-non-functional.md'
 import vanillaAssetsMessage from '../messages/checklist/messages/versions/vanilla-assets.md'
 import { issue, panel, section, select, text, toggle } from './component-builders/builders'
 import { issueLocation } from './component-builders/locations'
