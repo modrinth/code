@@ -2,6 +2,11 @@ import type { AbstractModrinthClient, Labrinth } from '@modrinth/api-client'
 import { useStorage } from '@vueuse/core'
 import { nextTick } from 'vue'
 
+import {
+	isStoredAccountAuthMethod,
+	resolveStoredAuthMethod,
+	type StoredAccountAuthMethod,
+} from '@/composables/account-auth-method.ts'
 import { useAuthState } from '@/composables/auth.ts'
 import { useAuthCookie } from '@/composables/auth-cookie.ts'
 import { promptAuth } from '@/composables/auth-modal.ts'
@@ -13,22 +18,7 @@ import type { CookieOptions } from '#app'
 import { useTheme } from '~/composables/nuxt-accessors.ts'
 import { getThemeType } from '~/plugins/theme/themes.ts'
 
-export const LAST_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY = 'auth-last-sign-in-oauth-provider'
-export const PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY = 'auth-pending-sign-in-oauth-provider'
-
-export const STORED_ACCOUNT_AUTH_METHODS = [
-	'password',
-	'passkey',
-	'github',
-	'discord',
-	'microsoft',
-	'gitlab',
-	'google',
-	'steam',
-	'paypal',
-] as const
-
-export type StoredAccountAuthMethod = (typeof STORED_ACCOUNT_AUTH_METHODS)[number]
+const LAST_COMPLETED_SIGN_IN_METHOD_STORAGE_KEY = 'auth-last-completed-sign-in-method'
 
 export type StoredAccount = {
 	id: string
@@ -38,6 +28,7 @@ export type StoredAccount = {
 	role?: Labrinth.Users.v2.Role
 	email?: string | null
 	authMethod?: StoredAccountAuthMethod
+	authMethodConfirmed?: boolean
 	appearance?: Labrinth.Users.v3.AppearancePreferences
 	sessionCreated?: number
 }
@@ -57,9 +48,6 @@ const ROLES: Labrinth.Users.v2.Role[] = ['developer', 'moderator', 'admin']
 
 const isRole = (value: unknown): value is Labrinth.Users.v2.Role =>
 	ROLES.includes(value as Labrinth.Users.v2.Role)
-
-export const isStoredAccountAuthMethod = (value: unknown): value is StoredAccountAuthMethod =>
-	typeof value === 'string' && (STORED_ACCOUNT_AUTH_METHODS as readonly string[]).includes(value)
 
 const isAppearance = (value: unknown): value is Labrinth.Users.v3.AppearancePreferences => {
 	if (!value || typeof value !== 'object') return false
@@ -83,6 +71,7 @@ const parsePreview = (value: unknown): AccountPreview | null => {
 		role: isRole(candidate.role) ? candidate.role : undefined,
 		email: typeof candidate.email === 'string' ? candidate.email : undefined,
 		authMethod: isStoredAccountAuthMethod(candidate.authMethod) ? candidate.authMethod : undefined,
+		authMethodConfirmed: candidate.authMethodConfirmed === true || undefined,
 	}
 }
 
@@ -112,6 +101,7 @@ const toPreview = ({
 	role,
 	email,
 	authMethod,
+	authMethodConfirmed,
 }: StoredAccount): AccountPreview => ({
 	id,
 	username,
@@ -119,6 +109,7 @@ const toPreview = ({
 	role,
 	email,
 	authMethod,
+	authMethodConfirmed,
 })
 
 const getErrorStatus = (error: unknown): number | undefined => {
@@ -146,26 +137,9 @@ const parseStoredAuthMethod = (raw: string): StoredAccountAuthMethod | undefined
 	}
 }
 
-const readAuthMethodKey = (key: string): StoredAccountAuthMethod | undefined => {
-	if (!import.meta.client) {
-		return undefined
-	}
-
-	try {
-		const raw = window.localStorage.getItem(key)
-		return raw ? parseStoredAuthMethod(raw) : undefined
-	} catch {
-		return undefined
-	}
-}
-
-export function readPendingAuthMethod() {
-	return readAuthMethodKey(PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY)
-}
-
 export function useLastSignInAuthMethod() {
 	return useStorage<StoredAccountAuthMethod | null>(
-		LAST_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY,
+		LAST_COMPLETED_SIGN_IN_METHOD_STORAGE_KEY,
 		null,
 		undefined,
 		{
@@ -182,35 +156,15 @@ export function useLastSignInAuthMethod() {
 	)
 }
 
-export function setPendingAuthMethod(method: StoredAccountAuthMethod | null) {
-	if (!import.meta.client) {
-		return
-	}
+export function rememberLastSignInAuthMethod(method: StoredAccountAuthMethod | null) {
+	if (!import.meta.client) return
 
 	try {
-		if (!method) {
-			window.localStorage.removeItem(PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY)
-			return
+		if (method && method !== 'password') {
+			window.localStorage.setItem(LAST_COMPLETED_SIGN_IN_METHOD_STORAGE_KEY, method)
+		} else {
+			window.localStorage.removeItem(LAST_COMPLETED_SIGN_IN_METHOD_STORAGE_KEY)
 		}
-		window.localStorage.setItem(PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY, method)
-	} catch {
-		return
-	}
-}
-
-export function promotePendingAuthMethod() {
-	if (!import.meta.client) {
-		return
-	}
-
-	const pending = readPendingAuthMethod()
-	if (!pending) {
-		return
-	}
-
-	try {
-		window.localStorage.setItem(LAST_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY, pending)
-		window.localStorage.removeItem(PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY)
 	} catch {
 		return
 	}
@@ -344,9 +298,12 @@ export const hydrateStoredAccounts = () => {
 }
 
 export const rememberStoredAccount = (
-	user: Pick<Labrinth.Users.v2.User, 'id' | 'username' | 'avatar_url' | 'role' | 'email'>,
+	user: Pick<
+		Labrinth.Users.v2.User,
+		'id' | 'username' | 'avatar_url' | 'role' | 'email' | 'has_password' | 'auth_providers'
+	>,
 	token: string,
-	options?: { authMethod?: StoredAccountAuthMethod; sessionCreated?: number },
+	options?: { authMethod?: StoredAccountAuthMethod | null; sessionCreated?: number },
 ) => {
 	if (!import.meta.client) return
 
@@ -361,7 +318,7 @@ export const rememberStoredAccount = (
 		token,
 		role: isRole(user.role) ? user.role : undefined,
 		email: user.email ?? existing?.email ?? null,
-		authMethod: options?.authMethod ?? existing?.authMethod ?? readPendingAuthMethod(),
+		...resolveStoredAuthMethod(user, existing, options?.authMethod),
 		appearance: existing?.appearance,
 		sessionCreated:
 			options?.sessionCreated ??
@@ -397,24 +354,6 @@ export const rememberStoredAccountAppearance = (
 	}
 
 	setAccounts(accounts.map((stored) => (stored.id === id ? { ...stored, appearance } : stored)))
-}
-
-export const updateStoredAccountAuthMethod = (
-	account: StoredAccount,
-	authMethod: StoredAccountAuthMethod,
-) => {
-	if (!import.meta.client) {
-		return
-	}
-
-	const accounts = readLocal()
-	const stored = accounts.find((stored) => stored.id === account.id)
-	if (!stored) {
-		setAccounts([...accounts, { ...account, authMethod }])
-		return
-	}
-
-	setAccounts(accounts.map((item) => (item.id === account.id ? { ...item, authMethod } : item)))
 }
 
 export const forgetStoredAccount = (id: string) => {
@@ -486,7 +425,7 @@ async function prepareStoredAccount(
 
 	const user = await fetchUserWithToken(account.token)
 	if (user !== 'invalid' && user !== 'error') {
-		rememberStoredAccount(user, account.token, { authMethod: account.authMethod })
+		rememberStoredAccount(user, account.token)
 		return 'ready'
 	}
 	if (user === 'error') return 'error'
@@ -497,7 +436,7 @@ async function prepareStoredAccount(
 	const refreshedUser = await fetchUserWithToken(refreshed)
 	if (refreshedUser === 'error' || refreshedUser === 'invalid') return refreshedUser
 
-	rememberStoredAccount(refreshedUser, refreshed, { authMethod: account.authMethod })
+	rememberStoredAccount(refreshedUser, refreshed)
 	return 'ready'
 }
 

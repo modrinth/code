@@ -11,23 +11,19 @@ import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { LocationQuery } from 'vue-router'
 
 import {
+	inferLauncherAuthMethod,
+	type StoredAccountAuthMethod,
+} from '@/composables/account-auth-method.ts'
+import {
 	hydrateStoredAccounts,
-	isStoredAccountAuthMethod,
-	readPendingAuthMethod,
+	rememberLastSignInAuthMethod,
 	rememberSessionCreated,
 	rememberStoredAccount,
-	setPendingAuthMethod,
 	type StoredAccount,
-	type StoredAccountAuthMethod,
-	updateStoredAccountAuthMethod,
 	useLastSignInAuthMethod,
 	useStoredAccounts,
 } from '@/composables/accounts.ts'
-import {
-	ADD_ACCOUNT_QUERY_PARAM,
-	promotePendingSignInOAuthProvider,
-	useAuthState,
-} from '@/composables/auth.ts'
+import { ADD_ACCOUNT_QUERY_PARAM, useAuthState } from '@/composables/auth.ts'
 import { getAuthErrorMessage } from '@/composables/auth-form.ts'
 import { finishAuth, useAuthPageTitle, useAuthRoute } from '@/composables/auth-modal.ts'
 import {
@@ -45,6 +41,12 @@ import {
 	isLoginCode,
 	readOauthCodeVerifier,
 } from '@/composables/oauth-pkce.ts'
+import {
+	bindPendingOAuthSignIn,
+	clearPendingOAuthSignIn,
+	completePendingOAuthSignIn,
+	OAUTH_ATTEMPT_QUERY_PARAM,
+} from '@/composables/oauth-sign-in.ts'
 import { getPasskeyCredential } from '@/helpers/passkey.ts'
 
 type LauncherCallback = Extract<LauncherHandoff, { type: 'callback' }>
@@ -119,44 +121,6 @@ export function provideSignIn() {
 	const password = ref('')
 	const token = ref('')
 
-	function isLauncherSignInMethod(value: unknown): value is StoredAccountAuthMethod {
-		return isStoredAccountAuthMethod(value) && value !== 'paypal'
-	}
-
-	function readLastSignInMethod(): StoredAccountAuthMethod | undefined {
-		return isLauncherSignInMethod(lastSignInOAuthProvider.value)
-			? lastSignInOAuthProvider.value
-			: undefined
-	}
-
-	function inferLauncherAuthMethod(
-		account: StoredAccount,
-		accountCount: number,
-	): StoredAccountAuthMethod | undefined {
-		if (isLauncherSignInMethod(account.authMethod)) {
-			return account.authMethod
-		}
-
-		const user = auth.value.user
-		const isCurrentUser = user?.id === account.id
-		const lastMethod = readLastSignInMethod()
-		if ((isCurrentUser || accountCount === 1) && lastMethod) {
-			return lastMethod
-		}
-		if (!isCurrentUser || !user) {
-			return undefined
-		}
-
-		const linked = (user.auth_providers ?? []).filter(isLauncherSignInMethod)
-		if (linked.length === 1) {
-			return linked[0]
-		}
-		if (linked.length === 0 && user.has_password) {
-			return 'password'
-		}
-		return undefined
-	}
-
 	const choosableAccounts = computed((): StoredAccount[] => {
 		const user = auth.value.user
 		const token = auth.value.token
@@ -184,10 +148,14 @@ export function provideSignIn() {
 			})
 		}
 
-		return accounts.map((account) => ({
-			...account,
-			authMethod: inferLauncherAuthMethod(account, accounts.length),
-		}))
+		return accounts.map((account) => {
+			const activeUser = user?.id === account.id ? user : undefined
+			const lastMethod = activeUser || accounts.length === 1 ? lastSignInOAuthProvider.value : null
+			return {
+				...account,
+				authMethod: inferLauncherAuthMethod(account, lastMethod ?? undefined, activeUser),
+			}
+		})
 	})
 
 	const launcherAccountChoices = computed(() => {
@@ -254,18 +222,20 @@ export function provideSignIn() {
 		signInReady.value = true
 	})
 
-	async function showLauncherOpeningPage(sessionToken: string) {
+	async function showLauncherOpeningPage(
+		sessionToken: string,
+		authMethod?: StoredAccountAuthMethod | null,
+	) {
 		try {
 			const handoff = await createLauncherHandoff(route, sessionToken)
+			if (authMethod !== undefined) rememberLastSignInAuthMethod(authMethod)
 			if (handoff.type === 'external') {
-				promotePendingSignInOAuthProvider()
 				await navigateTo(handoff.url, {
 					external: true,
 				})
 				return
 			}
 
-			promotePendingSignInOAuthProvider()
 			launcherHandoff.value = handoff
 			if (isProtocolV2) {
 				hideLauncherSessionCode()
@@ -297,37 +267,16 @@ export function provideSignIn() {
 		if (import.meta.client) {
 			window.sessionStorage.setItem(LAUNCHER_REAUTH_ACCOUNT_STORAGE_KEY, stored.id)
 		}
-
-		const original = storedAccounts.value.find((choice) => choice.id === stored.id)
-		if (stored.authMethod && stored.authMethod !== original?.authMethod) {
-			updateStoredAccountAuthMethod(stored, stored.authMethod)
-		}
 	}
 
 	function cancelReauth() {
+		clearPendingOAuthSignIn()
 		reauthAccount.value = null
 		email.value = ''
 		password.value = ''
 		if (import.meta.client) {
 			window.sessionStorage.removeItem(LAUNCHER_REAUTH_ACCOUNT_STORAGE_KEY)
 		}
-	}
-
-	function rememberLauncherAuthMethod(authMethod?: StoredAccountAuthMethod) {
-		if (!authMethod || !import.meta.client) {
-			return
-		}
-
-		const accountId = window.sessionStorage.getItem(LAUNCHER_REAUTH_ACCOUNT_STORAGE_KEY)
-		const account =
-			(accountId ? choosableAccounts.value.find((stored) => stored.id === accountId) : undefined) ??
-			reauthAccount.value
-		if (!account) {
-			return
-		}
-
-		updateStoredAccountAuthMethod(account, authMethod)
-		window.sessionStorage.removeItem(LAUNCHER_REAUTH_ACCOUNT_STORAGE_KEY)
 	}
 
 	const captcha = ref<{ reset?: () => void } | null>(null)
@@ -337,11 +286,16 @@ export function provideSignIn() {
 
 	const { data: globals } = useGlobals()
 
-	const flow = ref(getQueryString(route.query.flow) ?? '')
+	const oauthFlow = getQueryString(route.query.flow) ?? ''
+	const twoFactorAttemptId =
+		getQueryString(route.query.error) === '2fa_required'
+			? bindPendingOAuthSignIn(route.query, '2fa', oauthFlow)
+			: null
+	onUnmounted(() => clearPendingOAuthSignIn(twoFactorAttemptId))
+	const flow = ref(oauthFlow)
 
 	async function beginPasswordSignIn() {
-		setPendingAuthMethod(null)
-		lastSignInOAuthProvider.value = null
+		clearPendingOAuthSignIn()
 		startLoading()
 		try {
 			const res = await client.labrinth.auth_v2.login({
@@ -380,14 +334,19 @@ export function provideSignIn() {
 		twoFactorError.value = false
 		startLoading()
 		try {
+			const loginFlow = flow.value
 			const res = await client.labrinth.auth_v2.login2FA({
-				flow: flow.value,
+				flow: loginFlow,
 				code,
 				app_session: shouldRequestAppSession(),
 			})
 
+			const authMethod =
+				loginFlow === oauthFlow
+					? completePendingOAuthSignIn(twoFactorAttemptId, '2fa', loginFlow)
+					: 'password'
 			rememberSessionCreated(res.session, res.created)
-			await finishSignIn(res.session, res.app_session, 'password')
+			await finishSignIn(res.session, res.app_session, authMethod)
 		} catch {
 			twoFactorCode.value = ''
 			twoFactorError.value = true
@@ -398,6 +357,7 @@ export function provideSignIn() {
 	}
 
 	async function beginPasskeySignin() {
+		clearPendingOAuthSignIn()
 		startLoading()
 		try {
 			const start = await client.labrinth.auth_v2.authenticatePasskeyStart()
@@ -410,7 +370,6 @@ export function provideSignIn() {
 				app_session: shouldRequestAppSession(),
 			})
 
-			setPendingAuthMethod('passkey')
 			rememberSessionCreated(result.session, result.created)
 			await finishSignIn(result.session, result.app_session, 'passkey')
 		} catch (err) {
@@ -439,25 +398,24 @@ export function provideSignIn() {
 		await queryClient.resetQueries()
 	}
 
-	async function adoptWebsiteSession(sessionToken: string, authMethod?: StoredAccountAuthMethod) {
+	async function adoptWebsiteSession(
+		sessionToken: string,
+		authMethod: StoredAccountAuthMethod | null,
+	) {
 		await useAuth(sessionToken)
 		await useUser()
 		await refreshMountedQueries()
 
 		const signedIn = await useAuth()
-		if (signedIn.value.user && signedIn.value.token) {
-			rememberStoredAccount(
-				signedIn.value.user,
-				signedIn.value.token,
-				authMethod ? { authMethod } : undefined,
-			)
+		if (signedIn.value.user && signedIn.value.token === sessionToken) {
+			rememberStoredAccount(signedIn.value.user, sessionToken, { authMethod })
 		}
 	}
 
 	async function completeProtocolV2SignIn(
 		sessionToken: string,
 		appSessionToken: string | null | undefined,
-		authMethod?: StoredAccountAuthMethod,
+		authMethod: StoredAccountAuthMethod | null,
 	) {
 		const knownAccount = isKnownAccountReauth()
 
@@ -481,17 +439,18 @@ export function provideSignIn() {
 				})
 				return
 			}
-		} else {
-			rememberLauncherAuthMethod(authMethod)
+		} else if (import.meta.client) {
+			// The handoff does not identify which account owns the returned session.
+			window.sessionStorage.removeItem(LAUNCHER_REAUTH_ACCOUNT_STORAGE_KEY)
 		}
 
-		await showLauncherOpeningPage(appSessionToken ?? sessionToken)
+		await showLauncherOpeningPage(appSessionToken ?? sessionToken, authMethod)
 	}
 
 	async function finishSignIn(
-		sessionToken?: string | null,
-		appSessionToken?: string | null,
-		authMethod?: StoredAccountAuthMethod,
+		sessionToken: string | null | undefined,
+		appSessionToken: string | null | undefined,
+		authMethod: StoredAccountAuthMethod | null,
 	) {
 		if (route.query.launcher) {
 			if (isProtocolV2) {
@@ -503,29 +462,21 @@ export function provideSignIn() {
 
 			const sessionTokenForLauncher = sessionToken ?? auth.value.token
 			if (sessionTokenForLauncher) {
-				await showLauncherOpeningPage(sessionTokenForLauncher)
+				await showLauncherOpeningPage(
+					sessionTokenForLauncher,
+					sessionToken ? authMethod : undefined,
+				)
 			}
 
 			return
 		}
 
 		if (sessionToken) {
-			await useAuth(sessionToken)
-			await useUser()
-			await refreshMountedQueries()
+			await adoptWebsiteSession(sessionToken, authMethod)
+			rememberLastSignInAuthMethod(authMethod)
 		}
 
 		const signedIn = await useAuth()
-		if (signedIn.value.user && signedIn.value.token) {
-			const nextAuthMethod = authMethod ?? readPendingAuthMethod()
-			rememberStoredAccount(
-				signedIn.value.user,
-				signedIn.value.token,
-				nextAuthMethod ? { authMethod: nextAuthMethod } : undefined,
-			)
-		}
-
-		promotePendingSignInOAuthProvider()
 
 		if (route.query.redirect) {
 			await finishAuth(decodeURIComponent(getQueryString(route.query.redirect) ?? ''), true)
@@ -562,9 +513,17 @@ export function provideSignIn() {
 			return
 		}
 
-		const code = getQueryString(route.query.code) ?? ''
-		const signInCodeRequired = getQueryString(route.query.error) === 'sign_in_code_required'
+		const query = route.query
+		const code = getQueryString(query.code) ?? ''
+		const error = getQueryString(query.error)
+		const callbackAttemptId = getQueryString(query[OAUTH_ATTEMPT_QUERY_PARAM])
+		const signInCodeRequired = error === 'sign_in_code_required'
 		if (!code && !signInCodeRequired) {
+			if (error && error !== '2fa_required') {
+				clearPendingOAuthSignIn(callbackAttemptId)
+			} else if (!error && !oauthFlow && query.state === undefined) {
+				clearPendingOAuthSignIn()
+			}
 			return
 		}
 		if (!claimLoginCode(code || 'sign_in_code_required')) {
@@ -573,6 +532,7 @@ export function provideSignIn() {
 
 		hideLauncherSessionCode()
 		if (!isLoginCode(code)) {
+			clearPendingOAuthSignIn(callbackAttemptId)
 			notifySignInCodeFailed()
 			return
 		}
@@ -580,18 +540,22 @@ export function provideSignIn() {
 		const verifier = readOauthCodeVerifier()
 		clearOauthCodeVerifier()
 		if (!verifier) {
+			clearPendingOAuthSignIn(callbackAttemptId)
 			notifySignInCodeFailed()
 			return
 		}
 
+		const attemptId = bindPendingOAuthSignIn(query, 'code', code)
 		try {
 			const session = await client.labrinth.auth_v2.exchangeLoginCode({
 				code,
 				verifier,
 			})
+			const authMethod = completePendingOAuthSignIn(attemptId, 'code', code)
 			rememberSessionCreated(session.session, session.created)
-			await finishSignIn(session.session, session.app_session, readPendingAuthMethod())
+			await finishSignIn(session.session, session.app_session, authMethod)
 		} catch (error) {
+			clearPendingOAuthSignIn(attemptId)
 			console.error(error)
 			notifySignInCodeFailed()
 		}

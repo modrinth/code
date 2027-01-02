@@ -11,6 +11,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Kunne ikke laste inn serverinnstillinger"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Sist brukt"
+  },
   "badge.alpha": {
     "defaultMessage": "Alfa"
   },

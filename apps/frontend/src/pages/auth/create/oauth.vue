@@ -37,8 +37,11 @@ import { useQueryClient } from '@tanstack/vue-query'
 
 import CreateAccountView from '@/components/ui/auth/CreateAccount.vue'
 import LauncherOpening from '@/components/ui/auth/LauncherOpening.vue'
-import { rememberSessionCreated, rememberStoredAccount } from '@/composables/accounts.ts'
-import { promotePendingSignInOAuthProvider } from '@/composables/auth.ts'
+import {
+	rememberLastSignInAuthMethod,
+	rememberSessionCreated,
+	rememberStoredAccount,
+} from '@/composables/accounts.ts'
 import {
 	createLauncherHandoff,
 	getQueryString,
@@ -47,6 +50,12 @@ import {
 	launcherAuthMessages,
 	type LauncherHandoff,
 } from '@/composables/launcher-auth.ts'
+import type { OAuthProviderId } from '@/composables/oauth-providers.ts'
+import {
+	bindPendingOAuthSignIn,
+	clearPendingOAuthSignIn,
+	completePendingOAuthSignIn,
+} from '@/composables/oauth-sign-in.ts'
 
 const getErrorMessage = (error: unknown): string => getApiErrorMessage(error)
 
@@ -56,6 +65,9 @@ const { addNotification } = injectNotificationManager()
 const { formatMessage } = useVIntl()
 
 const route = useNativeRoute()
+const oauthFlowState = computed(() => getQueryString(route.query.state) ?? '')
+const attemptId = bindPendingOAuthSignIn(route.query, 'signup', oauthFlowState.value)
+onUnmounted(() => clearPendingOAuthSignIn(attemptId))
 const auth = await useAuth()
 
 const messages = defineMessages({
@@ -82,12 +94,6 @@ const requiresDob = computed(() => {
 	return value === 'true' || value === '1'
 })
 
-const oauthFlowState = computed(() => {
-	const state = route.query.state
-	const value = Array.isArray(state) ? state[0] : state
-	return typeof value === 'string' ? value : ''
-})
-
 const defaultUsername = computed(() => {
 	const queryUsername = route.query.username
 	const value = Array.isArray(queryUsername) ? queryUsername[0] : queryUsername
@@ -112,21 +118,23 @@ const { data: globals } = useGlobals()
 async function completeOAuthSignUp(accountConsent: boolean) {
 	startLoading()
 	try {
-		if (!oauthFlowState.value) {
+		const state = oauthFlowState.value
+		if (!state) {
 			throw new Error('Missing OAuth flow state')
 		}
 
 		const res = await client.labrinth.auth_v2.createOAuthAccount({
 			username: username.value.trim() || defaultUsername.value,
-			state: oauthFlowState.value,
+			state,
 			challenge: token.value,
 			sign_up_newsletter: subscribe.value,
 			account_consent: accountConsent,
 			app_session: isProtocolV2,
 		})
 
+		const authMethod = completePendingOAuthSignIn(attemptId, 'signup', state)
 		rememberSessionCreated(res.session, res.created)
-		await finishSignIn(res.session, res.app_session)
+		await finishSignIn(res.session, res.app_session, authMethod)
 	} catch (err) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
@@ -138,7 +146,20 @@ async function completeOAuthSignUp(accountConsent: boolean) {
 	stopLoading()
 }
 
-async function finishSignIn(sessionToken?: string | null, appSessionToken?: string | null) {
+async function adoptWebsiteSession(sessionToken: string, authMethod: OAuthProviderId | null) {
+	const signedIn = await useAuth(sessionToken)
+	await useUser()
+	queryClient.clear()
+	if (signedIn.value.user && signedIn.value.token === sessionToken) {
+		rememberStoredAccount(signedIn.value.user, sessionToken, { authMethod })
+	}
+}
+
+async function finishSignIn(
+	sessionToken: string | null | undefined,
+	appSessionToken: string | null | undefined,
+	authMethod: OAuthProviderId | null,
+) {
 	if (route.query.launcher) {
 		if (isProtocolV2) {
 			if (!sessionToken) return
@@ -148,16 +169,10 @@ async function finishSignIn(sessionToken?: string | null, appSessionToken?: stri
 					throw new Error(formatMessage(launcherAuthMessages.handoffFailed))
 				}
 
-				await useAuth(sessionToken)
-				await useUser()
-				queryClient.clear()
-				const signedIn = await useAuth()
-				if (signedIn.value.user && signedIn.value.token) {
-					rememberStoredAccount(signedIn.value.user, signedIn.value.token)
-				}
-				promotePendingSignInOAuthProvider()
+				await adoptWebsiteSession(sessionToken, authMethod)
 
 				const handoff = await createLauncherHandoff(route, appSessionToken)
+				rememberLastSignInAuthMethod(authMethod)
 				if (handoff.type === 'external') {
 					await navigateTo(handoff.url, {
 						external: true,
@@ -184,15 +199,14 @@ async function finishSignIn(sessionToken?: string | null, appSessionToken?: stri
 
 		try {
 			const handoff = await createLauncherHandoff(route, token)
+			if (sessionToken) rememberLastSignInAuthMethod(authMethod)
 			if (handoff.type === 'external') {
-				promotePendingSignInOAuthProvider()
 				await navigateTo(handoff.url, {
 					external: true,
 				})
 				return
 			}
 
-			promotePendingSignInOAuthProvider()
 			launcherHandoff.value = handoff
 		} catch (err) {
 			console.error(err)
@@ -207,11 +221,9 @@ async function finishSignIn(sessionToken?: string | null, appSessionToken?: stri
 	}
 
 	if (sessionToken) {
-		await useAuth(sessionToken)
-		await useUser()
-		queryClient.clear()
+		await adoptWebsiteSession(sessionToken, authMethod)
 
-		promotePendingSignInOAuthProvider()
+		rememberLastSignInAuthMethod(authMethod)
 	}
 
 	if (route.query.redirect) {

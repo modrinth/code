@@ -39,12 +39,7 @@ import {
 import CreateAccountView from '@/components/ui/auth/CreateAccount.vue'
 import LauncherOpening from '@/components/ui/auth/LauncherOpening.vue'
 import SignUpView from '@/components/ui/auth/SignUp.vue'
-import {
-	rememberSessionCreated,
-	setPendingAuthMethod,
-	useLastSignInAuthMethod,
-} from '@/composables/accounts.ts'
-import { promotePendingSignInOAuthProvider } from '@/composables/auth.ts'
+import { rememberLastSignInAuthMethod, rememberSessionCreated } from '@/composables/accounts.ts'
 import { authQueryString, getAuthErrorMessage } from '@/composables/auth-form.ts'
 import { finishAuth, useAuthPageTitle, useAuthRoute } from '@/composables/auth-modal.ts'
 import {
@@ -54,6 +49,7 @@ import {
 	launcherAuthMessages,
 	type LauncherHandoff,
 } from '@/composables/launcher-auth.ts'
+import { clearPendingOAuthSignIn } from '@/composables/oauth-sign-in.ts'
 
 interface ApiErrorShape {
 	data?: {
@@ -93,7 +89,6 @@ const route = useAuthRoute()
 const isProtocolV2 = isLauncherProtocolV2(route)
 type LauncherCallback = Extract<LauncherHandoff, { type: 'callback' }>
 const launcherHandoff = ref<LauncherCallback | null>(null)
-const lastSignInOAuthProvider = useLastSignInAuthMethod()
 
 const redirectTarget = authQueryString(route.query.redirect)
 const showOtherOptions = ref(false)
@@ -120,8 +115,7 @@ const MAX_USERNAME_SUFFIX_RETRIES = 10
 const MAX_RANDOM_USERNAME_ATTEMPTS = 10
 
 async function continueWithEmail() {
-	setPendingAuthMethod(null)
-	lastSignInOAuthProvider.value = null
+	clearPendingOAuthSignIn()
 	startLoading()
 	try {
 		const generatedUsername = await findAvailableGeneratedUsername()
@@ -233,7 +227,7 @@ async function createAccount(accountConsent: boolean) {
 		await useAuth(res.session)
 		await useUser()
 
-		promotePendingSignInOAuthProvider()
+		rememberLastSignInAuthMethod('password')
 
 		if (route.query.launcher) {
 			const appSession = isProtocolV2 ? res.app_session : res.session

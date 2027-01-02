@@ -29,6 +29,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Не вдалося завантажити налаштування сервера"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Востаннє використано"
+  },
   "badge.alpha": {
     "defaultMessage": "Альфа"
   },
