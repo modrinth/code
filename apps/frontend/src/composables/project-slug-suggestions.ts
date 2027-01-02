@@ -5,7 +5,8 @@ import { computed, type MaybeRefOrGetter, ref, toValue } from 'vue'
 
 import { projectQueryOptions, STALE_TIME } from '~/composables/queries/project'
 
-const CHECK_DEBOUNCE = 300
+export const SLUG_CHECK_DEBOUNCE = 300
+export const PROJECT_SLUG_SUGGESTIONS_QUERY_KEY = ['project', 'slug-suggestions'] as const
 const PROJECT_SLUG_REGEX = /^[a-z0-9._-]{3,64}$/
 
 interface ProjectSlugSuggestionOptions {
@@ -86,13 +87,17 @@ export function useProjectSlugSuggestions({
 	const candidates = computed(() =>
 		generateProjectSlugSuggestions(toValue(title), toValue(username)),
 	)
-	const debouncedCandidates = refDebounced(candidates, CHECK_DEBOUNCE)
+	const debouncedCandidates = refDebounced(candidates, SLUG_CHECK_DEBOUNCE)
+	const candidatesReady = computed(
+		() =>
+			candidates.value.length > 0 && candidates.value.join() === debouncedCandidates.value.join(),
+	)
 	const query = useQuery(
 		computed(() => {
 			const slugs = candidates.value
 			const projectId = toValue(currentProjectId) ?? ''
 			return {
-				queryKey: ['project', 'slug-suggestions', slugs, projectId] as const,
+				queryKey: [...PROJECT_SLUG_SUGGESTIONS_QUERY_KEY, slugs, projectId] as const,
 				queryFn: async () => {
 					const availability = await Promise.all(
 						slugs.map((slug) =>
@@ -105,11 +110,7 @@ export function useProjectSlugSuggestions({
 					)
 					return slugs.filter((_, index) => availability[index])
 				},
-				enabled:
-					!import.meta.server &&
-					toValue(enabled) &&
-					slugs.length > 0 &&
-					slugs.join() === debouncedCandidates.value.join(),
+				enabled: !import.meta.server && toValue(enabled) && candidatesReady.value,
 				staleTime: STALE_TIME,
 				gcTime: STALE_TIME,
 				retry: false,
@@ -119,6 +120,8 @@ export function useProjectSlugSuggestions({
 
 	return {
 		checking: query.isFetching,
-		suggestions: computed(() => (toValue(enabled) ? (query.data.value ?? []) : [])),
+		suggestions: computed(() =>
+			toValue(enabled) && candidatesReady.value ? (query.data.value ?? []) : [],
+		),
 	}
 }
