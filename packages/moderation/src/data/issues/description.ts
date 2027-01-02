@@ -1,6 +1,10 @@
 import { LibraryIcon } from '@modrinth/assets'
 
-import clarity from '../messages/checklist/messages/description/clarity.md'
+import clarity from '../messages/checklist/messages/description/clarity/clarity.md'
+import clarityExternalContent from '../messages/checklist/messages/description/clarity/clarity-external-content.md'
+import clarityExternalContentPaid from '../messages/checklist/messages/description/clarity/clarity-external-content-paid.md'
+import clarityPerformance from '../messages/checklist/messages/description/clarity/clarity-performance.md'
+import clarityUpcoming from '../messages/checklist/messages/description/clarity/clarity-upcoming.md'
 import headersAsBody from '../messages/checklist/messages/description/headers-as-body.md'
 import imageOnly from '../messages/checklist/messages/description/image-only.md'
 import insufficientPacks from '../messages/checklist/messages/description/insufficient/default/packs.md'
@@ -94,7 +98,22 @@ export const unclearDescriptionIssue = issue({
 	category: 'Description',
 	actions: [issueTargets.modifyDescription()],
 	suggestedStatus: 'rejected',
-	message: clarity,
+	message: ({ selected }) => {
+		const toggleIds = selected.toggleIds
+		let msg = clarity
+		if (toggleIds.includes('description-clarity-external-content')) {
+			msg = clarityExternalContent
+			if (toggleIds.includes('description-clarity-external-content-paid')) {
+				msg += '\n\n' + clarityExternalContentPaid
+			}
+		} else if (toggleIds.includes('description-clarity-upcoming')) {
+			msg = clarityUpcoming
+		}
+		if (toggleIds.includes('description-clarity-performance-claims')) {
+			msg += '\n\n' + clarityPerformance
+		}
+		return msg
+	},
 })
 
 export const descriptionReviewPanel = panel({
@@ -129,6 +148,7 @@ export const descriptionReviewPanel = panel({
 	toggle({
 		label: 'Unclear / Misleading',
 		issue: unclearDescriptionIssue,
+		id: 'description-clarity',
 	}),
 	toggle({
 		label: 'AI Images',
@@ -179,5 +199,41 @@ export const descriptionReviewPanel = panel({
 			id: 'description-explainer',
 			required: true,
 		}),
+	),
+	section({
+		label: 'Why is this Description misleading?',
+		shown: ({ selected }) => selected.toggleIds.includes('description-clarity'),
+	}).content(
+		toggle({
+			label: 'Performance Claims',
+			id: 'description-clarity-performance-claims',
+			issueCardDisplay: { group: 'Unclear Description', label: 'Performance Claims' },
+			issue: unclearDescriptionIssue,
+		}),
+		toggle({
+			label: 'Exclusive External Content',
+			id: 'description-clarity-external-content',
+			issueCardDisplay: { group: 'Unclear Description', label: 'External Content' },
+			issue: unclearDescriptionIssue,
+			unselectToggles: ['description-clarity-upcoming'],
+		}),
+		toggle({
+			label: 'Upcoming Content',
+			id: 'description-clarity-upcoming',
+			issueCardDisplay: { group: 'Unclear Description', label: 'Upcoming' },
+			issue: unclearDescriptionIssue,
+			unselectToggles: ['description-clarity-external-content'],
+		}),
+		section({
+			label: 'Nature of External Content?',
+			shown: ({ selected }) => selected.toggleIds.includes('description-clarity-external-content'),
+		}).content(
+			toggle({
+				label: 'Paid Content',
+				id: 'description-clarity-external-content-paid',
+				issueCardDisplay: { group: 'Unclear Description', label: 'Paid External Content' },
+				issue: unclearDescriptionIssue,
+			}),
+		),
 	),
 )

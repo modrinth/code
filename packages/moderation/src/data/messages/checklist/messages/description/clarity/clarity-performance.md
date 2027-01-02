@@ -1,0 +1,1 @@
+We also require that performance-related projects provide significant evidence that they achieve the features and benefits claimed. Additionally, we ask that you provide a sufficient description of how your project works on a technical level, both here in this moderation thread and in your project's Description.

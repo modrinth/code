@@ -1,6 +1,7 @@
 import { VersionIcon } from '@modrinth/assets'
 
 import dependenciesMessage from '../messages/checklist/messages/metadata/dependencies.md'
+import unsupportedPaidMessage from '../messages/checklist/messages/rules/paid-access-project.md'
 import alternateVersionsAdditionalMessage from '../messages/checklist/messages/versions/alternate-versions/additional.md'
 import alternateVersionsMonoMessage from '../messages/checklist/messages/versions/alternate-versions/mono.md'
 import alternateVersionsPrimaryMessage from '../messages/checklist/messages/versions/alternate-versions/primary.md'
@@ -9,10 +10,13 @@ import alternateVersionsServerAdditionalMessage from '../messages/checklist/mess
 import alternateVersionsZipMessage from '../messages/checklist/messages/versions/alternate-versions/zip.md'
 import incorrectAdditionalFilesMessage from '../messages/checklist/messages/versions/incorrect-additional-files.md'
 import incorrectProjectTypeDatapackMessage from '../messages/checklist/messages/versions/incorrect-project-type/datapack.md'
+import incorrectProjectTypeDatapackWithRpPrimaryMessage from '../messages/checklist/messages/versions/incorrect-project-type/datapack-with-rp-primary.md'
 import incorrectProjectTypeModpackMessage from '../messages/checklist/messages/versions/incorrect-project-type/modpack.md'
 import incorrectProjectTypeResourcepackMessage from '../messages/checklist/messages/versions/incorrect-project-type/resourcepack.md'
 import redistLibsMessage from '../messages/checklist/messages/versions/redist-libs.md'
-import unsupportedMessage from '../messages/checklist/messages/versions/unsupported.md'
+import unsupportedMessage from '../messages/checklist/messages/versions/unsupported/unsupported.md'
+import unsupportedFakeFpsMessage from '../messages/checklist/messages/versions/unsupported/unsupported-fake-fps.md'
+import unsupportedNonFunctionalMessage from '../messages/checklist/messages/versions/unsupported/unsupported-non-functional.md'
 import vanillaAssetsMessage from '../messages/checklist/messages/versions/vanilla-assets.md'
 import { issue, panel, section, select, text, toggle } from './component-builders/builders'
 import { issueLocation } from './component-builders/locations'
@@ -49,6 +53,7 @@ const incorrectProjectTypeMessages: Record<string, string> = {
 	modpack: incorrectProjectTypeModpackMessage,
 	resourcepack: incorrectProjectTypeResourcepackMessage,
 	datapack: incorrectProjectTypeDatapackMessage,
+	'datapack-with-rp-primary': incorrectProjectTypeDatapackWithRpPrimaryMessage,
 }
 
 export const versionsIncorrectProjectTypeIssue = issue({
@@ -85,9 +90,30 @@ export const versionsUnsupportedIssue = issue({
 	title: 'Unsupported versions',
 	category: 'Versions',
 	locations: [issueLocation('versions')],
-	message: ({ getTextValue }) =>
-		unsupportedMessage.replaceAll('%INVALID_TYPE%', () => getTextValue('versions-invalid-type')),
-	suggestedStatus: 'rejected',
+
+	message: ({ getTextValue, selected }) => {
+		const { toggleIds } = selected
+		if (
+			toggleIds.includes('versions-unsupported-invalid-type') &&
+			getTextValue('versions-invalid-type') != ''
+		) {
+			return unsupportedMessage.replaceAll('%INVALID_TYPE%', () =>
+				getTextValue('versions-invalid-type'),
+			)
+		}
+		if (toggleIds.includes('versions-unsupported-paid')) {
+			return unsupportedPaidMessage
+		}
+		if (toggleIds.includes('versions-unsupported-fake-fps')) {
+			return unsupportedFakeFpsMessage
+		}
+		if (toggleIds.includes('versions-unsupported-non-functional')) {
+			return unsupportedNonFunctionalMessage
+		}
+		return unsupportedMessage.replaceAll('%INVALID_TYPE%', 'this type of content')
+	},
+	suggestedStatus: ({ selected }) =>
+		selected.toggleIds.includes('versions-unsupported-fake-fps') ? 'flagged' : 'rejected',
 })
 
 export const metadataDependenciesIssue = issue({
@@ -159,6 +185,7 @@ export const versionsReviewPanel = panel({
 				{ value: 'modpack', label: 'Modpack' },
 				{ value: 'resourcepack', label: 'Resource Pack' },
 				{ value: 'datapack', label: 'Data Pack' },
+				{ value: 'datapack-with-rp-primary', label: 'DP with RP Primary File' },
 			],
 		}),
 	),
@@ -212,15 +239,74 @@ export const versionsReviewPanel = panel({
 			],
 		}),
 	),
-
 	section({
+		label: 'Why is this content unsupported?',
 		shown: (ctx) => ctx.selected.issueIds.includes(versionsUnsupportedIssue.id),
 	}).content(
-		text({
+		toggle({
 			issue: versionsUnsupportedIssue,
-			id: 'versions-invalid-type',
-			label: 'Unsupported Type',
-			required: true,
+			id: 'versions-unsupported-paid',
+			label: 'Paid Content',
+			unselectToggles: [
+				'versions-unsupported-non-functional',
+				'versions-unsupported-fake-fps',
+				'versions-unsupported-invalid-type',
+			],
+			issueCardDisplay: {
+				label: 'Paid Content',
+				group: 'versions-unsupported',
+			},
 		}),
+		toggle({
+			issue: versionsUnsupportedIssue,
+			id: 'versions-unsupported-non-functional',
+			label: 'Non-Functional',
+			unselectToggles: [
+				'versions-unsupported-paid',
+				'versions-unsupported-fake-fps',
+				'versions-unsupported-invalid-type',
+			],
+			issueCardDisplay: {
+				label: 'Non-Functional',
+				group: 'versions-unsupported',
+			},
+		}),
+		toggle({
+			issue: versionsUnsupportedIssue,
+			id: 'versions-unsupported-fake-fps',
+			label: 'Fake FPS',
+			unselectToggles: [
+				'versions-unsupported-paid',
+				'versions-unsupported-non-functional',
+				'versions-unsupported-invalid-type',
+			],
+			issueCardDisplay: {
+				label: 'Fake FPS',
+				group: 'versions-unsupported',
+			},
+		}),
+		toggle({
+			issue: versionsUnsupportedIssue,
+			id: 'versions-unsupported-invalid-type',
+			label: 'Invalid Type',
+			unselectToggles: [
+				'versions-unsupported-paid',
+				'versions-unsupported-non-functional',
+				'versions-unsupported-fake-fps',
+			],
+			issueCardDisplay: {
+				label: 'Invalid Type',
+				group: 'versions-unsupported',
+			},
+		}),
+		section({
+			shown: (ctx) => ctx.selected.toggleIds.includes('versions-unsupported-invalid-type'),
+		}).content(
+			text({
+				issue: versionsUnsupportedIssue,
+				id: 'versions-invalid-type',
+				label: 'Unsupported Type',
+			}),
+		),
 	),
 )

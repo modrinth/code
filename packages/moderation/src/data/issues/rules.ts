@@ -7,10 +7,12 @@ import aiImagesMessage from '../messages/checklist/messages/rules/ai-images.md'
 import aiImagesTargetedMessage from '../messages/checklist/messages/rules/ai-images-targeted.md'
 import cheatOrHackAdvertisingMessage from '../messages/checklist/messages/rules/cheat-or-hack-advertising.md'
 import paidAccessServerMessage from '../messages/checklist/messages/rules/paid-access-server.md'
-import prohibitedContentDiscriminatoryMessage from '../messages/checklist/messages/rules/prohibited-content/discriminatory.md'
+import prohibitedContentDiscriminatoryOrExplicitMessage from '../messages/checklist/messages/rules/prohibited-content/discriminatory-or-explicit.md'
+import prohibitedContentDiscriminatoryOrExplicitNsfwCharacterMessage from '../messages/checklist/messages/rules/prohibited-content/discriminatory-or-explicit/nsfw-character.md'
 import prohibitedContentFalseEndorsementMessage from '../messages/checklist/messages/rules/prohibited-content/false-endorsement.md'
 import prohibitedContentHarmfulMessage from '../messages/checklist/messages/rules/prohibited-content/harmful.md'
 import prohibitedContentIllegalActivityMessage from '../messages/checklist/messages/rules/prohibited-content/illegal-activity.md'
+import prohibitedContentIllegalActivityDrugsMessage from '../messages/checklist/messages/rules/prohibited-content/illegal-activity/drugs.md'
 import prohibitedContentIllegalActivityPiracyMessage from '../messages/checklist/messages/rules/prohibited-content/illegal-activity/piracy.md'
 import prohibitedContentImpersonationMessage from '../messages/checklist/messages/rules/prohibited-content/impersonation.md'
 import prohibitedContentIpInfringementMessage from '../messages/checklist/messages/rules/prohibited-content/ip-infringement.md'
@@ -130,11 +132,15 @@ export const rulesAiImagesIssue = issue({
 
 const prohibitedContentMessages: Record<string, string> = {
 	'rules-prohibited-content-objectionable': prohibitedContentObjectionableMessage,
-	'rules-prohibited-content-discriminatory': prohibitedContentDiscriminatoryMessage,
+	'rules-prohibited-content-discriminatory-or-explicit':
+		prohibitedContentDiscriminatoryOrExplicitMessage,
+	'rules-prohibited-content-discriminatory-or-explicit-nsfw-character':
+		prohibitedContentDiscriminatoryOrExplicitNsfwCharacterMessage,
 	'rules-prohibited-content-ip-infringement': prohibitedContentIpInfringementMessage,
 	'rules-prohibited-content-legal-rights': prohibitedContentLegalRightsMessage,
 	'rules-prohibited-content-illegal-activity': prohibitedContentIllegalActivityMessage,
 	'rules-prohibited-content-illegal-activity-piracy': prohibitedContentIllegalActivityPiracyMessage,
+	'rules-prohibited-content-illegal-activity-drugs': prohibitedContentIllegalActivityDrugsMessage,
 	'rules-prohibited-content-harmful': prohibitedContentHarmfulMessage,
 	'rules-prohibited-content-misleading': prohibitedContentMisleadingMessage,
 	'rules-prohibited-content-impersonation': prohibitedContentImpersonationMessage,
@@ -148,13 +154,15 @@ export const rulesProhibitedContentIssue = issue({
 	id: 'rules-prohibited-content',
 	title: 'Prohibited content',
 	category: 'Project wide',
-	message: ({ selected }) =>
-		[
+	message: ({ selected }) => {
+		const msg = [
 			prohibitedContentHeaderMessage,
 			...Object.entries(prohibitedContentMessages)
 				.filter(([id]) => selected.toggleIds.includes(id))
 				.map(([, message]) => message),
-		].join('\n'),
+		].join('')
+		return msg
+	},
 	suggestedStatus: 'rejected',
 })
 
@@ -357,6 +365,20 @@ export const rulesReviewPanel = panel({
 		}),
 	),
 	section({
+		label: 'Type of 1.2 content?',
+		shown: ({ selected }) =>
+			selected.toggleIds.includes('rules-prohibited-content-discriminatory-or-explicit'),
+	}).content(
+		toggle({
+			issue: rulesProhibitedContentIssue,
+			label: 'NSFW Character',
+			id: 'rules-prohibited-content-discriminatory-or-explicit-nsfw-character',
+			issueCardDisplay: {
+				label: 'NSFW Character',
+			},
+		}),
+	),
+	section({
 		label: 'Type of potentially illegal activity?',
 		shown: ({ selected }) =>
 			selected.toggleIds.includes('rules-prohibited-content-illegal-activity'),
@@ -367,6 +389,14 @@ export const rulesReviewPanel = panel({
 			id: 'rules-prohibited-content-illegal-activity-piracy',
 			issueCardDisplay: {
 				label: 'Piracy',
+			},
+		}),
+		toggle({
+			issue: rulesProhibitedContentIssue,
+			label: 'Drugs',
+			id: 'rules-prohibited-content-illegal-activity-drugs',
+			issueCardDisplay: {
+				label: 'Drugs',
 			},
 		}),
 	),

@@ -21,7 +21,7 @@ export const inappropriateIconIssue = issue({
 	title: 'Inappropriate icon',
 	category: 'Icon',
 	actions: [issueTargets.modifyIcon()],
-	suggestedStatus: 'flagged',
+	suggestedStatus: 'rejected',
 	message: inappropriateIconMessage,
 })
 

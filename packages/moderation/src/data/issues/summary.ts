@@ -1,8 +1,11 @@
 import { AlignLeftIcon } from '@modrinth/assets'
 
 import { messageWithOptionalSuggestion } from '../../utils'
+import clarity from '../messages/checklist/messages/summary/clarity/clarity.md'
+import clarityPerformanceMessage from '../messages/checklist/messages/summary/clarity/clarity-performance.md'
 import formatting from '../messages/checklist/messages/summary/formatting.md'
 import insufficient from '../messages/checklist/messages/summary/insufficient.md'
+import insufficientUnfinishedMessage from '../messages/checklist/messages/summary/insufficient/unfinished.md'
 import nonEnglish from '../messages/checklist/messages/summary/non-english.md'
 import repeatIp from '../messages/checklist/messages/summary/repeat-ip.md'
 import { issue, panel, section, textarea, toggle } from './component-builders/builders'
@@ -23,8 +26,15 @@ export const insufficientSummaryIssue = issue({
 	category: panelCategory,
 	actions: [issueTargetModifySummaryWithOptionalSuggestion],
 	suggestedStatus: 'flagged',
-	message: ({ getTextValue }) =>
-		messageWithOptionalSuggestion(insufficient, panelCategory, getTextValue('summary-suggestion')),
+	message: ({ getTextValue, selected }) => {
+		let msg = insufficient
+
+		if (selected.toggleIds.includes('summary-unfinished')) {
+			msg += insufficientUnfinishedMessage
+		}
+
+		return messageWithOptionalSuggestion(msg, panelCategory, getTextValue('summary-suggestion'))
+	},
 })
 
 export const summaryFormattingIssue = issue({
@@ -45,6 +55,23 @@ export const nonEnglishSummaryIssue = issue({
 	suggestedStatus: 'flagged',
 	message: ({ getTextValue }) =>
 		messageWithOptionalSuggestion(nonEnglish, panelCategory, getTextValue('summary-suggestion')),
+})
+
+export const summaryClarityIssue = issue({
+	id: 'summary-clarity',
+	title: 'Unclear summary',
+	category: panelCategory,
+	actions: [issueTargetModifySummaryWithOptionalSuggestion],
+	suggestedStatus: 'flagged',
+	message: ({ getTextValue, selected }) => {
+		let msg = clarity
+
+		if (selected.toggleIds.includes('summary-clarity-performance-claims')) {
+			msg += `\n\n${clarityPerformanceMessage}`
+		}
+
+		return messageWithOptionalSuggestion(msg, panelCategory, getTextValue('summary-suggestion'))
+	},
 })
 
 export const summaryRepeatsIpIssue = issue({
@@ -85,6 +112,32 @@ export const summaryReviewPanel = panel({
 			issue: summaryRepeatsIpIssue,
 			shown: (ctx) => !!ctx.projectV3.minecraft_server,
 		}),
+		toggle({
+			label: 'Clarity',
+			issue: summaryClarityIssue,
+		}),
+	),
+	section({
+		label: 'Why is this Summary Insufficient?',
+		shown: ({ selected }) => selected.issueIds.includes(insufficientSummaryIssue.id),
+	}).content(
+		toggle({
+			label: 'Unfinished',
+			id: 'summary-unfinished',
+			issueCardDisplay: { label: 'Unfinished' },
+			issue: insufficientSummaryIssue,
+		}),
+	),
+	section({
+		label: 'Why is this Summary misleading?',
+		shown: ({ selected }) => selected.issueIds.includes(summaryClarityIssue.id),
+	}).content(
+		toggle({
+			label: 'Performance Claims',
+			id: 'summary-clarity-performance-claims',
+			issueCardDisplay: { group: 'Unclear Summary', label: 'Performance Claims' },
+			issue: summaryClarityIssue,
+		}),
 	),
 	section({
 		shown: ({ selected }) =>
@@ -94,6 +147,7 @@ export const summaryReviewPanel = panel({
 					summaryFormattingIssue.id,
 					nonEnglishSummaryIssue.id,
 					summaryRepeatsIpIssue.id,
+					summaryClarityIssue.id,
 				].includes(id),
 			),
 	}).content(
