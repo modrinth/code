@@ -361,7 +361,7 @@ pub(super) fn setting_available_for_version(
         return false;
     };
     release_version(setting.since).is_some_and(|since| since <= version)
-        && release_version(setting.until).is_some_and(|until| version <= until)
+        && until_covers_version(setting.until, version)
 }
 
 pub(super) fn target_key_for_version<'a>(

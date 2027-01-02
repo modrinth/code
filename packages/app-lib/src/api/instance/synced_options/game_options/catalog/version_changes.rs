@@ -4,7 +4,7 @@ use super::super::api_types::canonical_values_equal;
 use super::super::options_file::{GameOptionsDocument, validate_raw_key_value};
 use super::{
     GameOptionMappingKind, LEGACY_KEY_BINDINGS, SettingEditor,
-    SupportedSetting, ValueEncoding, VersionedKey,
+    SupportedSetting, ValueEncoding, VersionedKey, all_supported_settings,
     setting_available_for_version,
 };
 use crate::ErrorKind;
@@ -87,7 +87,7 @@ pub(in crate::api::instance) const CLOUD_KEYS: &[VersionedKey] = &[
     VersionedKey {
         key: "renderClouds",
         since: "1.8",
-        until: "1.8",
+        until: "1.8.0",
         mapping: GameOptionMappingKind::Migrated,
     },
     VersionedKey {
@@ -102,7 +102,7 @@ pub(in crate::api::instance) const CHAT_PREVIEW_KEYS: &[VersionedKey] = &[
     VersionedKey {
         key: "chatPreview",
         since: "1.19",
-        until: "1.19",
+        until: "1.19.0",
         mapping: GameOptionMappingKind::Legacy,
     },
     VersionedKey {
@@ -234,6 +234,24 @@ pub(in crate::api::instance) fn release_version(
     }
 }
 
+/// Checks a version against an `until` bound.
+///
+/// A bound without a patch number includes every patch of that release, so
+/// `26.4` covers 26.4.1. Write `1.19.0` to stop at the first release.
+pub(in crate::api::instance) fn until_covers_version(
+    until: &str,
+    version: (u32, u32, u32),
+) -> bool {
+    let Some(bound) = release_version(until) else {
+        return false;
+    };
+    if until.split('.').count() == 2 {
+        (version.0, version.1) <= (bound.0, bound.1)
+    } else {
+        version <= bound
+    }
+}
+
 pub(in crate::api::instance) fn physical_variant_for_version<'a>(
     definition: &'a SupportedSetting,
     version: &str,
@@ -243,10 +261,7 @@ pub(in crate::api::instance) fn physical_variant_for_version<'a>(
         let Some(since) = release_version(variant.since) else {
             return false;
         };
-        let Some(until) = release_version(variant.until) else {
-            return false;
-        };
-        version >= since && version <= until
+        version >= since && until_covers_version(variant.until, version)
     })
 }
 
@@ -260,8 +275,7 @@ pub(in crate::api::instance) fn physical_variant_for_present_key<'a>(
         variant.key == key
             && release_version(variant.since)
                 .is_some_and(|since| since <= version)
-            && release_version(variant.until)
-                .is_some_and(|until| version <= until)
+            && until_covers_version(variant.until, version)
     })
 }
 
@@ -355,25 +369,16 @@ pub(in crate::api::instance) fn valid_modern_key_binding(value: &str) -> bool {
         })
 }
 
+/// Checks whether the catalog has been updated for a Minecraft release.
+///
+/// Snapshots and releases newer than every `until` bound are not covered.
 pub(in crate::api::instance) fn supported_settings_cover_game_version(
     version: &str,
 ) -> bool {
-    if version.contains('w') || version.contains("snapshot") {
-        return false;
-    }
-    let components = version
-        .split('.')
-        .map(|component| component.parse::<u32>())
-        .collect::<Result<Vec<_>, _>>();
-    let Ok(components) = components else {
-        return false;
-    };
-    match components.as_slice() {
-        [1, minor] => *minor <= 21,
-        [1, minor, patch] => *minor < 21 || (*minor == 21 && *patch <= 11),
-        [26, minor] | [26, minor, _] => (1..=3).contains(minor),
-        _ => false,
-    }
+    release_version(version).is_some_and(|version| {
+        all_supported_settings()
+            .any(|setting| until_covers_version(setting.until, version))
+    })
 }
 
 pub(in crate::api::instance) fn decode_value(
@@ -976,8 +981,7 @@ pub(in crate::api::instance) fn physical_representation_supported_for_target(
     variants.any(|variant| {
         release_version(variant.since)
             .is_some_and(|since| since <= target_version)
-            && release_version(variant.until)
-                .is_some_and(|until| target_version <= until)
+            && until_covers_version(variant.until, target_version)
     })
 }
 
@@ -988,5 +992,41 @@ pub(in crate::api::instance) fn format_decimal(value: f64) -> String {
         "0".to_string()
     } else {
         value.to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{setting_by_id, target_key_for_version};
+    use super::{supported_settings_cover_game_version, until_covers_version};
+
+    #[test]
+    fn catalog_covers_patches_of_its_newest_release() {
+        for version in ["1.0", "1.21.11", "26.3", "26.4", "26.4.1"] {
+            assert!(supported_settings_cover_game_version(version));
+        }
+        for version in ["99.1", "26.4-pre-2", "26.4-snapshot-1", "25w41a"] {
+            assert!(!supported_settings_cover_game_version(version));
+        }
+    }
+
+    #[test]
+    fn renamed_key_changes_at_the_release_boundary() {
+        let setting = setting_by_id("key.social_interactions").unwrap();
+        for (version, key) in [
+            ("26.3", "key_key.socialInteractions"),
+            ("26.3.1", "key_key.socialInteractions"),
+            ("26.4", "key_key.otherPlayers"),
+            ("26.4.1", "key_key.otherPlayers"),
+        ] {
+            assert_eq!(target_key_for_version(setting, version), Some(key));
+        }
+    }
+
+    #[test]
+    fn until_bound_with_a_patch_is_exact() {
+        assert!(until_covers_version("26.4", (26, 4, 1)));
+        assert!(!until_covers_version("26.4", (26, 5, 0)));
+        assert!(!until_covers_version("1.19.0", (1, 19, 1)));
     }
 }
