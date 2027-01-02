@@ -93,7 +93,10 @@ export const versionsUnsupportedIssue = issue({
 
 	message: ({ getTextValue, selected }) => {
 		const { toggleIds } = selected
-		if (toggleIds.includes('versions-unsupported-invalid-type')) {
+		if (
+			toggleIds.includes('versions-unsupported-invalid-type') &&
+			getTextValue('versions-invalid-type') != ''
+		) {
 			return unsupportedMessage.replaceAll('%INVALID_TYPE%', () =>
 				getTextValue('versions-invalid-type'),
 			)
@@ -109,8 +112,8 @@ export const versionsUnsupportedIssue = issue({
 		}
 		return unsupportedMessage.replaceAll('%INVALID_TYPE%', 'this type of content')
 	},
-	suggestedStatus: ({ getSelectValue }) =>
-		getSelectValue('versions-unsupported-fake-fps') ? 'flagged' : 'rejected',
+	suggestedStatus: ({ selected }) =>
+		selected.toggleIds.includes('versions-unsupported-fake-fps') ? 'flagged' : 'rejected',
 })
 
 export const metadataDependenciesIssue = issue({
@@ -303,7 +306,6 @@ export const versionsReviewPanel = panel({
 				issue: versionsUnsupportedIssue,
 				id: 'versions-invalid-type',
 				label: 'Unsupported Type',
-				required: true,
 			}),
 		),
 	),

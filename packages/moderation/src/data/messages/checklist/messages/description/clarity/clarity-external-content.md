@@ -6,5 +6,5 @@ To avoid any possible confusion, your Description should be directly relevant to
 If you would like to advertise your related content, such as other versions of your project not available on Modrinth you may do so, however, you must ensure that this information:
 
 - Is below the main body of your Description.
-- Does make up a significant portion of your Description.
+- Does not make up a significant portion of your Description.
 - Is clearly distinguished and separate from features available on Modrinth.

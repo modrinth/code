@@ -262,7 +262,7 @@ export const rulesReviewPanel = panel({
 		toggle({
 			issue: rulesProhibitedContentIssue,
 			label: 'Discriminatory or Explicit',
-			id: 'rules-prohibited-content-discriminatory-or-explicit',
+			id: 'rules-prohibited-content-discriminatory',
 			issueCardDisplay: {
 				label: 'Discriminatory or Explicit',
 			},
